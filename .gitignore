@@ -26,3 +26,7 @@ CLAUDE.md
 # Local performance experiments
 .lab/
 run.log
+
+# Bulky raw per-trial arrays and scratch dumps from analyses (kept locally)
+results/mechinterp/**/raw.npz
+results/**/_*_work/
