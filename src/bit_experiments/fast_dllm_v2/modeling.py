@@ -452,6 +452,9 @@ class Fast_dLLM_QwenModel(Fast_dLLM_QwenPreTrainedModel):
         self.norm = Fast_dLLM_QwenRMSNorm(config.hidden_size, eps=config.rms_norm_eps)
         self.rotary_emb = Fast_dLLM_QwenRotaryEmbedding(config=config)
         self.gradient_checkpointing = True
+        # bit_experiments: opt-in activation checkpointing (off by default; upstream sets gradient_checkpointing=True
+        # without using it). Enabled only by performance.enable_gradient_checkpointing().
+        self._bit_gradient_checkpointing = False
         # bit_experiments: masks contain no weights or random draws. Keep this opt-in until the training
         # environment's parity/throughput check passes; ordinary attributes do not enter state_dict.
         self._mask_cache_max_entries = 0
@@ -606,21 +609,40 @@ class Fast_dLLM_QwenModel(Fast_dLLM_QwenPreTrainedModel):
         # create position embeddings to be shared across the decoder layers
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
+        use_ckpt = getattr(self, "_bit_gradient_checkpointing", False) and self.training and torch.is_grad_enabled()
         for decoder_layer in self.layers[: self.config.num_hidden_layers]:
-            hidden_states = decoder_layer(
-                hidden_states,
-                attention_mask=attention_mask,
-                position_ids=position_ids,
-                past_key_value=past_key_values,
-                use_cache=use_cache,
-                cache_position=cache_position,
-                position_embeddings=position_embeddings,
-                update_past_key_values=update_past_key_values,
-                use_block_cache=use_block_cache,
-                block_past_key_values=block_past_key_values,
-                replace_position=replace_position,
-                **kwargs,
-            )
+            if use_ckpt:
+                def _run_layer(h, _layer=decoder_layer):
+                    return _layer(
+                        h,
+                        attention_mask=attention_mask,
+                        position_ids=position_ids,
+                        past_key_value=past_key_values,
+                        use_cache=use_cache,
+                        cache_position=cache_position,
+                        position_embeddings=position_embeddings,
+                        update_past_key_values=update_past_key_values,
+                        use_block_cache=use_block_cache,
+                        block_past_key_values=block_past_key_values,
+                        replace_position=replace_position,
+                        **kwargs,
+                    )
+                hidden_states = torch.utils.checkpoint.checkpoint(_run_layer, hidden_states, use_reentrant=False)
+            else:
+                hidden_states = decoder_layer(
+                    hidden_states,
+                    attention_mask=attention_mask,
+                    position_ids=position_ids,
+                    past_key_value=past_key_values,
+                    use_cache=use_cache,
+                    cache_position=cache_position,
+                    position_embeddings=position_embeddings,
+                    update_past_key_values=update_past_key_values,
+                    use_block_cache=use_block_cache,
+                    block_past_key_values=block_past_key_values,
+                    replace_position=replace_position,
+                    **kwargs,
+                )
 
         hidden_states = self.norm(hidden_states)
         return BaseModelOutputWithPastAndBlockCache(

@@ -224,8 +224,14 @@ def packed_forward(decoder, x: torch.Tensor, plan: PackPlan, attention: str | No
         raise ValueError(f"attention {attention!r}: expected 'flex', 'dense' or None")
     cos, sin = decoder.rotary_emb(x, plan.pos[None])
     h = x
+    use_ckpt = getattr(decoder, "_bit_gradient_checkpointing", False) and torch.is_grad_enabled()
     for layer in decoder.layers[: decoder.config.num_hidden_layers]:
-        h = _decoder_layer(layer, h, cos, sin, attend)
+        if use_ckpt:
+            h = torch.utils.checkpoint.checkpoint(
+                lambda _h, _layer=layer: _decoder_layer(_layer, _h, cos, sin, attend), h, use_reentrant=False,
+            )
+        else:
+            h = _decoder_layer(layer, h, cos, sin, attend)
     return decoder.norm(h)
 
 

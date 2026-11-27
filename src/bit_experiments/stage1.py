@@ -129,16 +129,30 @@ def in_bit_dir():
         os.chdir(cwd)
 
 
-def bit_sentence_config():
-    """BIT's full config for `finetune --task sentence --dataset brandman_2024_text --features all` (= Stage 2)."""
+def bit_sentence_config(dataset: str = "brandman_2024_text"):
+    """BIT's full config for `finetune --task sentence --dataset <dataset> --features all` (= Stage 2).
+
+    Snapshots and restores BIT's `registry.{dataset_defaults,embedder_defaults}` around `ConfigBuilder.build()`
+    because BIT doubles `embedder_defaults[dataset]["ndt"]["max_channels"]` in place on every call.
+    """
+    import copy
     from types import SimpleNamespace
 
+    from registry import dataset_defaults, embedder_defaults
     from utils.config import ConfigBuilder
 
-    args = SimpleNamespace(training_mode="finetune", encoder="ndt", task="sentence", dataset="brandman_2024_text",
+    saved_ds = copy.deepcopy(dataset_defaults)
+    saved_emb = copy.deepcopy(embedder_defaults)
+    args = SimpleNamespace(training_mode="finetune", encoder="ndt", task="sentence", dataset=dataset,
                            features="all", ft_ckpt="none", ds_config="none", kwargs=None)
-    with in_bit_dir():
-        config, _ = ConfigBuilder(args).build()
+    try:
+        with in_bit_dir():
+            config, _ = ConfigBuilder(args).build()
+    finally:
+        dataset_defaults.clear()
+        dataset_defaults.update(saved_ds)
+        embedder_defaults.clear()
+        embedder_defaults.update(saved_emb)
     return config
 
 

@@ -57,7 +57,15 @@ class DeferredScalars:
         return self._values
 
 
-def train_stage2_deferred(trainer, log_chunk_size: int = 64) -> None:
+def train_stage2_deferred(
+    trainer,
+    log_chunk_size: int = 64,
+    *,
+    save_last_every_eval: bool = False,
+    start_global_step: int = 1,
+    best_metric: float = -float("inf"),
+    on_save_last=None,
+) -> None:
     """BIT's ``Trainer.train`` for ``endtoend``, with batched scalar transfers.
 
     Keep this aligned with external/bit/models/trainer.py. In particular, BIT
@@ -65,14 +73,16 @@ def train_stage2_deferred(trainer, log_chunk_size: int = 64) -> None:
     This function deliberately preserves that behavior and all collective,
     optimizer, scheduler, validation, selection and checkpoint call ordering.
     It delegates evaluation and checkpoint serialization to the original trainer.
+    When `save_last_every_eval` is True, also refreshes the `LAST` checkpoint on
+    every evaluation boundary so preemptible runtimes (e.g. Colab) can resume.
     """
     config = trainer.config
     if config.method.model_kwargs.method_name != "endtoend":
         raise ValueError("deferred Stage 2 training supports endtoend only")
     train_loss = DeferredScalars(log_chunk_size)
     train_n_examples = DeferredScalars(log_chunk_size)
-    global_step = 1
-    best_metric = -float("inf")
+    global_step = start_global_step
+    epoch = trainer.start_epoch - 1
 
     for epoch in range(trainer.start_epoch, config.training.num_epochs + 1):
         trainer.print_v(f"Epoch {epoch}", verbosity=1)
@@ -121,6 +131,12 @@ def train_stage2_deferred(trainer, log_chunk_size: int = 64) -> None:
                 trainer.save_checkpoint(save_name="BEST", epoch=epoch)
                 trainer.save_accelerator_state_to_resume(save_name="BEST", epoch=epoch)
 
+            if save_last_every_eval:
+                trainer.save_checkpoint(save_name="LAST", epoch=epoch)
+                trainer.save_accelerator_state_to_resume(save_name="LAST", epoch=epoch)
+                if on_save_last is not None:
+                    on_save_last(epoch=epoch, best_metric=best_metric, global_step=global_step)
+
             train_loss = DeferredScalars(log_chunk_size)
             train_n_examples = DeferredScalars(log_chunk_size)
             trainer.model.train()
@@ -129,6 +145,9 @@ def train_stage2_deferred(trainer, log_chunk_size: int = 64) -> None:
             trainer.save_checkpoint(save_name="EPOCH", epoch=epoch)
             trainer.save_accelerator_state_to_resume(save_name="EPOCH", epoch=epoch)
 
-    trainer.save_checkpoint(save_name="LAST", epoch=epoch)
-    trainer.save_accelerator_state_to_resume(save_name="LAST", epoch=epoch)
+    if epoch >= trainer.start_epoch:
+        trainer.save_checkpoint(save_name="LAST", epoch=epoch)
+        trainer.save_accelerator_state_to_resume(save_name="LAST", epoch=epoch)
+        if on_save_last is not None:
+            on_save_last(epoch=epoch, best_metric=best_metric, global_step=global_step)
     trainer.print_v("Training completed!", verbosity=1)
