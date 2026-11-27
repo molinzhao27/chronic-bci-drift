@@ -29,4 +29,7 @@ run.log
 
 # Bulky raw per-trial arrays and scratch dumps from analyses (kept locally)
 results/mechinterp/**/raw.npz
+results/mechinterp/phase2/states/**/*.npz
+results/pos_check/token_predictions.npz
 results/**/_*_work/
+uv.lock
