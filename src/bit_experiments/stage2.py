@@ -26,6 +26,8 @@ Runs in BIT's environment with cwd = external/bit (BIT opens its configs by rela
 from __future__ import annotations
 
 import json
+import os
+import random
 import types
 from pathlib import Path
 
@@ -166,14 +168,100 @@ def slim_checkpoint(model, ckpt_dir: Path) -> dict:
 
     ckpt_dir = Path(ckpt_dir)
     state = {k: v.detach().contiguous().cpu() for k, v in slim_state(model).items()}
-    save_file(state, str(ckpt_dir / SLIM))
+    tmp = ckpt_dir / f".{SLIM}.tmp"
+    save_file(state, str(tmp))
+    os.replace(tmp, ckpt_dir / SLIM)
     removed = []
-    for f in [ckpt_dir / n for n in ACCELERATE_FILES] + sorted(ckpt_dir.glob("random_states_*.pkl")):
+    for f in (
+        [ckpt_dir / n for n in ACCELERATE_FILES]
+        + [ckpt_dir / SLIM_OPTIMIZER]
+        + sorted(ckpt_dir.glob("random_states_*.pkl"))
+    ):
         if f.exists():
             f.unlink()
             removed.append(f.name)
     return {"slim_tensors": len(state), "slim_mb": round((ckpt_dir / SLIM).stat().st_size / 2**20, 1),
             "removed": removed}
+
+
+SLIM_OPTIMIZER = "optimizer_slim.pt"
+
+
+def save_slim_resume_state(
+    model,
+    ckpt_dir: Path,
+    epoch: int,
+    optimizer=None,
+    lr_scheduler=None,
+) -> dict:
+    """Atomically save trainable weights (`slim.safetensors`) + optional optimizer/scheduler/RNG state (~240 MB vs
+    accelerate's 8.5 GB full-LLM dump), so preemptible runtimes (Colab) can checkpoint & sync fast."""
+    from safetensors.torch import save_file
+
+    ckpt_dir = Path(ckpt_dir)
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    state = {k: v.detach().contiguous().cpu() for k, v in slim_state(model).items()}
+    slim_tmp = ckpt_dir / f".{SLIM}.tmp"
+    save_file(state, str(slim_tmp))
+    os.replace(slim_tmp, ckpt_dir / SLIM)
+
+    if optimizer is not None:
+        opt_payload = {
+            "optimizer": optimizer.state_dict(),
+            "lr_scheduler": lr_scheduler.state_dict() if lr_scheduler is not None else None,
+            "rng_python": random.getstate(),
+            "rng_numpy": np.random.get_state(),
+            "rng_torch_cpu": torch.get_rng_state(),
+            "rng_torch_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+        }
+        opt_tmp = ckpt_dir / f".{SLIM_OPTIMIZER}.tmp"
+        torch.save(opt_payload, opt_tmp)
+        os.replace(opt_tmp, ckpt_dir / SLIM_OPTIMIZER)
+
+    epoch_tmp = ckpt_dir / ".epoch.pth.tmp"
+    torch.save(int(epoch), epoch_tmp)
+    os.replace(epoch_tmp, ckpt_dir / "epoch.pth")
+
+    # Drop any bulky accelerate full-model dump if left over from an earlier non-slim save.
+    full_model = ckpt_dir / "model.safetensors"
+    if full_model.exists():
+        full_model.unlink()
+
+    return {
+        "slim_tensors": len(state),
+        "slim_mb": round((ckpt_dir / SLIM).stat().st_size / 2**20, 1),
+        "has_optimizer": optimizer is not None,
+    }
+
+
+def load_slim_resume_state(
+    model,
+    ckpt_dir: Path,
+    optimizer=None,
+    lr_scheduler=None,
+) -> dict:
+    """Restore trainable weights + optimizer/scheduler/RNG state saved by `save_slim_resume_state`."""
+    ckpt_dir = Path(ckpt_dir)
+    rep = load_model_state(model, ckpt_dir)
+    opt_path = ckpt_dir / SLIM_OPTIMIZER
+    if optimizer is not None and opt_path.exists():
+        payload = torch.load(opt_path, map_location="cpu", weights_only=False)
+        optimizer.load_state_dict(payload["optimizer"])
+        if lr_scheduler is not None and payload.get("lr_scheduler") is not None:
+            lr_scheduler.load_state_dict(payload["lr_scheduler"])
+        if payload.get("rng_python") is not None:
+            random.setstate(payload["rng_python"])
+        if payload.get("rng_numpy") is not None:
+            np.random.set_state(payload["rng_numpy"])
+        if payload.get("rng_torch_cpu") is not None:
+            torch.set_rng_state(payload["rng_torch_cpu"])
+        cuda_rng = payload.get("rng_torch_cuda")
+        if cuda_rng is not None and torch.cuda.is_available() and len(cuda_rng) == torch.cuda.device_count():
+            torch.cuda.set_rng_state_all(cuda_rng)
+        rep["optimizer_restored"] = True
+    else:
+        rep["optimizer_restored"] = False
+    return rep
 
 
 # ---------------------------------------------------------------- data

@@ -304,3 +304,66 @@ def test_train_stage2_willett_and_cache_flags_and_default_off(monkeypatch, tmp_p
     assert seen_t12["config"]["data"]["dataset_cache"] == str(cache_file)
     assert seen_t12["config"]["dirs"]["checkpoint_dir"] == str(ckpt_dir)
     assert seen_t12["config"]["model"]["encoder"]["encoder"]["embedder"]["max_channels"] == 256
+
+
+def test_slim_resume_state_round_trip_matches_uninterrupted_step(tmp_path):
+    from bit_experiments import stage2
+
+    class _ToyStage2(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.encoder = nn.Linear(4, 4)
+            self.llm = nn.Module()
+            self.llm.frozen_base = nn.Linear(4, 4)
+            for p in self.llm.frozen_base.parameters():
+                p.requires_grad_(False)
+            self.llm.lora_A = nn.Parameter(torch.randn(4, 2) * 0.1)
+            self.llm.lora_B = nn.Parameter(torch.randn(2, 4) * 0.1)
+
+        def forward(self, x):
+            h = self.encoder(x)
+            return self.llm.frozen_base(h) + (h @ self.llm.lora_A) @ self.llm.lora_B
+
+    torch.manual_seed(0)
+    m_ref = _ToyStage2()
+    m_res = copy.deepcopy(m_ref)
+    opt_ref = torch.optim.AdamW([p for p in m_ref.parameters() if p.requires_grad], lr=1e-2)
+    opt_res = torch.optim.AdamW([p for p in m_res.parameters() if p.requires_grad], lr=1e-2)
+    sch_ref = torch.optim.lr_scheduler.CosineAnnealingLR(opt_ref, T_max=10)
+    sch_res = torch.optim.lr_scheduler.CosineAnnealingLR(opt_res, T_max=10)
+
+    x1, x2 = torch.randn(3, 4), torch.randn(3, 4)
+    for m, opt, sch in ((m_ref, opt_ref, sch_ref), (m_res, opt_res, sch_res)):
+        m(x1).square().sum().backward()
+        opt.step()
+        sch.step()
+        opt.zero_grad()
+
+    ckpt = tmp_path / "LAST"
+    rep = stage2.save_slim_resume_state(m_res, ckpt, epoch=5, optimizer=opt_res, lr_scheduler=sch_res)
+    assert rep["has_optimizer"] is True
+    assert (ckpt / stage2.SLIM).exists()
+    assert (ckpt / stage2.SLIM_OPTIMIZER).exists()
+    assert not (ckpt / "model.safetensors").exists()
+
+    # Corrupt trainable weights & optimizer in a fresh copy, then restore from slim state.
+    m_loaded = copy.deepcopy(m_ref)
+    with torch.no_grad():
+        m_loaded.encoder.weight.zero_()
+        m_loaded.llm.lora_A.zero_()
+    opt_loaded = torch.optim.AdamW([p for p in m_loaded.parameters() if p.requires_grad], lr=1e-2)
+    sch_loaded = torch.optim.lr_scheduler.CosineAnnealingLR(opt_loaded, T_max=10)
+
+    lrep = stage2.load_slim_resume_state(m_loaded, ckpt, optimizer=opt_loaded, lr_scheduler=sch_loaded)
+    assert lrep["optimizer_restored"] is True
+    assert lrep["missing_base_llm"] == 2  # frozen_base weight + bias stayed on the base LLM
+
+    # Next optimization step must match the uninterrupted reference identically.
+    for m, opt, sch in ((m_ref, opt_ref, sch_ref), (m_loaded, opt_loaded, sch_loaded)):
+        m(x2).square().sum().backward()
+        opt.step()
+        sch.step()
+        opt.zero_grad()
+
+    for k, v in m_ref.state_dict().items():
+        assert torch.allclose(v, m_loaded.state_dict()[k], atol=1e-7, rtol=1e-7), f"mismatch on {k}"

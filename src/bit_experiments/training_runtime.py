@@ -62,6 +62,7 @@ def train_stage2_deferred(
     log_chunk_size: int = 64,
     *,
     save_last_every_eval: bool = False,
+    slim_checkpoints: bool = False,
     start_global_step: int = 1,
     best_metric: float = -float("inf"),
     on_save_last=None,
@@ -83,6 +84,24 @@ def train_stage2_deferred(
     train_n_examples = DeferredScalars(log_chunk_size)
     global_step = start_global_step
     epoch = trainer.start_epoch - 1
+
+    def _save_state(save_name: str, epoch_num: int, *, with_optimizer: bool) -> None:
+        if not slim_checkpoints:
+            trainer.save_accelerator_state_to_resume(save_name=save_name, epoch=epoch_num)
+            return
+        if trainer.accelerator.is_main_process:
+            from pathlib import Path
+            from bit_experiments.stage2 import save_slim_resume_state
+
+            unwrapped = trainer.accelerator.unwrap_model(trainer.model)
+            sub = f"EPOCH{epoch_num}" if save_name == "EPOCH" else save_name
+            save_slim_resume_state(
+                unwrapped,
+                Path(trainer.checkpoint_dir) / sub,
+                epoch_num,
+                optimizer=trainer.optimizer if with_optimizer else None,
+                lr_scheduler=trainer.lr_scheduler if with_optimizer else None,
+            )
 
     for epoch in range(trainer.start_epoch, config.training.num_epochs + 1):
         trainer.print_v(f"Epoch {epoch}", verbosity=1)
@@ -129,11 +148,11 @@ def train_stage2_deferred(
             if val_metric > best_metric:
                 best_metric = val_metric
                 trainer.save_checkpoint(save_name="BEST", epoch=epoch)
-                trainer.save_accelerator_state_to_resume(save_name="BEST", epoch=epoch)
+                _save_state("BEST", epoch, with_optimizer=False)
 
             if save_last_every_eval:
                 trainer.save_checkpoint(save_name="LAST", epoch=epoch)
-                trainer.save_accelerator_state_to_resume(save_name="LAST", epoch=epoch)
+                _save_state("LAST", epoch, with_optimizer=True)
                 if on_save_last is not None:
                     on_save_last(epoch=epoch, best_metric=best_metric, global_step=global_step)
 
@@ -143,11 +162,11 @@ def train_stage2_deferred(
 
         if config.training.save_every and (epoch % config.training.save_every == 0):
             trainer.save_checkpoint(save_name="EPOCH", epoch=epoch)
-            trainer.save_accelerator_state_to_resume(save_name="EPOCH", epoch=epoch)
+            _save_state("EPOCH", epoch, with_optimizer=True)
 
     if epoch >= trainer.start_epoch:
         trainer.save_checkpoint(save_name="LAST", epoch=epoch)
-        trainer.save_accelerator_state_to_resume(save_name="LAST", epoch=epoch)
+        _save_state("LAST", epoch, with_optimizer=True)
         if on_save_last is not None:
             on_save_last(epoch=epoch, best_metric=best_metric, global_step=global_step)
     trainer.print_v("Training completed!", verbosity=1)
