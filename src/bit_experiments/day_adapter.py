@@ -97,6 +97,8 @@ class OrthogonalDayAdapter(nn.Module):
         """Compute exact SO(D) matrices for `unique_days` in fp32 for numerical precision."""
         raw = self.skew_raw.index_select(0, unique_days).float()
         skew = raw - raw.transpose(-1, -2)
+        if skew.device.type == "mps":
+            return torch.matrix_exp(skew.cpu()).to(skew.device)
         return torch.matrix_exp(skew)
 
     def reg_loss(self) -> torch.Tensor:
@@ -122,9 +124,15 @@ class OrthogonalDayAdapter(nn.Module):
             return x
 
         orig_dtype = x.dtype
-        out = x.clone()
-        v_pos = torch.nonzero(valid, as_tuple=False).squeeze(-1)
-        v_days = d_idx.index_select(0, v_pos)
+        all_valid = bool(valid.all())
+        if all_valid:
+            v_days = d_idx
+            xv = x.float()
+        else:
+            v_pos = torch.nonzero(valid, as_tuple=False).squeeze(-1)
+            v_days = d_idx.index_select(0, v_pos)
+            xv = x.index_select(0, v_pos).float()
+
         uniq, inv = torch.unique(v_days, return_inverse=True)
 
         rots = self.rotation_matrices(uniq)  # (U, D, D) fp32
@@ -132,9 +140,11 @@ class OrthogonalDayAdapter(nn.Module):
         shift_b = self.shift.index_select(0, v_days).float().unsqueeze(1)  # (Bv, 1, D)
         scale_b = self.log_scale.index_select(0, v_days).float().clamp(-2.0, 2.0).exp().unsqueeze(1)
 
-        xv = x.index_select(0, v_pos).float()
-        yv = scale_b * torch.bmm(xv - shift_b, rot_b)
-        out.index_copy_(0, v_pos, yv.to(orig_dtype))
+        yv = (scale_b * torch.bmm(xv - shift_b, rot_b)).to(orig_dtype)
+        if all_valid:
+            return yv
+        out = x.clone()
+        out[v_pos] = yv
         return out
 
 
@@ -182,16 +192,24 @@ class AffineDayAdapter(nn.Module):
             return x
 
         orig_dtype = x.dtype
-        out = x.clone()
-        v_pos = torch.nonzero(valid, as_tuple=False).squeeze(-1)
-        v_days = d_idx.index_select(0, v_pos)
+        all_valid = bool(valid.all())
+        if all_valid:
+            v_days = d_idx
+            xv = x.float()
+        else:
+            v_pos = torch.nonzero(valid, as_tuple=False).squeeze(-1)
+            v_days = d_idx.index_select(0, v_pos)
+            xv = x.index_select(0, v_pos).float()
         dw = self.delta_w.index_select(0, v_days).float()
         b = self.bias.index_select(0, v_days).float().unsqueeze(1)
-        xv = x.index_select(0, v_pos).float()
         yv = xv + torch.bmm(xv, dw) + b
         if self.use_softsign:
             yv = torch.nn.functional.softsign(yv)
-        out.index_copy_(0, v_pos, yv.to(orig_dtype))
+        yv = yv.to(orig_dtype)
+        if all_valid:
+            return yv
+        out = x.clone()
+        out[v_pos] = yv
         return out
 
 
