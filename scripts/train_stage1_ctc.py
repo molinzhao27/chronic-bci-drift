@@ -59,9 +59,11 @@ def load_splits(dataset_name: str, data_dir: Path, dataset_cache: Path | None, l
     else:
         raise ValueError(f"unsupported dataset {dataset_name!r}")
     ds.pop("holdout", None)
+    all_days = [int(r.get("day_idx", -1)) for s in ("train", "val", "test") if s in ds for r in ds[s]]
+    num_days_full = max(all_days) + 1 if max(all_days, default=-1) >= 0 else 1
     if limit:
         ds = {k: v[:limit] for k, v in ds.items()}
-    return ds
+    return ds, num_days_full
 
 
 def collate_ctc(rows: list[dict], tok, dataset_idx: int, device: torch.device) -> dict:
@@ -239,18 +241,16 @@ def main() -> int:
     cache = None if args.dataset_cache is None else (
         args.dataset_cache if args.dataset_cache.is_absolute() else ROOT / args.dataset_cache
     )
-    ds = load_splits(args.dataset, data_dir, cache, args.limit)
+    ds, num_days = load_splits(args.dataset, data_dir, cache, args.limit)
     train_sentences = [r["sentence"] for r in ds["train"]]
 
     # Build phoneme-free subword tokenizer on training sentences only
     tok = subword_ctc.build_tokenizer(args.tokenizer, vocab_size=args.vocab_size, train_sentences=train_sentences)
 
-    # Determine dataset index and num_days from training split
+    # Determine dataset index (num_days was computed before --limit)
     from utils.datasets import DATASET_TO_IDX
 
     dataset_idx = int(DATASET_TO_IDX[args.dataset])
-    all_days = [int(r.get("day_idx", -1)) for s in ("train", "val", "test") for r in ds[s]]
-    num_days = max(all_days) + 1 if max(all_days, default=-1) >= 0 else 1
 
     # Build NDT encoder from SSL BEST_core
     config = stage1.bit_sentence_config(args.dataset)

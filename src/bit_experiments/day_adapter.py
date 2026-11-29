@@ -395,6 +395,10 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
         dim = _raw_channel_dim(enc, dataset_idx=dataset_idx)
     else:
         raise ValueError(f"unknown day_adapter location {location!r}")
+    if cfg.get("expected_dim") is not None and int(cfg["expected_dim"]) != dim:
+        raise ValueError(
+            f"day_adapter preset {cfg.get('name', 'custom')!r} expects dim={cfg['expected_dim']}, got dim={dim}"
+        )
 
     kind = cfg["kind"]
     if kind == "orthogonal":
