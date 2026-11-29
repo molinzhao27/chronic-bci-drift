@@ -334,17 +334,31 @@ def install_aux_ctc_with_llm_tokenizer(
     spec: str | dict,
     subword_tok,
     llm_tokenizer,
+    init_head_path: Path | None = None,
 ) -> dict:
     """Attach a training-only auxiliary CTC branch to a Stage 2 BCI_* model without modifying BIT's collator.
 
     During `model.forward` in training mode, decodes each trial's supervised `targets` token ids with `llm_tokenizer`,
-    encodes the resulting sentence with `subword_tok`, and adds `lambda_ctc * L_ctc` to `out.loss`.
+    encodes the resulting sentence with `subword_tok`, and adds `loss_scale * lambda_ctc * L_ctc` to `out.loss`
+    (where `loss_scale = out.n_examples` matches Stage 2's batch-summed main loss).
+    If `init_head_path` (`ctc_head.bin` from Stage 1) exists, loads its pretrained weights strictly into `head.proj`.
     Completely inactive in eval mode / `generate`.
     """
     cfg = ctc_entry(spec) if isinstance(spec, str) else dict(spec)
     hidden_size = int(model.neural_encoder.encoder.hidden_size)
     head = AuxCTCHead(hidden_size=hidden_size, vocab_size=subword_tok.vocab_size,
                       lambda_ctc=float(cfg.get("lambda_ctc", 0.3)))
+    head_loaded = False
+    if init_head_path is not None and Path(init_head_path).exists():
+        st = torch.load(Path(init_head_path), map_location="cpu", weights_only=True)
+        own = head.proj.state_dict()
+        if set(st.keys()) != set(own.keys()) or any(st[k].shape != own[k].shape for k in own):
+            raise RuntimeError(
+                f"{init_head_path}: ctc_head state mismatch: got { {k: tuple(v.shape) for k, v in st.items()} }, "
+                f"expected { {k: tuple(v.shape) for k, v in own.items()} }"
+            )
+        head.proj.load_state_dict(st, strict=True)
+        head_loaded = True
     model.aux_ctc_head = head
 
     cache: dict[tuple[int, ...], list[int]] = {}
@@ -384,7 +398,8 @@ def install_aux_ctc_with_llm_tokenizer(
                     if s:
                         tgt[i, : len(s)] = torch.tensor(s, dtype=torch.long, device=h.device)
                 ctc_loss = self.aux_ctc_head(h, m, tgt, lens)
-                out.loss = out.loss + self.aux_ctc_head.lambda_ctc * ctc_loss
+                loss_scale = float(getattr(out, "n_examples", 1) or 1)
+                out.loss = out.loss + loss_scale * self.aux_ctc_head.lambda_ctc * ctc_loss
         return out
 
     model.forward = types.MethodType(_wrapped_fwd, model)
@@ -393,4 +408,5 @@ def install_aux_ctc_with_llm_tokenizer(
         "tokenizer": subword_tok.kind,
         "vocab_size": subword_tok.vocab_size,
         "lambda_ctc": head.lambda_ctc,
+        "head_loaded_from_init": head_loaded,
     }

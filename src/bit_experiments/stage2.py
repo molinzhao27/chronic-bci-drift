@@ -149,16 +149,22 @@ def slim_state(model) -> dict:
 
 def load_model_state(model, ckpt_dir: Path) -> dict:
     """A trained Stage 2 / BIT sentence checkpoint: slim.safetensors (base LLM from its snapshot) if present, else
-    accelerate's full model.safetensors, as BIT's eval_llm.py. Only base-LLM tensors may be missing."""
+    accelerate's full model.safetensors, as BIT's eval_llm.py. Only base-LLM tensors may be missing; training-only
+    `aux_ctc_head.*` tensors are tolerated when evaluating without the auxiliary head."""
     from safetensors.torch import load_file
 
     ckpt_dir = Path(ckpt_dir)
     f = ckpt_dir / SLIM if (ckpt_dir / SLIM).exists() else ckpt_dir / "model.safetensors"
     r = model.load_state_dict(load_file(str(f)), strict=False)
     bad = [k for k in r.missing_keys if not k.startswith("llm.") or "lora_" in k]
-    if bad or r.unexpected_keys:
-        raise RuntimeError(f"{f}: missing {bad[:5]}, unexpected {r.unexpected_keys[:5]}")
-    return {"file": f.name, "missing_base_llm": len(r.missing_keys), "unexpected": 0}
+    ignored_aux = [k for k in r.unexpected_keys if k.startswith("aux_ctc_head.")] if not hasattr(model, "aux_ctc_head") else []
+    bad_unexp = [k for k in r.unexpected_keys if k not in ignored_aux]
+    if bad or bad_unexp:
+        raise RuntimeError(f"{f}: missing {bad[:5]}, unexpected {bad_unexp[:5]}")
+    rep = {"file": f.name, "missing_base_llm": len(r.missing_keys), "unexpected": 0}
+    if ignored_aux:
+        rep["ignored_aux_ctc"] = len(ignored_aux)
+    return rep
 
 
 def slim_checkpoint(model, ckpt_dir: Path) -> dict:

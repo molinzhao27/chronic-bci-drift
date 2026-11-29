@@ -18,6 +18,7 @@ scale alignment (E2c, unseen-day alignment).
 from __future__ import annotations
 
 import contextlib
+import functools
 import types
 from pathlib import Path
 
@@ -259,9 +260,123 @@ def _raw_channel_dim(enc, dataset_idx: int = 0) -> int:
     return int(first_layer.in_features // enc.embedder.patch_size)
 
 
-def find_day_adapter(model: nn.Module) -> OrthogonalDayAdapter | AffineDayAdapter | None:
+class BlockDiagonalOrthogonalDayAdapter(nn.Module):
+    """Per-day exact block-diagonal orthogonal rotation (e.g. 4xSO(128) for 4 Utah arrays with TX+SBP paired) + scale + shift."""
+
+    def __init__(
+        self,
+        num_days: int,
+        dim: int,
+        num_blocks: int = 4,
+        wire_paired: bool = True,
+        scale_mode: str = "channel",
+        l2_identity: float = 1e-4,
+    ):
+        super().__init__()
+        if num_days < 1 or dim < 1 or num_blocks < 1 or dim % num_blocks != 0:
+            raise ValueError(f"invalid num_days={num_days}, dim={dim}, num_blocks={num_blocks}")
+        if wire_paired and dim % (2 * num_blocks) != 0:
+            raise ValueError(f"wire_paired=True requires dim ({dim}) divisible by 2*num_blocks ({2*num_blocks})")
+        if scale_mode not in ("scalar", "channel"):
+            raise ValueError(f"unknown scale_mode {scale_mode!r}")
+        self.num_days = int(num_days)
+        self.dim = int(dim)
+        self.num_blocks = int(num_blocks)
+        self.block_dim = int(dim // num_blocks)
+        self.wire_paired = bool(wire_paired)
+        self.scale_mode = scale_mode
+        self.l2_identity = float(l2_identity)
+
+        if wire_paired:
+            half = dim // 2
+            per_half = half // num_blocks
+            perm = []
+            for b in range(num_blocks):
+                lo, hi = b * per_half, (b + 1) * per_half
+                perm.extend(range(lo, hi))
+                perm.extend(range(half + lo, half + hi))
+        else:
+            perm = list(range(dim))
+        perm_t = torch.tensor(perm, dtype=torch.long)
+        inv_perm_t = torch.empty_like(perm_t)
+        inv_perm_t[perm_t] = torch.arange(dim, dtype=torch.long)
+        self.register_buffer("perm", perm_t)
+        self.register_buffer("inv_perm", inv_perm_t)
+
+        self.skew_raw = nn.Parameter(torch.zeros(self.num_days, self.num_blocks, self.block_dim, self.block_dim))
+        self.shift = nn.Parameter(torch.zeros(self.num_days, self.dim))
+        scale_dim = 1 if scale_mode == "scalar" else self.dim
+        self.log_scale = nn.Parameter(torch.zeros(self.num_days, scale_dim))
+        self._current_day_idx: torch.Tensor | None = None
+
+    @contextlib.contextmanager
+    def using(self, day_idx: torch.Tensor | None):
+        prev = self._current_day_idx
+        self._current_day_idx = day_idx
+        try:
+            yield
+        finally:
+            self._current_day_idx = prev
+
+    def rotation_matrices(self, unique_days: torch.Tensor) -> torch.Tensor:
+        """Compute exact block-diagonal SO(block_dim) matrices of shape (U, B, bd, bd) in fp32."""
+        raw = self.skew_raw.index_select(0, unique_days).float()
+        skew = raw - raw.transpose(-1, -2)
+        if skew.device.type == "mps":
+            return torch.matrix_exp(skew.cpu()).to(skew.device)
+        return torch.matrix_exp(skew)
+
+    def reg_loss(self) -> torch.Tensor:
+        if self.l2_identity <= 0:
+            return self.skew_raw.new_zeros(())
+        skew = self.skew_raw - self.skew_raw.transpose(-1, -2)
+        return self.l2_identity * (
+            (skew * skew).mean() + (self.shift * self.shift).mean() + (self.log_scale * self.log_scale).mean()
+        )
+
+    def forward(self, x: torch.Tensor, day_idx: torch.Tensor | None = None) -> torch.Tensor:
+        d_idx = self._current_day_idx if day_idx is None else day_idx
+        if d_idx is None:
+            return x
+        d_idx = torch.as_tensor(d_idx, device=x.device, dtype=torch.long).reshape(-1)
+        if d_idx.numel() == 1 and x.shape[0] > 1:
+            d_idx = d_idx.expand(x.shape[0])
+        if d_idx.numel() != x.shape[0]:
+            raise ValueError(f"day_idx length {d_idx.numel()} != batch size {x.shape[0]}")
+
+        valid = (d_idx >= 0) & (d_idx < self.num_days)
+        if not bool(valid.any()):
+            return x
+        uniq, inv = torch.unique(d_idx[valid], return_inverse=True)
+        rot_uniq = self.rotation_matrices(uniq).to(x.dtype)  # (U, nb, bd, bd)
+        rot = rot_uniq[inv]
+        shift = self.shift.index_select(0, d_idx[valid]).to(x.dtype)
+        scale = torch.exp(self.log_scale.index_select(0, d_idx[valid]).float().clamp(-2.0, 2.0)).to(x.dtype)
+
+        xv = x[valid]
+        if xv.ndim == 3:
+            centered = xv - shift[:, None, :]
+            grouped = centered.index_select(-1, self.perm).view(xv.shape[0], xv.shape[1], self.num_blocks, self.block_dim)
+            rotated = torch.einsum("btkd,bkdj->btkj", grouped, rot).reshape(xv.shape[0], xv.shape[1], self.dim)
+            unperm = rotated.index_select(-1, self.inv_perm)
+            yv = unperm * scale[:, None, :]
+        else:
+            centered = xv - shift
+            grouped = centered.index_select(-1, self.perm).view(xv.shape[0], self.num_blocks, self.block_dim)
+            rotated = torch.einsum("bkd,bkdj->bkj", grouped, rot).reshape(xv.shape[0], self.dim)
+            unperm = rotated.index_select(-1, self.inv_perm)
+            yv = unperm * scale
+
+        if bool(valid.all()):
+            return yv
+        out = x.clone()
+        out[valid] = yv
+        return out
+
+
+def find_day_adapter(model: nn.Module) -> OrthogonalDayAdapter | BlockDiagonalOrthogonalDayAdapter | AffineDayAdapter | None:
     for m in model.modules():
-        if isinstance(m, (OrthogonalDayAdapter, AffineDayAdapter)):
+        if isinstance(m, (OrthogonalDayAdapter, BlockDiagonalOrthogonalDayAdapter, AffineDayAdapter)):
             return m
     return None
 
@@ -289,6 +404,15 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
             scale_mode=cfg.get("scale_mode", "channel"),
             l2_identity=cfg.get("l2_identity", 1e-4),
         )
+    elif kind == "orthogonal_block":
+        adapter = BlockDiagonalOrthogonalDayAdapter(
+            num_days=num_days,
+            dim=dim,
+            num_blocks=int(cfg.get("num_blocks", 4)),
+            wire_paired=bool(cfg.get("wire_paired", True)),
+            scale_mode=cfg.get("scale_mode", "channel"),
+            l2_identity=cfg.get("l2_identity", 1e-4),
+        )
     elif kind == "affine":
         adapter = AffineDayAdapter(
             num_days=num_days,
@@ -304,10 +428,13 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
     else:
         enc.smooth_and_noise = DayAdaptedPreSmooth(enc.smooth_and_noise, adapter)
 
-    # On Stage 2 BCI_* models, wire `day_idx` through `prepare_neural_embeds` and add `reg_loss` into `forward`.
+    # On Stage 2 BCI_* models, wire `day_idx` through `prepare_neural_embeds` and add scaled `reg_loss` into `forward`.
+    # Preserve `orig_fwd`'s exact parameter signature via functools.wraps so BIT's collator (`inspect.signature`) sees all inputs.
     if hasattr(model, "prepare_neural_embeds"):
         orig_prep = model.prepare_neural_embeds
+        prep_target = getattr(orig_prep, "__func__", orig_prep)
 
+        @functools.wraps(prep_target)
         def _wrapped_prepare_neural_embeds(self, spikes, spikes_mask, spikes_timestamp,
                                            dataset_name=None, day_idx=None):
             with adapter.using(day_idx):
@@ -316,11 +443,14 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
         model.prepare_neural_embeds = types.MethodType(_wrapped_prepare_neural_embeds, model)
 
         orig_fwd = model.forward
+        fwd_target = getattr(orig_fwd, "__func__", orig_fwd)
 
+        @functools.wraps(fwd_target)
         def _wrapped_forward(self, *args, **kwargs):
             out = orig_fwd(*args, **kwargs)
             if self.training and out.loss is not None and adapter.l2_identity > 0:
-                out.loss = out.loss + adapter.reg_loss()
+                loss_scale = float(getattr(out, "n_examples", 1) or 1)
+                out.loss = out.loss + loss_scale * adapter.reg_loss()
             return out
 
         model.forward = types.MethodType(_wrapped_forward, model)

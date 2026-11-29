@@ -214,6 +214,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--device", default="auto")
     ap.add_argument("--limit", type=int, default=None, help="smoke-test limit per split")
+    ap.add_argument("--val-only", action="store_true", default=False,
+                    help="skip BIT-test evaluation at end of training (keep BIT-test locked during screening)")
     args = ap.parse_args()
 
     random.seed(args.seed)
@@ -405,14 +407,17 @@ def main() -> int:
         adapter.load_state_dict(torch.load(best_dir / "day_adapter.bin", map_location=device, weights_only=True))
     ctc_head.load_state_dict(torch.load(best_dir / "ctc_head.bin", map_location=device, weights_only=True))
 
-    test_metrics, test_hyps, _ = evaluate_split(
-        ds["test"], train_sentences, ndt, ctc_head, tok, dataset_idx, device, args.batch_size, use_bf16
-    )
-    test_refs = [r["sentence"] for r in ds["test"]]
-    write_decodes_csv(out / "test_decodes.csv", test_refs, test_hyps, stage2.seen_mask(test_refs, train_sentences))
+    test_metrics = None
+    if not args.val_only:
+        test_metrics, test_hyps, _ = evaluate_split(
+            ds["test"], train_sentences, ndt, ctc_head, tok, dataset_idx, device, args.batch_size, use_bf16
+        )
+        test_refs = [r["sentence"] for r in ds["test"]]
+        write_decodes_csv(out / "test_decodes.csv", test_refs, test_hyps, stage2.seen_mask(test_refs, train_sentences))
 
     summary = {
         "best_epoch": best_epoch,
+        "val_only": bool(args.val_only),
         "val": best_val,
         "test": test_metrics,
         "steps": global_step,
