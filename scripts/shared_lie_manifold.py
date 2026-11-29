@@ -162,12 +162,13 @@ class SharedLieDriftManifold(nn.Module):
             xv = x.index_select(0, v_pos).float()
 
         uniq, inv = torch.unique(v_days, return_inverse=True)
-        sk_u, sh_u, sc_u = self.day_params(uniq)
-        rots_u = torch.matrix_exp(sk_u.cpu()).to(sk_u.device) if sk_u.device.type == "mps" else torch.matrix_exp(sk_u)
-        rot_b = rots_u.index_select(0, inv)
-        sh_b = sh_u.index_select(0, inv).unsqueeze(1)
-        sc_b = sc_u.index_select(0, inv).clamp(-2.0, 2.0).exp().unsqueeze(1)
-        yv = (sc_b * torch.bmm(xv - sh_b, rot_b)).to(orig_dtype)
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            sk_u, sh_u, sc_u = self.day_params(uniq)
+            rots_u = torch.matrix_exp(sk_u.cpu()).to(sk_u.device) if sk_u.device.type == "mps" else torch.matrix_exp(sk_u)
+            rot_b = rots_u.index_select(0, inv)
+            sh_b = sh_u.index_select(0, inv).unsqueeze(1)
+            sc_b = sc_u.index_select(0, inv).clamp(-2.0, 2.0).exp().unsqueeze(1)
+            yv = (sc_b * torch.bmm(xv - sh_b, rot_b)).to(orig_dtype)
         if all_valid:
             return yv
         out = x.clone()
