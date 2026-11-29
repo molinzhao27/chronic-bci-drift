@@ -250,14 +250,24 @@ def char_errors(ref: str, hyp: str) -> tuple[int, int]:
     return _edit_distance(r, h), len(r)
 
 
+def ctc_word_errors(ref: str, hyp: str) -> tuple[int, int]:
+    """Vocab-consistent word errors on `clean_for_ctc` ([a-z ] only, eliminating the apostrophe floor)."""
+    r = clean_for_ctc(ref).split()
+    h = clean_for_ctc(hyp).split()
+    return _edit_distance(r, h), len(r)
+
+
 def score_ctc_predictions(refs: list[str], hyps: list[str], seen: np.ndarray | None = None) -> dict:
-    """Corpus CER, WER, and exact match (overall + seen/unseen breakdown if `seen` is provided)."""
+    """Corpus CER, raw WER, vocab-consistent `ctc_wer`, and exact match."""
     c_errs = np.array([char_errors(r, h) for r, h in zip(refs, hyps, strict=True)])
     w_errs = np.array([word_errors(r, h) for r, h in zip(refs, hyps, strict=True)])
+    cw_errs = np.array([ctc_word_errors(r, h) for r, h in zip(refs, hyps, strict=True)])
     res = {
         "cer": float(c_errs[:, 0].sum() / max(1, c_errs[:, 1].sum())),
         "wer": float(w_errs[:, 0].sum() / max(1, w_errs[:, 1].sum())),
+        "ctc_wer": float(cw_errs[:, 0].sum() / max(1, cw_errs[:, 1].sum())),
         "exact": float((w_errs[:, 0] == 0).mean()) if len(refs) else float("nan"),
+        "ctc_exact": float((cw_errs[:, 0] == 0).mean()) if len(refs) else float("nan"),
         "n": len(refs),
     }
     if seen is not None:
