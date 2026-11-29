@@ -398,6 +398,8 @@ class MultiParticipantDayAdapter(nn.Module):
     def using(self, day_idx, dataset_name=None):
         # The temporal frontend slices days within an already selected participant.
         key = self._participant if dataset_name is None else self._key(dataset_name)
+        if key is None:
+            raise ValueError("dataset_name is required for joint raw-channel adapters")
         if key not in self.adapters:
             raise ValueError(f"unknown day-adapter participant {key}")
         prev = self._participant, self._current_day_idx
@@ -416,6 +418,8 @@ class MultiParticipantDayAdapter(nn.Module):
 
     def reg_loss(self, dataset_name=None):
         if dataset_name is None:
+            if self._participant is None:
+                raise ValueError("dataset_name is required for joint day-adapter regularization")
             return self.adapters[self._participant].reg_loss()
         return sum(self.adapters[str(i)].reg_loss() for i in torch.as_tensor(dataset_name).unique().tolist())
 
@@ -425,6 +429,8 @@ def using_batch(adapter, day_idx, dataset_name):
         return contextlib.nullcontext()
     if isinstance(adapter, MultiParticipantDayAdapter):
         return adapter.using(day_idx, dataset_name)
+    if hasattr(adapter, "t12_day_offset") and dataset_name is None:
+        raise ValueError("dataset_name is required to map joint day indices")
     if hasattr(adapter, "t12_day_offset") and day_idx is not None:
         # BIT forwards local day_idx. Reconstruct the audit's joint_day_idx,
         # including negative sentinels, at the shared post-read-in boundary.
@@ -437,6 +443,8 @@ def batch_reg_loss(adapter, dataset_name):
     if isinstance(adapter, MultiParticipantDayAdapter):
         return adapter.reg_loss(dataset_name)
     if hasattr(adapter, "t12_day_offset"):
+        if dataset_name is None:
+            raise ValueError("dataset_name is required for joint day-adapter regularization")
         days = (slice(0, adapter.t12_day_offset), slice(adapter.t12_day_offset, None))
         return sum(adapter.reg_loss(days[i]) for i in torch.as_tensor(dataset_name).unique().tolist())
     return adapter.reg_loss()
@@ -531,10 +539,12 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int | dict
 
         @functools.wraps(fwd_target)
         def _wrapped_forward(self, *args, **kwargs):
+            names = signature.bind_partial(*args, **kwargs).arguments.get("dataset_name") if joint else None
+            if joint and names is None:
+                raise ValueError("dataset_name is required for joint day adapters")
             out = orig_fwd(*args, **kwargs)
             if self.training and out.loss is not None and adapter.l2_identity > 0:
                 loss_scale = float(getattr(out, "n_examples", 1) or 1)
-                names = signature.bind(*args, **kwargs).arguments["dataset_name"] if joint else None
                 out.loss = out.loss + loss_scale * batch_reg_loss(adapter, names)
             return out
 

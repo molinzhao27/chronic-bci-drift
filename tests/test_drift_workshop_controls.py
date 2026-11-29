@@ -1,6 +1,5 @@
 """CPU regressions for the optimizer, session inference, and paired evaluation cohort."""
 
-import csv
 import json
 import sys
 from pathlib import Path
@@ -126,7 +125,8 @@ def test_split_half_refits_disjoint_chronological_trials_and_measures_floor():
     rows = [{"block": b, "trial": t, "angle": 0.1 * b} for b, t in [(4, 0), (1, 2), (1, 1), (5, 1), (4, 2)]]
     seen = []
 
-    def fit(part):
+    def fit(part, *, target_steps, batch_size):
+        assert (target_steps, batch_size) == (15, 32)
         seen.append([(r["block"], r["trial"]) for r in part])
         return rot(np.mean([r["angle"] for r in part]))
 
@@ -201,57 +201,58 @@ def test_brownian_vs_shuffled_with_day_blocks_and_permutation_rank():
     assert shuffled["p_greater"] > 0.05
 
 
-def test_w3_strict_blocks_keep_only_eligible_trials_in_all_five_fits(monkeypatch, tmp_path):
-    train = {
-        d: [{"block": b, "trial": t, "spikes": None} for t, b in enumerate(blocks)]
-        for d, blocks in [(31, [1, 3, 7]), (32, [1]), (41, [1, 3, 5]), (43, [3, 4, 9])]
-    }
-    val = {
-        d: [{"block": b, "trial": t, "sentence": "a", "spikes": None} for t, b in enumerate(blocks)]
-        for d, blocks in [(31, [6, 3]), (41, [3]), (43, [3])]
-    }
-    pools, audit = w.causal_cohort(train, val, range(31, 45))
-    assert {d: [r["block"] for r in p] for d, p in pools.items()} == {31: [1], 41: [1]}
-    assert audit[43]["reason"] == "no_earlier_block" and audit[43]["n_eligible_eval"] == 0
-    assert audit[32]["reason"] == "no_eval"
+def test_w3_strict_cohorts_matched_supports_and_metrics(monkeypatch, tmp_path):
+    sizes = {30: 1, 31: 5, 32: 19, 33: 20, 34: 21, 35: 0, 36: 20}
+    train = {d: [dict(block=1, trial=i, spikes=None) for i in range(n)] +
+                [dict(block=3, trial=n, spikes=None)] for d, n in sizes.items()}
+    val = {d: [dict(block=b, trial=i, spikes=None) for i, b in enumerate([6, 3])] for d in range(30, 36)}
+    pools, audit = w.causal_cohort(train, val, sizes)
+    assert audit[35]["reason"] == "no_earlier_block" and audit[36]["reason"] == "no_eval"
     data = w.SessionData(train, val, np.array([]), (None, None), None, 0, torch.device("cpu"), tmp_path, 30)
-    fits = []
-
-    def optimize(ndt, head, rows, adapter, *args, **kwargs):
-        fits.append(rows)
+    matrices, vectors = np.zeros((8, 2, 2)), np.zeros((8, 2))
+    coords = np.zeros((30, 8))
+    exp = dict(coords=coords, B_rot=matrices, B_sh=vectors, B_sc=vectors,
+               skews=np.zeros((30, 2, 2)), shifts=np.zeros((30, 2)), scales=np.zeros((30, 2)))
+    monkeypatch.setattr(w, "manifold", lambda *args: (exp, tmp_path / "lie.npz"))
+    np.savez(tmp_path / "affine_manifold_r8.npz", **exp, A_basis=matrices, Ws=exp["skews"])
+    support_log = []
+    def optimize(ndt, head, rows, adapter, *args, steps, **kwargs):
+        assert all(r["block"] == 1 for r in rows)
+        if steps != 100:
+            support_log.append([(r["block"], r["trial"]) for r in rows])
         return adapter
 
     def score(data, day, rows, adapter, scorer, name, seed):
-        return [
-            {
-                "day": day,
-                "block": r["block"],
-                "trial": r["trial"],
-                "method": name,
-                "seed": seed,
-                "ref": "a",
-                "lm": "a",
-                "greedy": "a",
-            }
-            for r in rows
-        ]
+        return [dict(day=day, block=r["block"], trial=r["trial"], method=name, seed=seed,
+                     ref="a", lm="" if name == "affinetrack_nofold" else "a", greedy="a") for r in rows]
 
     monkeypatch.setattr(w.gate, "optimize_clean_adapter", optimize)
     monkeypatch.setattr(w, "score_day", score)
     w.run_w3(data, pools, audit, tmp_path, None)
-    assert fits == [pools[31], pools[41]] * 5
-    files = list(tmp_path.glob("*predictions.csv"))
-    assert len(files) == 5
-    for path in files:
-        with path.open() as fp:
-            assert [(r["day"], r["trial"]) for r in csv.DictReader(fp)] == [
-                ("31", "0"),
-                ("31", "1"),
-                ("41", "0"),
-            ]
-    stats = json.loads((tmp_path / "w3.json").read_text())["paired"]
-    assert len(stats) == 3
-    assert all((s["n_days"], s["n_trials"]) == (2, 3) for s in stats.values())
+    for i in range(0, len(support_log), 3):
+        assert support_log[i] == support_log[i + 1] == support_log[i + 2]
+    report = json.loads((tmp_path / "w3.json").read_text())
+    anchors = report["paired"]
+    assert len(anchors) == 6 and sum("shift_scale_only" in k for k in anchors) == 3
+    assert all((s["n_days"], s["n_trials"]) == (5, 10) for s in anchors.values())
+    arms = report["tracking"]
+    for name, days, shots in [("full", [30, 31, 32, 33, 34], None), ("k5", [31, 32, 33, 34], 5),
+                              ("k20", [33, 34], 20), ("full_on_k20_days", [33, 34], None),
+                              ("k5_on_k20_days", [33, 34], 5)]:
+        arm = arms[name]
+        assert arm["days"] == days and arm["n_days"] == len(days) and arm["steps"] == 40
+        assert arm["eligible_eval_trials"] == len(days) * 2
+        assert arm["eligible_calibration_trials"] == sum(sizes[d] for d in days)
+        assert len(arm["per_day"]) == len(days) * len(w.SEEDS) * 3
+        for metric in arm["per_day"]:
+            assert metric["n_support"] == (shots or sizes[metric["day"]])
+            assert metric["lm_ctc_wer_pct"] == (100 if metric["method"] == "affinetrack_nofold" else 0)
+        assert len(arm["paired"]) == 3
+        assert all(c["n_trials"] == len(days) * 2 for c in arm["paired"].values())
+    common = report["matched_20_shot_cohort"]
+    assert all(arms[key]["days"] == [33, 34] for key in common.values())
+    assert all(a["block_trial"] == b["block_trial"][:5] for a, b in
+               zip(arms[common["k5"]]["supports"], arms["k20"]["supports"], strict=True))
 
 
 def test_clustered_cis_pair_by_id_and_collapse_seed_replicates():
@@ -309,8 +310,8 @@ def test_split_half_actual_ctc_fits_share_only_frozen_basis(tmp_path):
         for i in range(6)
     ]
 
-    def fit(part):
-        return w.fit_rotation(part, data=data, base=base, basis=basis)
+    def fit(part, **kwargs):
+        return w.fit_rotation(part, data=data, base=base, basis=basis, **kwargs)
 
     full, floor = w.fit_day_and_halves(rows, fit)
     np.testing.assert_allclose(full.T @ full, np.eye(8), atol=1e-10)
@@ -347,3 +348,84 @@ def test_missing_t12_archive_uses_pc_cache_and_only_first_six_days_for_m0(tmp_pa
     assert data.past == 16 and data.model_path.is_file()
     monkeypatch.setattr(w.gate.lgd, "train_era_encoder", lambda *a, **kw: pytest.fail("unexpected refit"))
     assert w.load_sessions("t12", tmp_path, tmp_path, torch.device("cpu")).model_path == data.model_path
+
+
+def test_full_space_halves_take_exact_adam_steps_from_identity(tmp_path, monkeypatch):
+    rng = np.random.default_rng(19)
+    tok = w.subword_ctc.CharTokenizer()
+    ndt = torch.nn.Module()
+    ndt.encoder = TinyEncoder()
+    head = torch.nn.Linear(3, tok.vocab_size)
+    data = w.SessionData({}, {}, np.array([]), (ndt, head), tok, 0, torch.device("cpu"), tmp_path, 1)
+    base = (np.zeros((3, 3)), np.zeros(3), np.zeros(3))
+    basis = tuple(np.empty((0, *a.shape)) for a in base)
+    rows = [dict(block=0, trial=i, sentence="ab", spikes=rng.normal(size=(12, 3))) for i in range(7)]
+    steps = []
+    real_step = torch.optim.Adam.step
+    def step(opt, *args, **kwargs):
+        if steps[-1] == 0:
+            assert all(torch.count_nonzero(p) == 0 for p in opt.param_groups[0]["params"])
+        steps[-1] += 1
+        return real_step(opt, *args, **kwargs)
+    monkeypatch.setattr(torch.optim.Adam, "step", step)
+    def fit(rows, **kwargs):
+        steps.append(0)
+        return w.fit_rotation(rows, data=data, base=base, basis=basis, **kwargs)
+    full, floor = w.fit_day_and_halves(rows, fit, full_epochs=3, batch_size=3)
+    assert steps == [9, 9, 9] and floor["adam_steps_per_fit"] == 9
+    assert floor["split_half_geo_msd"] > 0
+    assert not np.allclose(full, np.eye(3))
+    np.testing.assert_allclose(full @ full.T, np.eye(3), atol=1e-9)
+
+
+def test_w2_scoped_inference_and_signed_excess(tmp_path, monkeypatch):
+    dates = np.arange(24) * 4 + 700000
+    past = 12
+    data = w.SessionData({d: [dict(day=d, spikes=np.zeros((1, 2)))] for d in range(len(dates))},
+                         {}, dates, (), None, 0, torch.device("cpu"), tmp_path, past)
+    def manifold(data, rank, out):
+        return dict(base_skew=np.zeros((2, 2)), base_shift=np.zeros(2), base_scale=np.zeros(2),
+                    B_rot=np.zeros((rank, 2, 2)), B_sh=np.zeros((rank, 2)), B_sc=np.zeros((rank, 2)),
+                    coords=np.zeros((past, rank))), out / f"r{rank}.npz"
+    monkeypatch.setattr(w, "manifold", manifold)
+    seen = []
+    def fit(rows, fit):
+        rank = len(fit.keywords["basis"][0])
+        seen.append(rank)
+        d = rows[0]["day"]
+        # A step at the basis boundary only in the projected trajectories.
+        return rot(d / 50 + (1 if rank and d >= past else 0)), dict(split_half_geo_msd=.001 if d < past else .5)
+    monkeypatch.setattr(w, "fit_day_and_halves", fit)
+    stats = w.pair_statistics
+    with monkeypatch.context() as patch:
+        patch.setattr(w, "pair_statistics", lambda *args: stats(*args, n_boot=100, n_perm=50))
+        w.run_w2(data, "t12", tmp_path)
+    assert seen == [rank for rank in (0, 4, 8) for _ in dates]
+    for rank in (0, 4, 8):
+        report = json.loads((tmp_path / f"w2_t12_r{rank}.json").read_text())
+        assert (report["manifold"] is None) == (rank == 0)
+        if rank == 0:
+            assert report["beta_geo"] == pytest.approx(2, abs=.1)
+        for start, key, floor in [(0, "within_past", .001), (past, "within_future", .5)]:
+            scoped = report[key]
+            subset = dates[start:start + past]
+            independent = w.drift_statistics(subset, [rot(d / 50) for d in range(start, start + past)],
+                                            [1, 10, 20, 35, 55, 80, 93], n_boot=100, n_perm=50)
+            assert scoped["n_days"] == 12 and scoped["n_pairs"] == 66
+            for metric in ("beta_geo", "beta_geo_ci95", "null_beta_geo", "p_greater"):
+                assert scoped[metric] == pytest.approx(independent[metric])
+            assert scoped["zero_lag_msd"] == pytest.approx(floor)
+            assert all(b["excess_geo_msd"] == pytest.approx(b["mean_geo_msd"] - floor) for b in scoped["bins"])
+        assert report["within_future"]["beta_geo_excess"] is None
+        assert report["within_past"]["beta_geo_excess"] is not None
+
+
+def test_workshop_default_assets_follow_checkout(monkeypatch, tmp_path):
+    class Loaded(Exception):
+        pass
+    def load(subject, root, out, device, *args):
+        assert root == Path(w.__file__).resolve().parents[1]
+        raise Loaded
+    monkeypatch.setattr(w, "load_sessions", load)
+    with pytest.raises(Loaded):
+        w.main(["--parts", "w2", "--device", "cpu", "--out", str(tmp_path)])

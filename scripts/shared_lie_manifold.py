@@ -456,8 +456,9 @@ def fit_future_subspace_ceiling(
     epochs: int = 15,
     batch_size: int = 32,
     lr: float = 0.08,
+    target_steps: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Optimize ONLY the r scalar coordinates of `adapter_mod` on full future-day train split (true subspace ceiling)."""
+    """Fit the supplied day adapter by epochs, or to an exact Adam update budget."""
     use_bf16 = device.type == "cuda"
     ldt._freeze_model(frozen_ndt, frozen_head)
     orig_smooth = frozen_ndt.encoder.smooth_and_noise
@@ -468,7 +469,10 @@ def fit_future_subspace_ceiling(
 
     try:
         adapter_mod.train()
-        for _ in range(epochs):
+        epoch = steps = 0
+        while (epoch < epochs if target_steps is None else steps < target_steps):
+            epoch += 1
+            before = steps
             order = list(range(len(day_train_rows)))
             rng.shuffle(order)
             for i in range(0, len(order), batch_size):
@@ -494,6 +498,11 @@ def fit_future_subspace_ceiling(
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(adapter_mod.parameters(), 2.0)
                 opt.step()
+                steps += 1
+                if steps == target_steps:
+                    break
+            if target_steps is not None and steps == before:
+                raise ValueError("No valid CTC targets for this day-adapter fit")
     finally:
         frozen_ndt.encoder.smooth_and_noise = orig_smooth
 

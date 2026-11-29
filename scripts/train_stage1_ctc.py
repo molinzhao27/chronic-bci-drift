@@ -292,9 +292,11 @@ def main() -> int:
 
     dataset_idx = int(DATASET_TO_IDX[data_name])
     digest = joint_data.manifest_digest(joint_data.manifest_path(args)) if e4 else None
-    if saved and e4 and saved["run"].get("manifest_sha256", digest) != digest:
+    if saved and e4 and saved["run"].get("manifest_sha256") != digest:
         raise ValueError("evaluation manifest differs from the Stage-1 checkpoint")
+    init = None if saved or args.init == "none" else ROOT / args.init
     if e4:
+        joint_data.check_ctc_init(init, digest)
         saved_days = saved["run"]["num_days"] if saved and joint_model else None
         ds, counts = joint_data.load_training_splits(args, args.dataset, saved_days)
         num_days = counts if joint_model else counts[tuple(joint_data.DATASETS)[dataset_idx]]
@@ -307,9 +309,6 @@ def main() -> int:
            subword_ctc.build_tokenizer(args.tokenizer, vocab_size=args.vocab_size, train_sentences=train_sentences))
 
     config = stage1.bit_sentence_config(joint_data.bit_dataset_name(model_dataset))
-    init = None if saved or args.init == "none" else ROOT / args.init
-    if e4:
-        joint_data.check_ctc_init(init, digest)
     ndt, init_report = stage1.build_encoder(config, init)
 
     # Pad-masked smoothing (fixes BIT's -100 padding leak)

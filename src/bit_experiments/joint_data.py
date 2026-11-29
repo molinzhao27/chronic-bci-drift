@@ -45,17 +45,36 @@ def manifest_digest(path):
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-def check_ctc_init(init, digest):
-    """Enforce the same E4 split for known supervised initializations; SSL has no CTC run."""
+def check_ctc_init(init, digest, *, require_joint=False):
+    """Return True for manifest-matched supervised weights, False for SSL or scratch."""
     if init is None:
         return False
-    meta = init / "meta.json"
-    run = json.loads(meta.read_text()).get("run", {}) if meta.exists() else {}
-    if not ("tokenizer" in run or (init / "ctc_head.bin").exists() or (init / "subword_vocab.json").exists()):
+    path = init / "meta.json"
+    meta = json.loads(path.read_text()) if path.is_file() else {}
+    run = meta.get("run", meta) if isinstance(meta, dict) else None
+    if not isinstance(run, dict):
+        raise ValueError(f"{path}: expected checkpoint provenance metadata")
+    if digest and run.get("manifest_sha256") == digest and run.get("e4_decontaminated") is True:
+        if require_joint and run.get("dataset") != JOINT:
+            raise ValueError(f"{init}: supervised joint initialization requires training on {JOINT}")
+        return True
+
+    # The original SSL exporter predates meta.json. Recognize its canonical core
+    # directory or its export record. A basename alone is not proof of provenance.
+    legacy_core = init.resolve() == (ROOT / "checkpoints/ssl_human/BEST_core").resolve()
+    if not legacy_core and init.name == "BEST_core" and (init / "core.json").is_file():
+        export = json.loads((init / "core.json").read_text())
+        metrics = init / "metrics.json"
+        legacy_core = (set(export.get("removed", {})) == {"encoder.bin", "decoder.bin", "model.safetensors"}
+                       and metrics.is_file() and "r2_masked" in json.loads(metrics.read_text()))
+    labels = run.get("supervised_labels")
+    declared_ssl = run.get("stage") in ("ssl", "ssl_pretraining") and type(labels) is int and labels == 0
+    supervised_files = ("align_head.pt", "projector.bin", "ctc_head.bin", "subword_vocab.json",
+                        "day_adapter.bin", "temporal_frontend.bin")
+    if (((legacy_core and not path.exists()) or declared_ssl) and (init / "encoder.bin").is_file()
+            and "tokenizer" not in run and not any((init / f).exists() for f in supervised_files)):
         return False
-    if not run.get("e4_decontaminated") or run.get("manifest_sha256") != digest:
-        raise ValueError(f"{init}: supervised CTC initialization requires the same frozen E4 manifest")
-    return True
+    raise ValueError(f"{init}: initialization requires an SSL-only checkpoint or the same frozen E4 manifest")
 
 
 def bit_dataset_name(dataset):

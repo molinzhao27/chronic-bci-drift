@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Paper 2 drift controls. On pc, run python scripts/drift_workshop_controls.py --parts w1 w2 w3.
 
---asset-root defaults to /mnt/bigd/bit-e2e. Uses BEST_core, the gate's T15 M0
+--asset-root defaults to the repository root. Uses BEST_core, the gate's T15 M0
 and the T12 longitudinal_traversal M0, and past-only manifold_r{4,8}.npz
 exports in shared_lie_manifold{,_t15}. If the T12 archive is absent on pc,
 the runner can reconstruct M0 on days 0..5 and the manifolds on days 0..15.
@@ -38,7 +38,7 @@ SEEDS = (42, 43, 44)
 LM = "Qwen/Qwen2.5-0.5B"
 BEAM = {"alpha": 0.6, "beta": 0.8, "beam_width": 24}
 LAMBDA = 0.05
-PC = Path("/mnt/bigd/bit-e2e")
+ROOT = Path(__file__).resolve().parents[1]
 DATASETS = {"t12": "willett_2023_text", "t15": "brandman_2024_text"}
 
 
@@ -505,11 +505,86 @@ def run_w1(data, pools, audit, out, lm):
     )
 
 
+def tracking_initializers(data, out):
+    rank = 8
+    lie, lie_path = manifold(data, rank, out)
+    rotations, lie_shifts, lie_scales, _ = gate.ltb.normalize_exported_generators(lie)
+    lie_anchor = tuple(lie[k][-1] for k in ("skews", "shifts", "scales"))
+
+    affine_path = data.src / f"affine_manifold_r{rank}.npz"
+    if affine_path.is_file():
+        with np.load(affine_path) as z:
+            affine = {k: z[k] for k in ("A_basis", "B_sh", "B_sc", "coords", "Ws", "shifts", "scales")}
+    else:
+        past_train = materialize([r for d in range(data.past) for r in data.train[d]])
+        past_val = materialize([r for d in range(data.past) for r in data.val.get(d, [])])
+        affine, _ = gate.train_matched_affine_manifold(
+            *data.model, past_train, past_val, data.past, lie_anchor[0].shape[0], rank, *data.fit_args
+        )
+    if affine["coords"].shape != (data.past, rank):
+        raise ValueError("AffineTrack manifold must match the LieTrack past sessions and rank")
+    scale = np.maximum(1e-3, np.std(affine["coords"], axis=0))
+    affine_anchor = tuple(affine[k][-1] for k in ("Ws", "shifts", "scales"))
+    lie_adapter = partial(gate.CleanLieAdapter, B_rot=rotations, B_sh=lie_shifts,
+                          B_sc=lie_scales, l2_res_sum=LAMBDA)
+    affine_adapter = partial(gate.CleanAffineSubspaceAdapter, A_basis=affine["A_basis"] * scale[:, None, None],
+                             B_sh=affine["B_sh"] * scale[:, None], B_sc=affine["B_sc"] * scale[:, None],
+                             l2_res_sum=LAMBDA)
+    methods = {
+        "lietrack_nofold": (lie_anchor, lie_adapter),
+        "affinetrack_nofold": (affine_anchor, affine_adapter),
+        "rolling_b2t_affine": (gate.RollingAffineAdapter.init_from_so_state(*lie_anchor),
+                               partial(gate.RollingAffineAdapter, l2_res_sum=LAMBDA)),
+    }
+    return methods, {"lie_manifold": str(lie_path),
+                     "affine_manifold": str(affine_path) if affine_path.is_file() else "fit on past sessions"}
+
+
+def tracking_arm(data, pools, days, shots, methods, out, lm, label):
+    steps = 40  # Hold the gate's 20-shot optimizer budget fixed across support sizes.
+    runs = defaultdict(list)
+    per_day, supports = [], []
+    for seed in SEEDS:
+        states = {name: anchor for name, (anchor, _) in methods.items()}
+        predictions = defaultdict(list)
+        for d in days:
+            pool = pools[d]
+            # Prefixes make the 5-shot support a subset of the 20-shot support.
+            ranked = random.Random(seed + 3000 * d).sample(pool, len(pool))
+            rows = materialize(ranked[:shots])
+            supports.append(dict(day=d, seed=seed, block_trial=[[int(r["block"]), int(r["trial"])] for r in rows]))
+            ev = materialize(data.val[d])
+            for name, (_, build) in methods.items():
+                adapter = gate.optimize_clean_adapter(
+                    *data.model, rows, build(*states[name]), *data.fit_args,
+                    steps=steps, lr_coord=0.08, lr_res=0.001, seed=seed,
+                )
+                states[name] = (adapter.export_chained_numpy() if name == "rolling_b2t_affine"
+                                else adapter.export_numpy())
+                preds = score_day(data, d, ev, adapter, lm, name, seed)
+                predictions[name].extend(preds)
+                word_errors, words = np.sum([subword_ctc.ctc_word_errors(p["ref"], p["lm"]) for p in preds], axis=0)
+                char_errors, chars = np.sum([subword_ctc.char_errors(p["ref"], p["greedy"]) for p in preds], axis=0)
+                per_day.append(dict(day=d, seed=seed, method=name, eligible_calibration=len(pool),
+                                    n_support=len(rows), n_eval=len(ev),
+                                    lm_ctc_wer_pct=100 * word_errors / max(1, words),
+                                    greedy_cer_pct=100 * char_errors / max(1, chars)))
+        if days:
+            save_csv(out / f"w3_{label}_s{seed}_predictions.csv",
+                     [p for preds in predictions.values() for p in preds])
+        for name, preds in predictions.items():
+            runs[name].append(preds)
+    return dict(shots=shots, steps=steps, days=days, n_days=len(days),
+                eligible_calibration_trials=sum(len(pools[d]) for d in days),
+                eligible_eval_trials=sum(len(data.val[d]) for d in days), per_day=per_day, supports=supports,
+                paired={f"{a}_vs_{b}": clustered_comparison(runs[a], runs[b]) for a, b in combinations(runs, 2)})
+
+
 def run_w3(data, pools, audit, out, lm):
     runs = defaultdict(list)
     masks = gate.build_wire_preserving_masks(SEEDS)
     for name, mask in masks.items():
-        if name in ("same_wire_256x_so2", "shift_scale_only"):
+        if name == "same_wire_256x_so2":
             continue
         preds = []
         shuffled = name.startswith("wire_shuffled")
@@ -528,21 +603,37 @@ def run_w3(data, pools, audit, out, lm):
         save_csv(out / f"w3_{name}_predictions.csv", preds)
         runs["wire_shuffled_4x_so128" if shuffled else name].append(preds)
     comparisons = {f"{a}_vs_{b}": clustered_comparison(runs[a], runs[b]) for a, b in combinations(runs, 2)}
-    save_json(out / "w3.json", dict(cohort=audit, shuffle_seeds=SEEDS, paired=comparisons, lm=LM, **BEAM))
+    methods, sources = tracking_initializers(data, out)
+    arms = {}
+    common_days = sorted(d for d in pools if len(pools[d]) >= 20)
+    matched = {}
+    for label, shots in (("k5", 5), ("k20", 20), ("full", None)):
+        days = sorted(d for d in pools if len(pools[d]) >= (shots or 1))
+        arms[label] = tracking_arm(data, pools, days, shots, methods, out, lm, label)
+        # Restrict rolling history as well as evaluation to the common days.
+        common_label = label if days == common_days else f"{label}_on_k20_days"
+        if common_label != label:
+            arms[common_label] = tracking_arm(data, pools, common_days, shots, methods, out, lm, common_label)
+        matched[label] = common_label
+    save_json(out / "w3.json", dict(cohort=audit, shuffle_seeds=SEEDS, paired=comparisons,
+                                   tracking=arms, matched_20_shot_cohort=matched, tracking_sources=sources,
+                                   m0=str(data.model_path), lm=LM, **BEAM))
 
 
-def fit_day_and_halves(rows, fit_rotation):
-    """Three fresh coordinate fits on a common frozen basis and common initialization."""
+def fit_day_and_halves(rows, fit_rotation, *, full_epochs=15, batch_size=32):
+    """Three fresh fits with identical initialization and numbers of optimizer updates."""
     ordered = sorted(rows, key=lambda r: (int(r["block"]), int(r["trial"])))
     ids = [(int(r["block"]), int(r["trial"])) for r in ordered]
     if len(ordered) < 2 or len(set(ids)) != len(ids):
         raise ValueError("Split-half requires at least two distinct chronological trials")
     mid = len(rows) // 2
-    full = fit_rotation(ordered)
-    first = fit_rotation(ordered[:mid])
-    second = fit_rotation(ordered[mid:])
+    steps = full_epochs * math.ceil(len(rows) / batch_size)
+    fit = partial(fit_rotation, batch_size=batch_size, target_steps=steps)
+    full = fit(ordered)
+    first = fit(ordered[:mid])
+    second = fit(ordered[mid:])
     floor = gate.ldt.so_geodesic_dist(first, second) ** 2
-    return full, {"n_first": mid, "n_second": len(rows) - mid, "split_half_geo_msd": floor}
+    return full, {"adam_steps_per_fit": steps, "n_first": mid, "n_second": len(rows) - mid, "split_half_geo_msd": floor}
 
 
 def binned_msd(lags, squared_distances, edges, weights=None):
@@ -583,20 +674,29 @@ def beta_geo(bins):
     return float(centered @ (y - y.mean()) / (centered @ centered))
 
 
-def drift_statistics(dates, rotations, edges, *, n_boot=2000, n_perm=1000, seed=42):
-    """Circular moving-block bootstrap over session endpoints; one-sided shuffled-date test.
+def squared_geodesics(rotations):
+    return np.array([gate.ldt.so_geodesic_dist(a, b) ** 2 for a, b in combinations(rotations, 2)])
+
+
+def drift_statistics(dates, rotations, edges, **resampling):
+    if len(dates) != len(rotations):
+        raise ValueError("Expected one rotation per calendar date")
+    return pair_statistics(dates, squared_geodesics(rotations), edges, **resampling)
+
+
+def pair_statistics(dates, squared, edges, *, n_boot=2000, n_perm=1000, seed=42):
+    """Moving-block bootstrap over endpoints and a one-sided shuffled-date test.
 
     Each bootstrap keeps the actual dates and distances of the sampled sessions.
     Endpoint multiplicities weight every original pair. Duplicate copies of the
     same session do not generate a positive-lag pair. Date permutations condition
-    on the already fitted trajectory; no pairs are independently shuffled.
+    on the already fitted trajectory.
     """
     dates = np.asarray(dates)
+    if len(dates) < 3 or np.any(np.diff(dates) <= 0):
+        raise ValueError("Expected at least three strictly increasing calendar dates")
     n = len(dates)
-    if len(rotations) != n or n < 3 or np.any(np.diff(dates) <= 0):
-        raise ValueError("Expected one rotation per strictly increasing calendar date")
     i, j = np.triu_indices(n, 1)
-    squared = np.array([gate.ldt.so_geodesic_dist(rotations[a], rotations[b]) ** 2 for a, b in zip(i, j)])
     lags = dates[j] - dates[i]
     bins = binned_msd(lags, squared, edges)
     beta = beta_geo(bins)
@@ -643,21 +743,51 @@ def drift_statistics(dates, rotations, edges, *, n_boot=2000, n_perm=1000, seed=
     }
 
 
-def fit_rotation(rows, *, data, base, basis):
-    ad = gate.CleanLieAdapter(*base, *basis, use_residual=False, l2_coord=1e-3)
+def fit_rotation(rows, *, data, base, basis, batch_size=32, target_steps=None):
+    full_space = len(basis[0]) == 0
+    ad = gate.CleanLieAdapter(*base, *basis, use_residual=full_space, l2_coord=1e-3, l2_res_sum=LAMBDA)
     sk, _, _ = gate.slm.fit_future_subspace_ceiling(
-        *data.model, rows, ad, *data.fit_args, epochs=15, batch_size=32, lr=0.08
+        *data.model, rows, ad, *data.fit_args, batch_size=batch_size, target_steps=target_steps,
+        lr=0.001 if full_space else 0.08,
     )
     return gate.lgd.so_exp(sk)
 
 
+def trajectory_statistics(dates, rotations, floors, past, edges, **resampling):
+    # Computing a 512-channel geodesic is expensive. Slice endpoint pairs
+    # before each bootstrap and permutation, and reuse their squared distances.
+    i, j = np.triu_indices(len(dates), 1)
+    squared = squared_geodesics(rotations)
+    results = {}
+    for name, start, end in (("all", 0, len(dates)), ("within_past", 0, past),
+                             ("within_future", past, len(dates))):
+        stats = pair_statistics(dates[start:end], squared[(i >= start) & (j < end)], edges, **resampling)
+        floor = float(np.mean(floors[start:end]))
+        stats["zero_lag_msd"] = floor
+        for row in stats["bins"]:
+            row["excess_geo_msd"] = row["mean_geo_msd"] - floor
+        # Negative excess is informative. Preserve it and leave the log slope
+        # undefined when any occupied bin is nonpositive.
+        excess = beta_geo([dict(b, mean_geo_msd=b["excess_geo_msd"]) for b in stats["bins"]])
+        stats["beta_geo_excess"] = excess if np.isfinite(excess) else None
+        results[name] = stats
+    return results
+
+
 def run_w2(data, subject, out):
     span = int(np.ptp(data.ordinals))
-    edges = ([1, 10, 20, 35, 55, 80] if subject == "t12" else [1, 15, 45, 100, 200, 360]) + [span + 1]
-    for rank in (4, 8):
-        exp, basis_path = manifold(data, rank, out)
-        basis = gate.ltb.normalize_exported_generators(exp)[:3]
-        base = [exp[k] for k in ("base_skew", "base_shift", "base_scale")]
+    cuts = [1, 10, 20, 35, 55, 80] if subject == "t12" else [1, 15, 45, 100, 200, 360]
+    edges = [cut for cut in cuts if cut <= span] + [span + 1]
+    for rank in (0, 4, 8):
+        if rank == 0:
+            dim = materialize(data.train[0][:1])[0]["spikes"].shape[1]
+            base = (np.zeros((dim, dim)), np.zeros(dim), np.zeros(dim))
+            basis = tuple(np.empty((0, *param.shape)) for param in base)
+            basis_path = None
+        else:
+            exp, basis_path = manifold(data, rank, out)
+            basis = gate.ltb.normalize_exported_generators(exp)[:3]
+            base = [exp[k] for k in ("base_skew", "base_shift", "base_scale")]
 
         fit = partial(fit_rotation, data=data, base=base, basis=basis)
         rotations, floors = [], []
@@ -665,7 +795,8 @@ def run_w2(data, subject, out):
             q, floor = fit_day_and_halves(materialize(data.train[d]), fit)
             rotations.append(q)
             floors.append(dict(day=d, date=dt.date.fromordinal(int(ordinal)).isoformat(), **floor))
-        stats = drift_statistics(data.ordinals, rotations, edges)
+        stats = trajectory_statistics(data.ordinals, rotations, [r["split_half_geo_msd"] for r in floors],
+                                      data.past, edges)
         save_json(
             out / f"w2_{subject}_r{rank}.json",
             dict(
@@ -673,14 +804,15 @@ def run_w2(data, subject, out):
                 dataset=subject,
                 rank=rank,
                 span_days=span,
-                past_basis_sessions=data.past,
+                past_basis_sessions=data.past if rank else 0,
                 m0=str(data.model_path),
-                manifold=str(basis_path),
-                fit="Independent full/first-half/second-half coordinate fits conditional on the frozen past basis and M0",
-                noise_floor="Squared split-half geodesic distance; includes possible within-session drift. Raw MSD slope.",
-                zero_lag_msd=float(np.mean([r["split_half_geo_msd"] for r in floors])),
+                manifold=str(basis_path) if rank else None,
+                fit="past-basis coordinates" if rank else "full SO(D) residual from identity",
+                noise_floor="Mean squared split-half geodesic distance over sessions in each analysis.",
                 sessions=floors,
-                **stats,
+                within_past=stats["within_past"],
+                within_future=stats["within_future"],
+                **stats["all"],
             ),
         )
 
@@ -690,7 +822,7 @@ def main(argv=None):
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--parts", nargs="+", choices=("w1", "w2", "w3"), default=["w1", "w2", "w3"])
-    parser.add_argument("--asset-root", type=Path, default=PC)
+    parser.add_argument("--asset-root", type=Path, default=ROOT)
     parser.add_argument("--t12-m0", type=Path, help="T12 M0 used to fit the exported manifold")
     parser.add_argument("--t12-src", type=Path, help="Directory with the archived T12 manifold_r{4,8}.npz")
     parser.add_argument("--t15-m0", type=Path, help="T15 M0 used in the gate")
