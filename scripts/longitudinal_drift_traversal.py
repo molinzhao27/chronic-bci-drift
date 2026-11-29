@@ -721,19 +721,24 @@ def eval_day_dict(
             return yv.to(orig_dtype)
 
     for d in days:
+        rows_d = val_by_day.get(d, [])
+        if not rows_d:
+            continue
         mat, sh, sc = params_by_day[d]
         rot = mat if is_rot_matrix else lgd.so_exp(mat)
         ad = _FixedOrthoAdapter(rot, sh, sc).to(device)
         frozen_ndt.encoder.smooth_and_noise = day_adapter.DayAdaptedPreSmooth(orig_smooth, ad)
         try:
-            b = s1.collate_ctc(val_by_day[d], tok, dataset_idx, device)
-            with torch.no_grad():
-                h, m, *_ = frozen_ndt.encoder(
-                    b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
-                )
-            lp = F.log_softmax(frozen_head(h).float(), dim=-1)
-            hyps = subword_ctc.greedy_ctc_decode(lp, m.sum(dim=1).to(torch.long), tok)
-            refs = b["sentences"]
+            hyps, refs = [], []
+            for i in range(0, len(rows_d), 32):
+                b = s1.collate_ctc(rows_d[i : i + 32], tok, dataset_idx, device)
+                with torch.no_grad():
+                    h, m, *_ = frozen_ndt.encoder(
+                        b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
+                    )
+                lp = F.log_softmax(frozen_head(h).float(), dim=-1)
+                hyps.extend(subword_ctc.greedy_ctc_decode(lp, m.sum(dim=1).to(torch.long), tok))
+                refs.extend(b["sentences"])
             all_hyps.extend(hyps)
             all_refs.extend(refs)
             per_day[str(d)] = round(subword_ctc.score_ctc_predictions(refs, hyps)["cer"], 4)

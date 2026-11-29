@@ -1,35 +1,31 @@
 #!/usr/bin/env python
-"""End-to-End Shared Low-Rank Lie-Algebra Drift Manifold on SO(256) (T12, 24 Days).
+"""End-to-End Shared Low-Rank Lie-Algebra Drift Manifold on SO(D) (T12 256-ch & T15 512-ch).
 
-Fixes the estimation noise floor discovered in `longitudinal_drift_traversal.py` (where fitting 24 independent
-32,640-param SO(256) adapters on ~350 trials/day left ~95% null-space overfitting noise and buried the true
-rotation subspace).
+Pools past training sessions (d = 0..past_days-1) to jointly learn a shared rank-r Lie-algebra drift manifold
+end-to-end on a frozen early-days base encoder M0 (BIT-test is NEVER touched):
 
-Instead, pools all past training days (d = 0..15, ~5,680 trials) to jointly learn a shared rank-r Lie-algebra
-drift manifold end-to-end on frozen base encoder M0 (reusing cached `m0_ckpt.pt`, BIT-test NEVER touched):
-
-    Omega_d = Omega_base + sum_{j=1}^r c_{d,j} B_j      (B_j in so(256))
+    Omega_d = Omega_base + sum_{j=1}^r c_{d,j} B_j      (B_j in so(D))
     shift_d = shift_base + sum_{j=1}^r c_{d,j} U_sh,j
     scale_d = scale_base + sum_{j=1}^r c_{d,j} U_sc,j
 
-Then freezes {B_j, U_sh, U_sc} permanently and runs 4 strictly causal tests on UNSEEN FUTURE days (d = 16..23):
-  1. True Subspace Ceiling: optimize ONLY the r scalar coordinates c_d on full future-day train split vs
-     random r-D manifold ceiling vs full 33k-param SO(256) oracle.
-  2. Noise-Free Drift Physics: geodesic MSD(dt) scaling exponent beta and lag-1 step autocorrelation on the
-     clean manifold trajectory (comparing against the noisy 24-independent-adapter baseline).
-  3. Few-Shot Supervised Traversal (N in {1, 3, 5, 10, 20, 50} labeled sentences/day, starting at c_15):
-     shared Lie manifold (r=4, r=8, r=8 decoupled) vs hold c_15 vs random r=8 vs full SO(256).
-  4. Zero-Label (Unsupervised) Test-Time Traversal on Unseen Future Days:
-     (a) Neural covariance/mean moment matching (`moment_match`) along the r-D Lie manifold (zero decoder bias!)
-     (b) Confidence-filtered CTC self-training (`pseudo_ctc`)
-     (c) Combined `moment_match -> pseudo_ctc`
-     vs hold c_15, random r=8, and unconstrained full SO(256).
+Then freezes {B_j, U_sh, U_sc} permanently and runs 4 strictly causal tests on UNSEEN FUTURE days:
+  1. True Subspace Ceiling: optimize ONLY the r scalar coordinates c_d on full future-day train splits vs
+     random r-D null ceiling vs full D*(D-1)/2 + 2D SO(D) oracle.
+  2. Clean Drift Physics: geodesic MSD(dt) scaling exponent beta and lag-1 step autocorrelation across the
+     entire chronological span (119 days on T12; 611 days / 20 months on T15).
+  3. Few-Shot Supervised Traversal (N in {1, 3, 5, 10, 20, 50} labeled sentences/day):
+     BOTH fixed-anchor (start = c_{anchor}) AND rolling online (start = previous day's adapted c_{d-1}),
+     comparing coupled r-D manifold vs decoupled 3r-D vs random r-D null vs unconstrained full SO(D).
+  4. Zero-Label (Unsupervised) Test-Time Traversal via confidence-filtered CTC self-training (`pseudo_ctc`),
+     both fixed-anchor and rolling online.
 
-Usage:
-    ~/envs/bit-mac/bin/python scripts/shared_lie_manifold.py \
-        --m0-ckpt results/mechinterp/phase2/longitudinal_traversal/m0_ckpt.pt \
-        --ranks 4 8 --epochs 25 --device mps \
-        --out results/mechinterp/phase2/shared_lie_manifold
+Usage (T15 on PC RTX 4070):
+    /home/molin/bit-rescore/env/bin/python scripts/shared_lie_manifold.py \
+        --dataset brandman_2024_text --data-dir /mnt/bigd/bit-e2e/data/raw \
+        --init /mnt/bigd/bit-e2e/checkpoints/ssl_human/BEST_core \
+        --base-days 10 --past-days 30 --m0-epochs 100 --epochs 30 --ranks 4 8 \
+        --batch-size 32 --device cuda \
+        --out /mnt/bigd/bit-e2e/results/mechinterp/phase2/shared_lie_manifold_t15
 """
 
 from __future__ import annotations
@@ -94,12 +90,12 @@ class SharedLieDriftManifold(nn.Module):
         self.base_shift = nn.Parameter(torch.zeros(dim))
         self.base_scale = nn.Parameter(torch.zeros(dim))
 
-        # Small random symmetry-breaking init for shared generators (zero coords -> exact identity at step 0!)
+        # Small symmetry-breaking init for shared generators (zero coords -> exact identity at step 0)
         self.gen_skew_raw = nn.Parameter(torch.randn(rank, dim, dim) * 2e-3)
         self.gen_shift = nn.Parameter(torch.randn(rank, dim) * 2e-3)
         self.gen_scale = nn.Parameter(torch.randn(rank, dim) * 2e-3)
 
-        # Per-day low-dimensional drift coordinates c_d in R^r (initialized at 0 -> exact identity at step 0)
+        # Per-day low-dimensional drift coordinates c_d in R^r
         self.coords = nn.Parameter(torch.zeros(num_days, rank))
         self._current_day_idx: torch.Tensor | None = None
 
@@ -167,10 +163,7 @@ class SharedLieDriftManifold(nn.Module):
 
         uniq, inv = torch.unique(v_days, return_inverse=True)
         sk_u, sh_u, sc_u = self.day_params(uniq)
-        if sk_u.device.type == "mps":
-            rots_u = torch.matrix_exp(sk_u.cpu()).to(sk_u.device)
-        else:
-            rots_u = torch.matrix_exp(sk_u)
+        rots_u = torch.matrix_exp(sk_u.cpu()).to(sk_u.device) if sk_u.device.type == "mps" else torch.matrix_exp(sk_u)
         rot_b = rots_u.index_select(0, inv)
         sh_b = sh_u.index_select(0, inv).unsqueeze(1)
         sc_b = sc_u.index_select(0, inv).clamp(-2.0, 2.0).exp().unsqueeze(1)
@@ -193,7 +186,7 @@ class SharedLieDriftManifold(nn.Module):
         b_sh = sh0.detach().float().cpu().numpy().astype(np.float64)
         b_sc = sc0.detach().float().cpu().numpy().astype(np.float64)
         skews = b_sk[None] + np.einsum("dr,rij->dij", c, B_r)
-        shifts = b_sh[None] + np.einsum("dr,rd->dd", c, B_s) if False else (b_sh[None] + c @ B_s)
+        shifts = b_sh[None] + c @ B_s
         scales = b_sc[None] + c @ B_c
         return {
             "base_skew": b_sk,
@@ -228,7 +221,7 @@ def make_random_generators_like(exported: dict[str, np.ndarray], seed: int = 777
     return out_r, out_s, out_c
 
 
-# ---------------------------------------------------------------- Fitting the shared manifold on past days
+# ---------------------------------------------------------------- Fitting routines
 
 def fit_shared_lie_manifold(
     label: str,
@@ -237,28 +230,29 @@ def fit_shared_lie_manifold(
     past_train_rows: list[dict],
     val_by_day: dict[int, list[dict]],
     num_past_days: int,
+    dim: int,
     rank: int,
     tok,
     dataset_idx: int,
     device: torch.device,
     *,
-    epochs: int = 25,
-    batch_size: int = 64,
+    epochs: int = 30,
+    batch_size: int = 32,
     lr: float = 3e-3,
     seed: int = 42,
 ) -> tuple[dict[str, np.ndarray], dict]:
     """End-to-end training of SharedLieDriftManifold strictly on past days 0..num_past_days-1."""
     t0 = time.time()
+    use_bf16 = device.type == "cuda"
     ldt._freeze_model(frozen_ndt, frozen_head)
     orig_smooth = frozen_ndt.encoder.smooth_and_noise
 
     torch.manual_seed(seed + rank)
     manifold = SharedLieDriftManifold(
-        num_days=num_past_days, dim=256, rank=rank, l2_gen=5e-4, l2_coord=1e-3, lambda_smooth=1e-2
+        num_days=num_past_days, dim=dim, rank=rank, l2_gen=5e-4, l2_coord=1e-3, lambda_smooth=1e-2
     ).to(device)
     frozen_ndt.encoder.smooth_and_noise = day_adapter.DayAdaptedPreSmooth(orig_smooth, manifold)
 
-    # Higher LR on scalar coordinates c_d than on 256x256 generators so coordinates spread quickly
     opt = torch.optim.AdamW(
         [
             {"params": [manifold.base_skew_raw, manifold.base_shift, manifold.base_scale,
@@ -276,7 +270,7 @@ def fit_shared_lie_manifold(
     best_cer = float("inf")
     best_ep = 0
     best_export = None
-    past_val_all = [r for d in range(num_past_days) for r in val_by_day[d]]
+    past_val_all = [r for d in range(num_past_days) for r in val_by_day.get(d, [])]
 
     try:
         for ep in range(1, epochs + 1):
@@ -286,11 +280,11 @@ def fit_shared_lie_manifold(
             for i in range(0, len(order), batch_size):
                 batch_rows = [past_train_rows[j] for j in order[i : i + batch_size]]
                 b = s1.collate_ctc(batch_rows, tok, dataset_idx, device)
-                with manifold.using(b["day_idx"]):
+                with manifold.using(b["day_idx"]), torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                     h, m, *_ = frozen_ndt.encoder(
                         b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
                     )
-                lp = F.log_softmax(frozen_head(h).float(), dim=-1)
+                    lp = F.log_softmax(frozen_head(h).float(), dim=-1)
                 in_lens = m.sum(dim=1).to(torch.long)
                 tgt_lens = b["target_lengths"]
                 valid = (tgt_lens > 0) & (tgt_lens <= in_lens)
@@ -313,11 +307,11 @@ def fit_shared_lie_manifold(
                 with torch.no_grad():
                     for i in range(0, len(past_val_all), batch_size):
                         b = s1.collate_ctc(past_val_all[i : i + batch_size], tok, dataset_idx, device)
-                        with manifold.using(b["day_idx"]):
+                        with manifold.using(b["day_idx"]), torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                             h, m, *_ = frozen_ndt.encoder(
                                 b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
                             )
-                        lp = F.log_softmax(frozen_head(h).float(), dim=-1)
+                            lp = F.log_softmax(frozen_head(h).float(), dim=-1)
                         hyps.extend(subword_ctc.greedy_ctc_decode(lp, m.sum(dim=1).to(torch.long), tok))
                         refs.extend(b["sentences"])
                 res = subword_ctc.score_ctc_predictions(refs, hyps)
@@ -333,6 +327,7 @@ def fit_shared_lie_manifold(
     assert best_export is not None
     info = {
         "rank": rank,
+        "dim": dim,
         "best_epoch": best_ep,
         "best_past_val_cer": round(best_cer, 4),
         "mean_skew_fro": round(float(np.mean([np.linalg.norm(s, "fro") for s in best_export["skews"]])), 3),
@@ -341,7 +336,112 @@ def fit_shared_lie_manifold(
     return best_export, info
 
 
-# ---------------------------------------------------------------- Future-day coordinate optimization & Unsupervised Moment Matching
+def fit_future_full_so_oracle(
+    frozen_ndt: nn.Module,
+    frozen_head: nn.Module,
+    train_by_day: dict[int, list[dict]],
+    val_by_day: dict[int, list[dict]],
+    future_days: list[int],
+    dim: int,
+    tok,
+    dataset_idx: int,
+    device: torch.device,
+    *,
+    epochs: int = 30,
+    batch_size: int = 32,
+    lr: float = 3e-3,
+    seed: int = 42,
+) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Fit independent unconstrained full-SO(D) oracle adapters on unseen future days' full train splits."""
+    t0 = time.time()
+    use_bf16 = device.type == "cuda"
+    ldt._freeze_model(frozen_ndt, frozen_head)
+    orig_smooth = frozen_ndt.encoder.smooth_and_noise
+
+    day_to_local = {d: i for i, d in enumerate(future_days)}
+    n_f = len(future_days)
+    rows_all = []
+    for d in future_days:
+        loc = day_to_local[d]
+        for r in train_by_day[d]:
+            rows_all.append({**r, "day_idx": loc})
+
+    adapter = day_adapter.OrthogonalDayAdapter(num_days=n_f, dim=dim, scale_mode="channel", l2_identity=1e-4).to(device)
+    frozen_ndt.encoder.smooth_and_noise = day_adapter.DayAdaptedPreSmooth(orig_smooth, adapter)
+    opt = torch.optim.AdamW(adapter.parameters(), lr=lr, weight_decay=0.0)
+    steps_per_ep = max(1, math.ceil(len(rows_all) / batch_size))
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs * steps_per_ep), eta_min=lr * 0.05)
+
+    rng = random.Random(seed)
+    best_cer = {d: float("inf") for d in future_days}
+    best_params: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    try:
+        for ep in range(1, epochs + 1):
+            adapter.train()
+            order = list(range(len(rows_all)))
+            rng.shuffle(order)
+            for i in range(0, len(order), batch_size):
+                chunk = [rows_all[j] for j in order[i : i + batch_size]]
+                b = s1.collate_ctc(chunk, tok, dataset_idx, device)
+                with adapter.using(b["day_idx"]), torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                    h, m, *_ = frozen_ndt.encoder(
+                        b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
+                    )
+                    lp = F.log_softmax(frozen_head(h).float(), dim=-1)
+                in_lens = m.sum(dim=1).to(torch.long)
+                tgt_lens = b["target_lengths"]
+                valid = (tgt_lens > 0) & (tgt_lens <= in_lens)
+                if not bool(valid.any()):
+                    continue
+                idx = torch.nonzero(valid, as_tuple=False).squeeze(-1)
+                loss = lgd._ctc_loss_safe(
+                    lp.index_select(0, idx), b["targets"].index_select(0, idx),
+                    in_lens.index_select(0, idx), tgt_lens.index_select(0, idx),
+                ) + adapter.reg_loss()
+                opt.zero_grad(set_to_none=True)
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(adapter.parameters(), 5.0)
+                opt.step()
+                sched.step()
+
+            if ep % 5 == 0 or ep == epochs:
+                adapter.eval()
+                with torch.no_grad():
+                    for d in future_days:
+                        loc = day_to_local[d]
+                        vrows = val_by_day.get(d, [])
+                        if not vrows:
+                            if ep == epochs:
+                                raw = adapter.skew_raw[loc].detach().float().cpu().numpy()
+                                best_params[d] = (
+                                    (raw - raw.T).astype(np.float64),
+                                    adapter.shift[loc].detach().float().cpu().numpy().astype(np.float64),
+                                    adapter.log_scale[loc].detach().float().cpu().numpy().astype(np.float64),
+                                )
+                            continue
+                        b = s1.collate_ctc([{**r, "day_idx": loc} for r in vrows], tok, dataset_idx, device)
+                        with adapter.using(b["day_idx"]), torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                            h, m, *_ = frozen_ndt.encoder(
+                                b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
+                            )
+                            lp = F.log_softmax(frozen_head(h).float(), dim=-1)
+                        hyps = subword_ctc.greedy_ctc_decode(lp, m.sum(dim=1).to(torch.long), tok)
+                        cer = subword_ctc.score_ctc_predictions(b["sentences"], hyps)["cer"]
+                        if cer < best_cer[d]:
+                            best_cer[d] = cer
+                            raw = adapter.skew_raw[loc].detach().float().cpu().numpy()
+                            best_params[d] = (
+                                (raw - raw.T).astype(np.float64),
+                                adapter.shift[loc].detach().float().cpu().numpy().astype(np.float64),
+                                adapter.log_scale[loc].detach().float().cpu().numpy().astype(np.float64),
+                            )
+                if ep % 10 == 0 or ep == epochs:
+                    valid_cers = [best_cer[d] for d in future_days if val_by_day.get(d)]
+                    say(f"[Full SO({dim}) oracle] ep {ep:2d}/{epochs} | mean future day CER={np.mean(valid_cers)*100:.2f}% ({time.time()-t0:.0f}s)")
+    finally:
+        frozen_ndt.encoder.smooth_and_noise = orig_smooth
+    return best_params
+
 
 def fit_future_subspace_ceiling(
     frozen_ndt: nn.Module,
@@ -352,11 +452,12 @@ def fit_future_subspace_ceiling(
     dataset_idx: int,
     device: torch.device,
     *,
-    epochs: int = 12,
-    batch_size: int = 64,
+    epochs: int = 15,
+    batch_size: int = 32,
     lr: float = 0.08,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Optimize ONLY the r scalar coordinates of `adapter_mod` on full future-day train split (true subspace ceiling)."""
+    use_bf16 = device.type == "cuda"
     ldt._freeze_model(frozen_ndt, frozen_head)
     orig_smooth = frozen_ndt.encoder.smooth_and_noise
     adapter_mod = adapter_mod.to(device)
@@ -373,11 +474,11 @@ def fit_future_subspace_ceiling(
                 chunk = [day_train_rows[j] for j in order[i : i + batch_size]]
                 b = s1.collate_ctc(chunk, tok, dataset_idx, device)
                 d0 = torch.zeros_like(b["day_idx"])
-                with adapter_mod.using(d0):
+                with adapter_mod.using(d0), torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                     h, m, *_ = frozen_ndt.encoder(
                         b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False
                     )
-                lp = F.log_softmax(frozen_head(h).float(), dim=-1)
+                    lp = F.log_softmax(frozen_head(h).float(), dim=-1)
                 in_lens = m.sum(dim=1).to(torch.long)
                 tgt_lens = b["target_lengths"]
                 valid = (tgt_lens > 0) & (tgt_lens <= in_lens)
@@ -398,146 +499,64 @@ def fit_future_subspace_ceiling(
     return adapter_mod.export_numpy()
 
 
-@torch.no_grad()
-def compute_reference_moments(
-    frozen_ndt: nn.Module,
-    ref_rows: list[dict],
-    tok,
-    dataset_idx: int,
-    device: torch.device,
-    *,
-    skews: np.ndarray | None = None,
-    shifts: np.ndarray | None = None,
-    scales: np.ndarray | None = None,
-    batch_size: int = 64,
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Compute reference mean (D,) and covariance (D, D) of manifold-adapted spikes on anchor days."""
-    orig_smooth = frozen_ndt.encoder.smooth_and_noise
-    rots = None
-    if skews is not None:
-        rots = torch.from_numpy(np.stack([lgd.so_exp(s) for s in skews], axis=0)).float().to(device)
-        sh_t = torch.from_numpy(shifts).float().to(device)
-        sc_t = torch.from_numpy(scales).float().clamp(-2.0, 2.0).exp().to(device)
-    xs = []
-    for i in range(0, len(ref_rows), batch_size):
-        b = s1.collate_ctc(ref_rows[i : i + batch_size], tok, dataset_idx, device)
-        sp = b["spikes"]
-        sm = orig_smooth(sp).float()
-        if rots is not None:
-            d_idx = b["day_idx"]
-            sm = sc_t.index_select(0, d_idx).unsqueeze(1) * torch.bmm(sm - sh_t.index_select(0, d_idx).unsqueeze(1), rots.index_select(0, d_idx))
-        valid = ~(sp == -100.0).all(dim=-1)
-        xs.append(sm[valid].cpu())
-    X = torch.cat(xs, dim=0)
-    mu = X.mean(dim=0)
-    Xc = X - mu
-    cov = (Xc.T @ Xc) / max(1, X.shape[0] - 1)
-    return mu, cov
+# ---------------------------------------------------------------- Dataset loader
 
+def load_chronological_dataset(dataset_name: str, data_dir: Path, cache: Path | None) -> dict[str, list[dict]]:
+    if dataset_name == "willett_2023_text":
+        assert cache is not None and cache.exists(), f"Missing T12 cache: {cache}"
+        ds = load_cache(cache)
+    elif dataset_name == "brandman_2024_text":
+        from data.brandman_2024_text.prepare_data import load_data
 
-def run_unsupervised_moment_match(
-    frozen_ndt: nn.Module,
-    unlabeled_rows: list[dict],
-    ref_mu: torch.Tensor,
-    ref_cov: torch.Tensor,
-    adapter_mod: nn.Module,
-    tok,
-    dataset_idx: int,
-    device: torch.device,
-    *,
-    steps: int = 60,
-    lr: float = 0.08,
-    batch_size: int = 64,
-    is_full_ortho: bool = False,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """ZERO-LABEL neural covariance + mean alignment along `adapter_mod` (zero decoder bias, zero blank collapse!)."""
-    orig_smooth = frozen_ndt.encoder.smooth_and_noise
-    # Pre-extract smoothed valid neural bins once (runs in <1s and makes 60 optimization steps instantaneous!)
-    xs = []
-    with torch.no_grad():
-        for i in range(0, len(unlabeled_rows), batch_size):
-            b = s1.collate_ctc(unlabeled_rows[i : i + batch_size], tok, dataset_idx, device)
-            sp = b["spikes"]
-            sm = orig_smooth(sp)
-            valid = ~(sp == -100.0).all(dim=-1)
-            xs.append(sm[valid].float())
-    X = torch.cat(xs, dim=0)  # (N_bins, 256) on device
-    mu_x = X.mean(dim=0)
-    Xc = X - mu_x
-    cov_x = (Xc.T @ Xc) / max(1, X.shape[0] - 1)
-
-    ref_mu_d = ref_mu.to(device)
-    ref_cov_d = ref_cov.to(device)
-    cov_norm = (ref_cov_d ** 2).mean().clamp_min(1e-6)
-    mu_norm = (ref_mu_d ** 2).mean().clamp_min(1e-6)
-
-    adapter_mod = adapter_mod.to(device)
-    opt = torch.optim.Adam(adapter_mod.parameters(), lr=lr)
-
-    adapter_mod.train()
-    for _ in range(steps):
-        if is_full_ortho:
-            raw = adapter_mod.skew_raw[0].float()
-            skew = raw - raw.T
-            sh = adapter_mod.shift[0].float()
-            sc = adapter_mod.log_scale[0].float()
-        else:
-            skew, sh, sc = adapter_mod.current_params()
-        rot = torch.matrix_exp(skew.cpu()).to(device) if skew.device.type == "mps" else torch.matrix_exp(skew)
-        scale = sc.clamp(-2.0, 2.0).exp()
-
-        # Exact closed-form transformed mean & covariance: y = scale * ((x - sh) @ rot)
-        A = rot * scale.unsqueeze(0)  # (D, D): y = (x - sh) @ A
-        mu_y = (mu_x - sh) @ A
-        cov_y = A.T @ cov_x @ A
-
-        loss_mu = ((mu_y - ref_mu_d) ** 2).mean() / mu_norm
-        loss_cov = ((cov_y - ref_cov_d) ** 2).mean() / cov_norm
-        loss = loss_cov + loss_mu + adapter_mod.reg_loss()
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(adapter_mod.parameters(), 2.0)
-        opt.step()
-
-    if is_full_ortho:
-        raw = adapter_mod.skew_raw[0].detach().float().cpu().numpy()
-        return (
-            (raw - raw.T).astype(np.float64),
-            adapter_mod.shift[0].detach().float().cpu().numpy().astype(np.float64),
-            adapter_mod.log_scale[0].detach().float().cpu().numpy().astype(np.float64),
-        )
-    return adapter_mod.export_numpy()
+        ds = load_data(data_dir=str(data_dir / "brandman_2024_text"), features=["tx1", "spikePow"])
+    else:
+        raise ValueError(f"Unsupported dataset: {dataset_name}")
+    ds.pop("test", None)     # BIT-test strictly locked!
+    ds.pop("holdout", None)
+    return ds
 
 
 # ---------------------------------------------------------------- Main
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dataset", choices=("willett_2023_text", "brandman_2024_text"), default="willett_2023_text")
+    ap.add_argument("--data-dir", type=Path, default=ROOT / "data/raw")
     ap.add_argument("--cache", type=Path, default=ROOT / "data/processed/t12_b2t24_cache.h5")
     ap.add_argument("--init", type=Path, default=ROOT / "checkpoints/ssl_human/BEST_core")
-    ap.add_argument("--m0-ckpt", type=Path, default=ROOT / "results/mechinterp/phase2/longitudinal_traversal/m0_ckpt.pt")
+    ap.add_argument("--m0-ckpt", type=Path, default=None, help="Optional cached M0 checkpoint; trains & saves if missing")
+    ap.add_argument("--m0-epochs", type=int, default=100, help="Epochs to train base M0 if no cached ckpt exists")
     ap.add_argument("--ranks", nargs="+", type=int, default=[4, 8])
-    ap.add_argument("--epochs", type=int, default=25, help="Epochs to fit shared Lie manifold on past days 0..15")
+    ap.add_argument("--epochs", type=int, default=30, help="Epochs to fit shared Lie manifold on past days")
+    ap.add_argument("--oracle-epochs", type=int, default=30, help="Epochs for full-SO(D) future oracle")
     ap.add_argument("--ceiling-epochs", type=int, default=15, help="Epochs to fit future-day scalar coordinates for subspace ceiling")
     ap.add_argument("--fewshot-steps", type=int, default=25)
     ap.add_argument("--unsup-steps", type=int, default=16)
-    ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=3e-3)
+    ap.add_argument("--m0-lr", type=float, default=5e-4)
     ap.add_argument("--base-days", type=int, default=6)
     ap.add_argument("--past-days", type=int, default=16)
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--device", default="mps")
+    ap.add_argument("--device", default="auto")
     ap.add_argument("--out", type=Path, default=ROOT / "results/mechinterp/phase2/shared_lie_manifold")
     args = ap.parse_args()
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    m0_ckpt = args.m0_ckpt.resolve()
+    data_dir = args.data_dir.resolve()
+    cache_path = args.cache.resolve() if args.cache else None
     init_dir = args.init.resolve()
-    device = torch.device(args.device if (args.device != "mps" or torch.backends.mps.is_available()) else "cpu")
+    m0_ckpt = args.m0_ckpt.resolve() if args.m0_ckpt else (out / "m0_ckpt.pt")
 
-    ds = load_cache(args.cache)
-    ds.pop("test", None)  # BIT-test strictly locked
+    if args.device == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu"))
+    else:
+        device = torch.device(args.device if (args.device != "mps" or torch.backends.mps.is_available()) else "cpu")
+
+    ds = load_chronological_dataset(args.dataset, data_dir, cache_path)
+    dim = int(ds["train"][0]["spikes"].shape[1])
+    full_so_params = dim * (dim - 1) // 2 + 2 * dim
 
     train_by_day: dict[int, list[dict]] = {}
     val_by_day: dict[int, list[dict]] = {}
@@ -547,10 +566,14 @@ def main() -> int:
         train_by_day.setdefault(d, []).append(r)
         day_ordinals[d] = lgd.parse_day_ordinal(r["day"])
     for r in ds["val"]:
-        val_by_day.setdefault(int(r["day_idx"]), []).append(r)
+        d = int(r["day_idx"])
+        val_by_day.setdefault(d, []).append(r)
+        if d not in day_ordinals:
+            day_ordinals[d] = lgd.parse_day_ordinal(r["day"])
 
     all_days = sorted(train_by_day)
     num_days = len(all_days)
+    assert all_days == list(range(num_days)), f"Expected contiguous day indices 0..{num_days-1}"
     ordinals = np.array([day_ordinals[d] for d in all_days], dtype=np.float64)
     dates = [dt.date.fromordinal(int(o)).isoformat() for o in ordinals]
 
@@ -558,28 +581,65 @@ def main() -> int:
     past_days = list(range(args.past_days))
     future_days = list(range(args.past_days, num_days))
     anchor_day = args.past_days - 1
+    n_future_val = sum(len(val_by_day.get(d, [])) for d in future_days)
 
     tok = subword_ctc.build_tokenizer("char")
     os.chdir(BIT)
     from utils.datasets import DATASET_TO_IDX
-    dataset_idx = int(DATASET_TO_IDX["willett_2023_text"])
+    dataset_idx = int(DATASET_TO_IDX[args.dataset])
 
-    say(f"Loading cached M0 from {m0_ckpt}")
-    assert m0_ckpt.exists(), f"Missing cached M0 checkpoint: {m0_ckpt}"
-    m0_ndt, m0_head = lgd.build_ctc_model(init_dir, tok, device, seed=args.seed)
-    ck = torch.load(m0_ckpt, map_location=device, weights_only=False)
-    m0_ndt.encoder.load_state_dict(ck["encoder"])
-    m0_head.load_state_dict(ck["head"])
+    say(f"Dataset={args.dataset} (D={dim}, full SO({dim})={full_so_params:,}p) | Device={device} | "
+        f"{num_days} days ({dates[0]}..{dates[-1]}, {int(ordinals[-1]-ordinals[0])}d span) | "
+        f"base=0..{base_days[-1]} | past=0..{anchor_day} | future={future_days[0]}..{future_days[-1]} ({n_future_val} val trials)")
+
+    # ---------------- Stage 0: Load or train base encoder M0 on base_days ----------------
+    if m0_ckpt.exists():
+        say(f"Loading cached M0 from {m0_ckpt}")
+        m0_ndt, m0_head = lgd.build_ctc_model(init_dir, tok, device, seed=args.seed, dataset_name=args.dataset)
+        ck = torch.load(m0_ckpt, map_location=device, weights_only=False)
+        m0_ndt.encoder.load_state_dict(ck["encoder"])
+        m0_head.load_state_dict(ck["head"])
+        m0_info = ck["info"]
+    else:
+        say(f"=== STAGE 0: Training base encoder M0 on early days 0..{base_days[-1]} ({args.m0_epochs} ep) ===")
+        base_tr = [r for d in base_days for r in train_by_day[d]]
+        base_va = [r for d in base_days for r in val_by_day.get(d, [])]
+        m0_ndt, m0_head, m0_info = lgd.train_era_encoder(
+            f"M0(d0..{base_days[-1]})", base_tr, base_va, init_dir, tok, dataset_idx, device,
+            epochs=args.m0_epochs, batch_size=args.batch_size, lr=args.m0_lr, seed=args.seed, dataset_name=args.dataset,
+        )
+        torch.save({"encoder": m0_ndt.encoder.state_dict(), "head": m0_head.state_dict(), "info": m0_info}, m0_ckpt)
     ldt._freeze_model(m0_ndt, m0_head)
 
-    base_tr_rows = [r for d in base_days for r in train_by_day[d]]
-
-    zeros_sk = np.zeros((256, 256), dtype=np.float64)
-    zeros_v = np.zeros(256, dtype=np.float64)
+    zeros_sk = np.zeros((dim, dim), dtype=np.float64)
+    zeros_v = np.zeros(dim, dtype=np.float64)
+    raw_base = ldt.eval_day_dict(
+        m0_ndt, m0_head, val_by_day, {d: (zeros_sk, zeros_v, zeros_v) for d in base_days}, base_days, tok, dataset_idx, device
+    )
     raw_future = ldt.eval_day_dict(
         m0_ndt, m0_head, val_by_day, {d: (zeros_sk, zeros_v, zeros_v) for d in future_days}, future_days, tok, dataset_idx, device
     )
-    say(f"Future baseline (d{future_days[0]}..{future_days[-1]}): raw M0 CER={raw_future['cer']*100:.2f}%")
+    say(f"Unadapted M0 drift: base d0..{base_days[-1]} CER={raw_base['cer']*100:.2f}% -> unseen future d{future_days[0]}..{future_days[-1]} CER={raw_future['cer']*100:.2f}%")
+
+    # ---------------- Full-SO(D) future oracle (exact upper bound!) ----------------
+    oracle_npz = out / "future_full_oracle.npz"
+    if oracle_npz.exists():
+        zo = np.load(oracle_npz)
+        full_oracle_params = {d: (zo["skews"][i], zo["shifts"][i], zo["scales"][i]) for i, d in enumerate(future_days)}
+    else:
+        say(f"=== Fitting full SO({dim}) ({full_so_params:,}p/day) oracle on unseen future days ===")
+        full_oracle_params = fit_future_full_so_oracle(
+            m0_ndt, m0_head, train_by_day, val_by_day, future_days, dim, tok, dataset_idx, device,
+            epochs=args.oracle_epochs, batch_size=args.batch_size, lr=args.lr, seed=args.seed,
+        )
+        np.savez_compressed(
+            oracle_npz,
+            skews=np.stack([full_oracle_params[d][0] for d in future_days]),
+            shifts=np.stack([full_oracle_params[d][1] for d in future_days]),
+            scales=np.stack([full_oracle_params[d][2] for d in future_days]),
+        )
+    oracle_future = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, full_oracle_params, future_days, tok, dataset_idx, device)
+    say(f"Full SO({dim}) oracle on unseen future days: CER={oracle_future['cer']*100:.2f}% WER={oracle_future['wer']*100:.2f}%")
 
     past_train_rows = [r for d in past_days for r in train_by_day[d]]
     results_by_rank: dict[str, dict] = {}
@@ -595,44 +655,45 @@ def main() -> int:
         else:
             exp, fit_info = fit_shared_lie_manifold(
                 f"LieManifold(r={rank})", m0_ndt, m0_head, past_train_rows, val_by_day, args.past_days,
-                rank, tok, dataset_idx, device, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr, seed=args.seed,
+                dim, rank, tok, dataset_idx, device, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr, seed=args.seed,
             )
             np.savez_compressed(cache_npz, **exp, info_json=json.dumps(fit_info))
 
-        # Anchor state = last past day (d=15) on the clean manifold!
-        sk15, sh15, sc15 = exp["skews"][anchor_day], exp["shifts"][anchor_day], exp["scales"][anchor_day]
+        sk_anc, sh_anc, sc_anc = exp["skews"][anchor_day], exp["shifts"][anchor_day], exp["scales"][anchor_day]
         B_r, B_s, B_c = exp["B_rot"], exp["B_sh"], exp["B_sc"]
         B_rand = make_random_generators_like(exp, seed=700 + rank)
 
         hold_fut = ldt.eval_day_dict(
-            m0_ndt, m0_head, val_by_day, {d: (sk15, sh15, sc15) for d in future_days}, future_days, tok, dataset_idx, device
+            m0_ndt, m0_head, val_by_day, {d: (sk_anc, sh_anc, sc_anc) for d in future_days}, future_days, tok, dataset_idx, device
         )
-        say(f"[r={rank}] Clean hold_c15 on future d{future_days[0]}..{future_days[-1]}: CER={hold_fut['cer']*100:.2f}% WER={hold_fut['wer']*100:.2f}% "
-            f"(mean past ||log Q||_F={fit_info['mean_skew_fro']:.2f})")
+        say(f"[r={rank}] Hold anchor d{anchor_day} on future d{future_days[0]}..{future_days[-1]}: "
+            f"CER={hold_fut['cer']*100:.2f}% WER={hold_fut['wer']*100:.2f}% (mean past ||log Q||_F={fit_info['mean_skew_fro']:.2f})")
 
-        # --- Test 1: True Subspace Ceiling on unseen future days (coupled r params, decoupled 3r params, random r params) ---
+        # --- Test 1: True Subspace Ceiling on unseen future days ---
         ceil_coupled, ceil_decoupled, ceil_random = {}, {}, {}
         for d in future_days:
-            ad_c = ldt.SubspaceDriftAdapter(sk15, sh15, sc15, B_r, B_s, B_c, decoupled=False, l2_trust=1e-3)
+            ad_c = ldt.SubspaceDriftAdapter(sk_anc, sh_anc, sc_anc, B_r, B_s, B_c, decoupled=False, l2_trust=1e-3)
             ceil_coupled[d] = fit_future_subspace_ceiling(
-                m0_ndt, m0_head, train_by_day[d], ad_c, tok, dataset_idx, device, epochs=args.ceiling_epochs, lr=0.08
+                m0_ndt, m0_head, train_by_day[d], ad_c, tok, dataset_idx, device,
+                epochs=args.ceiling_epochs, batch_size=args.batch_size, lr=0.08,
             )
-            ad_d = ldt.SubspaceDriftAdapter(sk15, sh15, sc15, B_r, B_s, B_c, decoupled=True, l2_trust=1e-3)
+            ad_d = ldt.SubspaceDriftAdapter(sk_anc, sh_anc, sc_anc, B_r, B_s, B_c, decoupled=True, l2_trust=1e-3)
             ceil_decoupled[d] = fit_future_subspace_ceiling(
-                m0_ndt, m0_head, train_by_day[d], ad_d, tok, dataset_idx, device, epochs=args.ceiling_epochs, lr=0.08
+                m0_ndt, m0_head, train_by_day[d], ad_d, tok, dataset_idx, device,
+                epochs=args.ceiling_epochs, batch_size=args.batch_size, lr=0.08,
             )
-            ad_rnd = ldt.SubspaceDriftAdapter(sk15, sh15, sc15, *B_rand, decoupled=False, l2_trust=1e-3)
+            ad_rnd = ldt.SubspaceDriftAdapter(sk_anc, sh_anc, sc_anc, *B_rand, decoupled=False, l2_trust=1e-3)
             ceil_random[d] = fit_future_subspace_ceiling(
-                m0_ndt, m0_head, train_by_day[d], ad_rnd, tok, dataset_idx, device, epochs=args.ceiling_epochs, lr=0.08
+                m0_ndt, m0_head, train_by_day[d], ad_rnd, tok, dataset_idx, device,
+                epochs=args.ceiling_epochs, batch_size=args.batch_size, lr=0.08,
             )
         r_ceil_c = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ceil_coupled, future_days, tok, dataset_idx, device)
         r_ceil_d = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ceil_decoupled, future_days, tok, dataset_idx, device)
         r_ceil_rnd = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ceil_random, future_days, tok, dataset_idx, device)
-        say(f"[r={rank} CEILING on unseen future] coupled ({rank}p) CER={r_ceil_c['cer']*100:.2f}% | "
-            f"decoupled ({3*rank}p) CER={r_ceil_d['cer']*100:.2f}% | random ({rank}p) CER={r_ceil_rnd['cer']*100:.2f}% "
-            f"| hold_c15={hold_fut['cer']*100:.2f}%")
+        say(f"[r={rank} CEILING] coupled ({rank}p) CER={r_ceil_c['cer']*100:.2f}% | decoupled ({3*rank}p) CER={r_ceil_d['cer']*100:.2f}% | "
+            f"random ({rank}p) CER={r_ceil_rnd['cer']*100:.2f}% | full oracle ({full_so_params:,}p)={oracle_future['cer']*100:.2f}%")
 
-        # --- Test 2: Noise-Free Drift Physics on clean 24-day manifold trajectory (past 0..15 + coupled ceiling 16..23) ---
+        # --- Test 2: Clean Drift Physics across entire timeline ---
         clean_skews = np.concatenate([exp["skews"], np.stack([ceil_coupled[d][0] for d in future_days], axis=0)], axis=0)
         clean_shifts = np.concatenate([exp["shifts"], np.stack([ceil_coupled[d][1] for d in future_days], axis=0)], axis=0)
         clean_scales = np.concatenate([exp["scales"], np.stack([ceil_coupled[d][2] for d in future_days], axis=0)], axis=0)
@@ -650,93 +711,104 @@ def main() -> int:
         beta_g, _ = np.polyfit(np.log(p_dt_a[pos]), np.log(p_g2_a[pos]), 1)
         beta_s, _ = np.polyfit(np.log(p_dt_a[pos]), np.log(np.maximum(1e-12, p_s2_a[pos])), 1)
         beta_c, _ = np.polyfit(np.log(p_dt_a[pos]), np.log(np.maximum(1e-12, p_c2_a[pos])), 1)
-        step_w = [lgd.so_log(clean_Qs[d].T @ clean_Qs[d + 1]) for d in range(num_days - 1)]
-        lag1 = [lgd.lie_cosine(step_w[i], step_w[i + 1]) for i in range(len(step_w) - 1)]
         dist_d0 = [round(ldt.so_geodesic_dist(clean_Qs[0], clean_Qs[d]), 3) for d in all_days]
+
+        max_lag = float(ordinals[-1] - ordinals[0])
+        bin_edges = [(1, 15), (15, 45), (45, 100), (100, 200), (200, 360), (360, max_lag + 5)] if max_lag > 200 else [
+            (1, 10), (10, 20), (20, 35), (35, 55), (55, 80), (80, 125)
+        ]
         msd_bins = []
-        for lo, hi in [(1, 10), (10, 20), (20, 35), (35, 55), (55, 80), (80, 125)]:
+        for lo, hi in bin_edges:
             m = (p_dt_a >= lo) & (p_dt_a < hi)
             if m.any():
                 msd_bins.append({
-                    "lag_range": f"{lo}-{hi}d",
+                    "lag_range": f"{int(lo)}-{int(hi)}d",
                     "mean_dt": round(float(p_dt_a[m].mean()), 1),
+                    "n_pairs": int(m.sum()),
                     "mean_geo_dist": round(float(np.sqrt(p_g2_a[m]).mean()), 3),
                     "mean_geo_msd": round(float(p_g2_a[m].mean()), 2),
                 })
         say(f"[r={rank} CLEAN PHYSICS] beta_geo={beta_g:.2f}, beta_shift={beta_s:.2f}, beta_scale={beta_c:.2f} | "
-            f"lag1_cos={np.mean(lag1):+.3f} | dist(d0->d1)={dist_d0[1]:.2f} -> dist(d0->d23)={dist_d0[-1]:.2f}")
+            f"dist(d0->d1)={dist_d0[1]:.2f} -> dist(d0->d{num_days-1})={dist_d0[-1]:.2f}")
 
-        # --- Test 3: Few-Shot Supervised Traversal (calibrated lr + strong trust region so N=1 never overshoots!) ---
-        fewshot = {}
+        # --- Test 3a: Fixed-Anchor Few-Shot Supervised Traversal (start = anchor_day) ---
+        fewshot_fixed = {}
+        fewshot_rolling = {}
         methods = [
-            (f"coupled_r{rank}", lambda: ldt.SubspaceDriftAdapter(sk15, sh15, sc15, B_r, B_s, B_c, decoupled=False, l2_trust=5e-2), 0.05, False),
-            (f"decoupled_r{rank}", lambda: ldt.SubspaceDriftAdapter(sk15, sh15, sc15, B_r, B_s, B_c, decoupled=True, l2_trust=5e-2), 0.05, False),
-            (f"random_r{rank}", lambda: ldt.SubspaceDriftAdapter(sk15, sh15, sc15, *B_rand, decoupled=False, l2_trust=5e-2), 0.05, False),
-            ("full_so256", lambda: ldt._make_full_ortho_init(sk15, sh15, sc15, l2_trust=5e-2), 0.002, True),
+            (f"coupled_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, B_r, B_s, B_c, decoupled=False, l2_trust=5e-2), 0.05, False),
+            (f"decoupled_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, B_r, B_s, B_c, decoupled=True, l2_trust=5e-2), 0.05, False),
+            (f"random_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, *B_rand, decoupled=False, l2_trust=5e-2), 0.05, False),
+            ("full_so", lambda sk, sh, sc: ldt._make_full_ortho_init(sk, sh, sc, l2_trust=5e-2), 0.002, True),
         ]
         for n_shots in [1, 3, 5, 10, 20, 50]:
             skey = f"N={n_shots}"
-            fewshot[skey] = {}
+            fewshot_fixed[skey] = {}
+            fewshot_rolling[skey] = {}
             supports = {}
             for d in future_days:
                 rng_d = random.Random(args.seed + 2000 * d + n_shots)
                 supports[d] = rng_d.sample(train_by_day[d], min(n_shots, len(train_by_day[d])))
+
             for mname, factory, lr_m, is_full in methods:
-                adapted = {}
+                ad_fix, ad_roll = {}, {}
+                cur_roll = (sk_anc, sh_anc, sc_anc)
                 for d in future_days:
-                    adapted[d] = ldt.run_fewshot_traversal(
-                        m0_ndt, m0_head, supports[d], factory(), tok, dataset_idx, device,
+                    ad_fix[d] = ldt.run_fewshot_traversal(
+                        m0_ndt, m0_head, supports[d], factory(sk_anc, sh_anc, sc_anc), tok, dataset_idx, device,
                         steps=args.fewshot_steps, lr=lr_m, is_full_ortho=is_full,
                     )
-                res = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, adapted, future_days, tok, dataset_idx, device)
-                fewshot[skey][mname] = {"cer": res["cer"], "wer": res["wer"]}
-            say(f"[r={rank} Few-shot {skey:4s}] hold={hold_fut['cer']*100:.2f}% | "
-                f"coupled={fewshot[skey][f'coupled_r{rank}']['cer']*100:.2f}% | "
-                f"decoupled={fewshot[skey][f'decoupled_r{rank}']['cer']*100:.2f}% | "
-                f"random={fewshot[skey][f'random_r{rank}']['cer']*100:.2f}% | "
-                f"full={fewshot[skey]['full_so256']['cer']*100:.2f}%")
+                    cur_roll = ldt.run_fewshot_traversal(
+                        m0_ndt, m0_head, supports[d], factory(*cur_roll), tok, dataset_idx, device,
+                        steps=args.fewshot_steps, lr=lr_m, is_full_ortho=is_full,
+                    )
+                    ad_roll[d] = cur_roll
+                rf = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ad_fix, future_days, tok, dataset_idx, device)
+                rr = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ad_roll, future_days, tok, dataset_idx, device)
+                fewshot_fixed[skey][mname] = {"cer": rf["cer"], "wer": rf["wer"]}
+                fewshot_rolling[skey][mname] = {"cer": rr["cer"], "wer": rr["wer"]}
 
-        # --- Test 4: Zero-Label Unsupervised Traversal (moment_match, pseudo_ctc, moment_match -> pseudo_ctc) ---
-        # Compute reference moments on manifold-adapted past days (anchor d15 + base days) so step 0 is calibrated!
-        ref_mu, ref_cov = compute_reference_moments(
-            m0_ndt, base_tr_rows, tok, dataset_idx, device,
-            skews=exp["skews"], shifts=exp["shifts"], scales=exp["scales"],
-        )
+            say(f"[r={rank} Fixed  {skey:4s}] hold={hold_fut['cer']*100:.2f}% | "
+                f"coupled={fewshot_fixed[skey][f'coupled_r{rank}']['cer']*100:.2f}% | "
+                f"decoupled={fewshot_fixed[skey][f'decoupled_r{rank}']['cer']*100:.2f}% | "
+                f"random={fewshot_fixed[skey][f'random_r{rank}']['cer']*100:.2f}% | "
+                f"full={fewshot_fixed[skey]['full_so']['cer']*100:.2f}%")
+            say(f"[r={rank} Roll   {skey:4s}] hold={hold_fut['cer']*100:.2f}% | "
+                f"coupled={fewshot_rolling[skey][f'coupled_r{rank}']['cer']*100:.2f}% | "
+                f"decoupled={fewshot_rolling[skey][f'decoupled_r{rank}']['cer']*100:.2f}% | "
+                f"random={fewshot_rolling[skey][f'random_r{rank}']['cer']*100:.2f}% | "
+                f"full={fewshot_rolling[skey]['full_so']['cer']*100:.2f}%")
+
+        # --- Test 4: Zero-Label Unsupervised Traversal (Fixed + Rolling pseudo_ctc) ---
         unsup = {}
         u_specs = [
-            (f"coupled_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, B_r, B_s, B_c, decoupled=False, l2_trust=5e-2), 0.02, 0.04, False),
-            (f"decoupled_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, B_r, B_s, B_c, decoupled=True, l2_trust=5e-2), 0.02, 0.04, False),
-            (f"random_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, *B_rand, decoupled=False, l2_trust=5e-2), 0.02, 0.04, False),
-            ("full_so256", lambda sk, sh, sc: ldt._make_full_ortho_init(sk, sh, sc, l2_trust=5e-2), 0.001, 0.0015, True),
+            (f"coupled_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, B_r, B_s, B_c, decoupled=False, l2_trust=5e-2), 0.04, False),
+            (f"decoupled_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, B_r, B_s, B_c, decoupled=True, l2_trust=5e-2), 0.04, False),
+            (f"random_r{rank}", lambda sk, sh, sc: ldt.SubspaceDriftAdapter(sk, sh, sc, *B_rand, decoupled=False, l2_trust=5e-2), 0.04, False),
+            ("full_so", lambda sk, sh, sc: ldt._make_full_ortho_init(sk, sh, sc, l2_trust=5e-2), 0.0015, True),
         ]
-        for mname, factory, lr_mm, lr_ps, is_full in u_specs:
-            mm_ad, ps_ad, comb_ad = {}, {}, {}
+        for mname, factory, lr_ps, is_full in u_specs:
+            ps_fix, ps_roll = {}, {}
+            cur_roll = (sk_anc, sh_anc, sc_anc)
             for d in future_days:
                 unlabeled = [{"spikes": r["spikes"], "sentence": "", "day_idx": 0} for r in train_by_day[d]]
-                mm_ad[d] = run_unsupervised_moment_match(
-                    m0_ndt, unlabeled, ref_mu, ref_cov, factory(sk15, sh15, sc15), tok, dataset_idx, device,
-                    steps=30, lr=lr_mm, is_full_ortho=is_full,
+                ps_fix[d] = ldt.run_unsupervised_pseudo_ctc(
+                    m0_ndt, m0_head, unlabeled, factory(sk_anc, sh_anc, sc_anc), tok, dataset_idx, device,
+                    rounds=2, steps_per_round=max(1, args.unsup_steps // 2), lr=lr_ps, batch_size=args.batch_size, is_full_ortho=is_full,
                 )
-                ps_ad[d] = ldt.run_unsupervised_pseudo_ctc(
-                    m0_ndt, m0_head, unlabeled, factory(sk15, sh15, sc15), tok, dataset_idx, device,
-                    rounds=2, steps_per_round=max(1, args.unsup_steps // 2), lr=lr_ps, is_full_ortho=is_full,
+                cur_roll = ldt.run_unsupervised_pseudo_ctc(
+                    m0_ndt, m0_head, unlabeled, factory(*cur_roll), tok, dataset_idx, device,
+                    rounds=2, steps_per_round=max(1, args.unsup_steps // 2), lr=lr_ps, batch_size=args.batch_size, is_full_ortho=is_full,
                 )
-                # Combined: initialize at moment-matched point, then refine with confidence-filtered pseudo-CTC
-                sk_m, sh_m, sc_m = mm_ad[d]
-                comb_ad[d] = ldt.run_unsupervised_pseudo_ctc(
-                    m0_ndt, m0_head, unlabeled, factory(sk_m, sh_m, sc_m), tok, dataset_idx, device,
-                    rounds=2, steps_per_round=max(1, args.unsup_steps // 2), lr=lr_ps, is_full_ortho=is_full,
-                )
-            for tag, ad_d in [("moment_match", mm_ad), ("pseudo_ctc", ps_ad), ("mm+pseudo_ctc", comb_ad)]:
-                r_u = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ad_d, future_days, tok, dataset_idx, device)
-                unsup[f"{tag} · {mname}"] = {"cer": r_u["cer"], "wer": r_u["wer"]}
-            say(f"[r={rank} Zero-label {mname:13s}] mm={unsup[f'moment_match · {mname}']['cer']*100:.2f}% | "
-                f"pseudo={unsup[f'pseudo_ctc · {mname}']['cer']*100:.2f}% | "
-                f"mm+pseudo={unsup[f'mm+pseudo_ctc · {mname}']['cer']*100:.2f}% (hold={hold_fut['cer']*100:.2f}%)")
+                ps_roll[d] = cur_roll
+            rf = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ps_fix, future_days, tok, dataset_idx, device)
+            rr = ldt.eval_day_dict(m0_ndt, m0_head, val_by_day, ps_roll, future_days, tok, dataset_idx, device)
+            unsup[f"fixed_pseudo_ctc · {mname}"] = {"cer": rf["cer"], "wer": rf["wer"]}
+            unsup[f"rolling_pseudo_ctc · {mname}"] = {"cer": rr["cer"], "wer": rr["wer"]}
+            say(f"[r={rank} Zero-label {mname:13s}] fixed={rf['cer']*100:.2f}% | rolling={rr['cer']*100:.2f}% (hold={hold_fut['cer']*100:.2f}%)")
 
         results_by_rank[f"r={rank}"] = {
             "fit_info": fit_info,
-            "hold_c15_future": hold_fut,
+            "hold_anchor_future": hold_fut,
             "ceiling": {
                 "coupled": {"cer": r_ceil_c["cer"], "wer": r_ceil_c["wer"]},
                 "decoupled": {"cer": r_ceil_d["cer"], "wer": r_ceil_d["wer"]},
@@ -746,64 +818,92 @@ def main() -> int:
                 "beta_geo": round(float(beta_g), 4),
                 "beta_shift": round(float(beta_s), 4),
                 "beta_scale": round(float(beta_c), 4),
-                "lag1_cos_mean": round(float(np.mean(lag1)), 4),
                 "dist_from_d0": dist_d0,
                 "msd_bins": msd_bins,
             },
-            "fewshot": fewshot,
+            "fewshot_fixed": fewshot_fixed,
+            "fewshot_rolling": fewshot_rolling,
             "zero_label": unsup,
         }
 
     summary = {
+        "dataset": args.dataset,
+        "dim": dim,
+        "full_so_params": full_so_params,
         "device": str(device),
         "seed": args.seed,
-        "ranks": args.ranks,
+        "num_days": num_days,
+        "dates": dates,
+        "base_days": base_days,
+        "past_days": past_days,
+        "future_days": future_days,
+        "n_future_val": n_future_val,
+        "m0_info": m0_info,
+        "raw_base": raw_base,
         "raw_future": raw_future,
+        "oracle_future": oracle_future,
+        "ranks": args.ranks,
         "results": results_by_rank,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
 
     # Write markdown report
     lines = [
-        "# End-to-End Shared Low-Rank Lie-Algebra Drift Manifold on SO(256) (T12)",
+        f"# Shared Low-Rank Lie-Algebra Drift Manifold on SO({dim}) ({args.dataset}, {num_days} Days / {int(ordinals[-1]-ordinals[0])} Days)",
         "",
-        f"- **Strictly causal split:** Past days `0..{anchor_day}` learn shared Lie generators $\\{{B_1,\\dots,B_r\\}}$; unseen future days `{future_days[0]}..{future_days[-1]}` (142 val trials) traverse ONLY the $r$ scalar coordinates starting from $c_{{{anchor_day}}}$.",
-        f"- **Raw unadapted M0 on unseen future days:** CER `{raw_future['cer']*100:.2f}%` (WER `{raw_future['wer']*100:.2f}%`).",
+        f"- **Strictly causal split (`BIT-test` locked):** Base `M0` on days `0..{base_days[-1]}` (`{dates[0]}`..`{dates[base_days[-1]]}`) | Past manifold days `0..{anchor_day}` (`{dates[0]}`..`{dates[anchor_day]}`) | Unseen future days `{future_days[0]}..{future_days[-1]}` (`{dates[future_days[0]]}`..`{dates[-1]}`, **{n_future_val} val trials**).",
+        f"- **Unadapted M0 drift:** Base CER `{raw_base['cer']*100:.2f}%` → Unseen future CER **`{raw_future['cer']*100:.2f}%`** (WER `{raw_future['wer']*100:.2f}%`).",
+        f"- **Full SO({dim}) Oracle ({full_so_params:,} params/day):** Unseen future CER **`{oracle_future['cer']*100:.2f}%`** (WER `{oracle_future['wer']*100:.2f}%`).",
         "",
     ]
     for rk, d in results_by_rank.items():
         r = d["fit_info"]["rank"]
-        h = d["hold_c15_future"]["cer"]
+        comp = full_so_params // r
+        h = d["hold_anchor_future"]["cer"]
         c = d["ceiling"]
         p = d["clean_physics"]
         lines += [
-            f"## Rank `{rk}` (`{r}` coupled scalars/day vs `33,152` full SO(256))",
+            f"## Rank `{rk}` (`{r}` coupled scalars/day vs `{full_so_params:,}` full SO({dim}) = **{comp:,}× compression**)",
             "",
-            f"- **Past val CER (days 0..15):** `{d['fit_info']['best_past_val_cer']*100:.2f}%` | Mean `||log Q||_F = {d['fit_info']['mean_skew_fro']:.2f}` (down from `~25` noisy independent fit!)",
-            f"- **Clean Physics (24d):** $\\beta_{{\\text{{geo}}}} = {p['beta_geo']:.2f}$, $\\beta_{{\\text{{shift}}}} = {p['beta_shift']:.2f}$, $\\beta_{{\\text{{scale}}}} = {p['beta_scale']:.2f}$ | lag-1 cos `{p['lag1_cos_mean']:+.3f}` | `d(0->1) = {p['dist_from_d0'][1]:.2f}` → `d(0->23) = {p['dist_from_d0'][-1]:.2f}`",
-            f"- **Unseen Future Subspace Ceiling (`d16..23`):** Hold `c15` = `{h*100:.2f}%` | **Coupled ({r}p) = `{c['coupled']['cer']*100:.2f}%`** | **Decoupled ({3*r}p) = `{c['decoupled']['cer']*100:.2f}%`** | Random ({r}p) = `{c['random']['cer']*100:.2f}%`",
+            f"- **Past val CER:** `{d['fit_info']['best_past_val_cer']*100:.2f}%` | Mean `||log Q||_F = {d['fit_info']['mean_skew_fro']:.2f}`",
+            f"- **Clean Physics ({num_days}d / {int(ordinals[-1]-ordinals[0])}d):** $\\beta_{{\\text{{geo}}}} = {p['beta_geo']:.2f}$, $\\beta_{{\\text{{shift}}}} = {p['beta_shift']:.2f}$, $\\beta_{{\\text{{scale}}}} = {p['beta_scale']:.2f}$ | `d(0->1) = {p['dist_from_d0'][1]:.2f}` → `d(0->{num_days-1}) = {p['dist_from_d0'][-1]:.2f}`",
+            f"- **Unseen Future Subspace Ceiling:** Hold `d{anchor_day}` = `{h*100:.2f}%` | **Coupled ({r}p) = `{c['coupled']['cer']*100:.2f}%`** | **Decoupled ({3*r}p) = `{c['decoupled']['cer']*100:.2f}%`** | Random ({r}p) = `{c['random']['cer']*100:.2f}%` | Full Oracle = `{oracle_future['cer']*100:.2f}%`",
             "",
-            "### Few-Shot Supervised Traversal (`d16..23`, start = `c15`)",
+            f"### Few-Shot Fixed-Anchor Traversal (start = `d{anchor_day}`)",
             "",
-            f"| Shots $N$/day | Coupled ({r}p) | Decoupled ({3*r}p) | Random ({r}p) | Full SO(256) (33k p) |",
+            f"| Shots $N$/day | Coupled ({r}p) | Decoupled ({3*r}p) | Random ({r}p) | Full SO({dim}) ({full_so_params:,}p) |",
             "|---:|---:|---:|---:|---:|",
         ]
         for n_shots in [1, 3, 5, 10, 20, 50]:
-            row = d["fewshot"][f"N={n_shots}"]
+            row = d["fewshot_fixed"][f"N={n_shots}"]
             lines.append(
                 f"| {n_shots} | **{row[f'coupled_r{r}']['cer']*100:.2f}%** | **{row[f'decoupled_r{r}']['cer']*100:.2f}%** | "
-                f"{row[f'random_r{r}']['cer']*100:.2f}% | {row['full_so256']['cer']*100:.2f}% |"
+                f"{row[f'random_r{r}']['cer']*100:.2f}% | {row['full_so']['cer']*100:.2f}% |"
             )
         lines += [
             "",
-            "### Zero-Label Unsupervised Traversal (`d16..23`, start = `c15`)",
+            "### Few-Shot Rolling Online Traversal (day `d` starts from day `d-1`)",
             "",
-            "| Method | Future Val CER | Future Val WER | Delta vs Hold `c15` |",
+            f"| Shots $N$/day | Coupled ({r}p) | Decoupled ({3*r}p) | Random ({r}p) | Full SO({dim}) ({full_so_params:,}p) |",
+            "|---:|---:|---:|---:|---:|",
+        ]
+        for n_shots in [1, 3, 5, 10, 20, 50]:
+            row = d["fewshot_rolling"][f"N={n_shots}"]
+            lines.append(
+                f"| {n_shots} | **{row[f'coupled_r{r}']['cer']*100:.2f}%** | **{row[f'decoupled_r{r}']['cer']*100:.2f}%** | "
+                f"{row[f'random_r{r}']['cer']*100:.2f}% | {row['full_so']['cer']*100:.2f}% |"
+            )
+        lines += [
+            "",
+            "### Zero-Label Unsupervised Traversal (`pseudo_ctc`, 0 labels)",
+            "",
+            "| Method | Future Val CER | Future Val WER | Delta vs Hold |",
             "|---|---:|---:|---:|",
-            f"| hold_c15 (0 steps) | {h*100:.2f}% | {d['hold_c15_future']['wer']*100:.2f}% | +0.00 pp |",
+            f"| hold_d{anchor_day} (0 steps) | {h*100:.2f}% | {d['hold_anchor_future']['wer']*100:.2f}% | +0.00 pp |",
         ]
         for k_u, v_u in d["zero_label"].items():
             lines.append(f"| {k_u} | {v_u['cer']*100:.2f}% | {v_u['wer']*100:.2f}% | {(v_u['cer']-h)*100:+.2f} pp |")
+        lines.append(f"| full_so_oracle ({full_so_params:,}p) | {oracle_future['cer']*100:.2f}% | {oracle_future['wer']*100:.2f}% | {(oracle_future['cer']-h)*100:+.2f} pp |")
         lines.append("")
 
     (out / "report.md").write_text("\n".join(lines) + "\n")

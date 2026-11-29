@@ -171,14 +171,21 @@ def split_three_eras(ds: dict[str, list[dict]]) -> tuple[dict[int, dict[str, lis
 
 # ---------------------------------------------------------------- Model training & evaluation
 
-def build_ctc_model(init_dir: Path, tok, device: torch.device, seed: int):
-    """Build T12 NDT + PadMaskedSmoothing + b2t_default aug + char(28) CTC head initialized from BEST_core."""
+def build_ctc_model(
+    init_dir: Path,
+    tok,
+    device: torch.device,
+    seed: int,
+    *,
+    dataset_name: str = "willett_2023_text",
+):
+    """Build NDT + PadMaskedSmoothing + b2t_default aug + char(28) CTC head initialized from BEST_core."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
 
     os.chdir(BIT)
-    config = stage1.bit_sentence_config("willett_2023_text")
+    config = stage1.bit_sentence_config(dataset_name)
     ndt, _ = stage1.build_encoder(config, init_dir)
     ndt.encoder.smooth_and_noise = stage2.PadMaskedSmoothing(ndt.encoder.smooth_and_noise)
     # Downcast any float64 buffers to float32 for MPS
@@ -248,10 +255,12 @@ def train_era_encoder(
     batch_size: int = 32,
     lr: float = 5e-4,
     seed: int = 42,
+    dataset_name: str = "willett_2023_text",
 ) -> tuple[nn.Module, nn.Module, dict]:
     """Train a Stage-1 char(28) CTC encoder on a single era's train split; select best by era val CER."""
     t0 = time.time()
-    ndt, ctc_head = build_ctc_model(init_dir, tok, device, seed=seed)
+    use_bf16 = device.type == "cuda"
+    ndt, ctc_head = build_ctc_model(init_dir, tok, device, seed=seed, dataset_name=dataset_name)
     params = list(ndt.encoder.parameters()) + list(ctc_head.parameters())
     opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-5)
     steps_per_ep = max(1, math.ceil(len(train_rows) / batch_size))
@@ -273,8 +282,9 @@ def train_era_encoder(
         for i in range(0, len(order), batch_size):
             batch_rows = [train_rows[j] for j in order[i : i + batch_size]]
             b = s1.collate_ctc(batch_rows, tok, dataset_idx, device)
-            h, m, *_ = ndt.encoder(b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False)
-            log_probs = F.log_softmax(ctc_head(h).float(), dim=-1)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                h, m, *_ = ndt.encoder(b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"], force_mask=False)
+                log_probs = F.log_softmax(ctc_head(h).float(), dim=-1)
             in_lens = m.sum(dim=1).to(torch.long)
             tgt_lens = b["target_lengths"]
             valid = (tgt_lens > 0) & (tgt_lens <= in_lens)
