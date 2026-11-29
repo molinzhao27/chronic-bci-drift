@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import h5py
@@ -89,34 +90,39 @@ def save_cache(ds: dict[str, list[dict]], out_path: Path | str, *, dataset: str 
             "dataset": dataset, "splits": summary}
 
 
+def load_cache_split(grp: h5py.Group, indices: Sequence[int] | None = None) -> list[dict]:
+    """Read BIT rows in the supplied order. A selection reads only its spike slices."""
+    offsets = grp["offsets"][:]
+    sentences = grp["sentence"].asstr()[:]
+    blocks = grp["block"][:]
+    block_idxs = grp["block_idx"][:]
+    day_idxs = grp["day_idx"][:]
+    days = grp["day"].asstr()[:]
+    full_split = indices is None
+    if indices is None:
+        spikes = grp["spikes"][:]  # original full-split fast path
+        indices = range(len(sentences))
+    else:
+        spikes = grp["spikes"]
+
+    rows = []
+    for i in indices:
+        trial_spikes = spikes[offsets[i]:offsets[i + 1]]
+        rows.append({
+            "spikes": trial_spikes.astype(np.float32, copy=full_split),
+            "sentence": str(sentences[i]),
+            "block": int(blocks[i]),
+            "day": tuple(json.loads(days[i])),
+            "block_idx": np.asarray(int(block_idxs[i])),
+            "day_idx": np.asarray(int(day_idxs[i])),
+        })
+    return rows
+
+
 def load_cache(cache_path: Path | str) -> dict[str, list[dict]]:
     """Read a cache written by `save_cache` back into BIT's exact {train, val, test} list-of-dicts format."""
-    cache_path = Path(cache_path)
-    ds: dict[str, list[dict]] = {}
     with h5py.File(cache_path, "r") as f:
-        for split in SPLITS:
-            grp = f[split]
-            spikes = grp["spikes"][:]  # single contiguous read (float32)
-            offsets = grp["offsets"][:]
-            sentences = grp["sentence"].asstr()[:]
-            blocks = grp["block"][:]
-            block_idxs = grp["block_idx"][:]
-            day_idxs = grp["day_idx"][:]
-            days = grp["day"].asstr()[:]
-
-            rows = []
-            for i in range(len(sentences)):
-                lo, hi = int(offsets[i]), int(offsets[i + 1])
-                rows.append({
-                    "spikes": np.array(spikes[lo:hi], dtype=np.float32, copy=True),
-                    "sentence": str(sentences[i]),
-                    "block": int(blocks[i]),
-                    "day": tuple(json.loads(days[i])),
-                    "block_idx": np.asarray(int(block_idxs[i])),
-                    "day_idx": np.asarray(int(day_idxs[i])),
-                })
-            ds[split] = rows
-    return ds
+        return {split: load_cache_split(f[split]) for split in SPLITS}
 
 
 def build_t12_cache(raw_dir: Path | str, out_path: Path | str, *, compression: str | None = "lzf",
