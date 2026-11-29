@@ -390,6 +390,15 @@ class BCI_DiffusionLLM(BCI_TextLLM):
     ) -> torch.LongTensor:
         """One trial (batch 1), as bit_experiments.stage2.generate calls it. `input_ids` is the prompt; `inputs_embeds`
         (prompt-only null control) replaces the whole prefix. Returns the new token ids, [1, n]."""
+        prefix = self._generation_prefix(input_ids, input_split, spikes, spikes_mask, spikes_timestamp,
+                                         dataset_name, day_idx, inputs_embeds)
+        eos = self.eos_id if eos_token_id is None else int(eos_token_id)
+        with self._layout(training=False):
+            ids = self._denoise(prefix, max_new_tokens, do_sample, top_p, temperature, eos)
+        return torch.tensor([ids], device=prefix.device, dtype=torch.long)
+
+    def _generation_prefix(self, input_ids, input_split, spikes, spikes_mask, spikes_timestamp,
+                           dataset_name=None, day_idx=None, inputs_embeds=None):
         if input_ids.shape[0] != 1:
             raise ValueError("block-diffusion decoding is one trial at a time")
         if inputs_embeds is None:
@@ -400,13 +409,33 @@ class BCI_DiffusionLLM(BCI_TextLLM):
                                   int(input_split[0]), text_embeds.shape[1])
         else:
             prefix = inputs_embeds[0]
-        prefix = self._align(prefix)
-        eos = self.eos_id if eos_token_id is None else int(eos_token_id)
-        with self._layout(training=False):
-            ids = self._denoise(prefix.to(self.llm.dtype), max_new_tokens, do_sample, top_p, temperature, eos)
-        return torch.tensor([ids], device=prefix.device, dtype=torch.long)
+        return self._align(prefix).to(self.llm.dtype)
 
-    def _denoise(self, prefix, max_new_tokens, do_sample, top_p, temperature, eos) -> list[int]:
+    def _block_forward(self, prefix):
+        """One trial's prefix, token embeddings and private KV cache, driven by the sampler's slots."""
+        decoder, lm_head, embed = self._parts()
+        bs = self.block_size
+        n_full = prefix.shape[0] // bs * bs
+        cache = DynamicCache()
+
+        def run(slots, *, first_block, commit, need_logits=True):
+            if slots is None:
+                x = prefix[:n_full]
+            else:
+                tail = prefix[n_full:] if first_block else prefix[:0]
+                x = torch.cat([tail, embed(slots).to(prefix.dtype)])
+            h = decoder(inputs_embeds=x[None], past_key_values=cache, use_cache=True, update_past_key_values=commit,
+                        block_size=bs).last_hidden_state
+            if not need_logits:
+                return None
+            logits = lm_head(h)[0].float()
+            logits[:, self.mask_id] = -torch.inf
+            return logits
+
+        return run
+
+    def _denoise(self, prefix, max_new_tokens, do_sample, top_p, temperature, eos, *,
+                 block_forward=None, threshold=None) -> list[int]:
         """The sampler (module docstring). With self.trace a list, it appends a record of the decode in
         scripts/decoding_order_sweep.py's traced_denoise format: prefix_len, tail (prefix tokens sharing the first
         block), out (the returned ids), and events, in order:
@@ -422,28 +451,17 @@ class BCI_DiffusionLLM(BCI_TextLLM):
         that committed it (log-softmax of the untempered logits, the mask excluded as in the proposals; a block's AR
         first token: from the commit pass of the block before; an edited or re-filled token: from its last write)}.
         Recording reads the same logits and changes no decode."""
-        decoder, lm_head, embed = self._parts()
-        bs, sbs, threshold = self.block_size, self.sampler["small_block_size"], self.sampler["threshold"]
+        run = self._block_forward(prefix) if block_forward is None else block_forward
+        bs, sbs = self.block_size, self.sampler["small_block_size"]
+        threshold = self.sampler["threshold"] if threshold is None else threshold
         opt = self.revision
         edit, cap = opt["editing_threshold"], float("inf") if opt["max_edits"] is None else opt["max_edits"]
         remask, rounds = opt["remask_threshold"], opt["remask_rounds"] if opt["remask_threshold"] is not None else 0
-        cache = DynamicCache()
         rec = {"prefix_len": int(prefix.shape[0]), "events": []}
         if self.trace is not None:
             self.trace.append(rec)
         score = self.commit_logprobs is not None
         out_lp: list[float] = []
-
-        def run(x, commit, need_logits=True):
-            h = decoder(inputs_embeds=x[None], past_key_values=cache, use_cache=True, update_past_key_values=commit,
-                        block_size=bs).last_hidden_state
-            if not need_logits:
-                # A partial prefix block will produce its own proposals below. Prefilling its full blocks only
-                # needs the KV cache; projecting every prefix token to the vocabulary would be discarded work.
-                return None
-            logits = lm_head(h)[0].float()
-            logits[:, self.mask_id] = -torch.inf  # an accepted mask proposal would leave its slot masked forever
-            return logits
 
         n_full = prefix.shape[0] // bs * bs
         tail = prefix[n_full:]
@@ -453,7 +471,7 @@ class BCI_DiffusionLLM(BCI_TextLLM):
         if n_full:
             # Private runtime switch permits profiling against the original workload without a sampler change.
             skip_logits = tail.shape[0] != 0 and getattr(self, "_skip_unused_prefill_logits", False)
-            logits = run(prefix[:n_full], commit=True, need_logits=not skip_logits)
+            logits = run(None, first_block=True, commit=True, need_logits=not skip_logits)
             if tail.shape[0] == 0:
                 slots[0] = logits[-1].argmax()  # the block's first token is the AR next token, as Fast-dLLM v2
                 rec["events"].append({"b": 0, "first": [0, int(slots[0])]})
@@ -476,7 +494,7 @@ class BCI_DiffusionLLM(BCI_TextLLM):
                         if edit is None or post == opt["max_post_steps"]:
                             break
                         post += 1
-                    logits = run(torch.cat([tail, embed(slots).to(tail.dtype)]), commit=False)
+                    logits = run(slots, first_block=block == 0, commit=False)
                     logits = torch.cat([logits[:1], logits[:-1]])[tail.shape[0]:]  # token shift
                     if edit is None:
                         fill = self._propose(logits[lo:hi], do_sample, top_p, temperature)
@@ -539,7 +557,7 @@ class BCI_DiffusionLLM(BCI_TextLLM):
                 out_lp += lp.tolist()
             if eos in out or len(out) >= max_new_tokens:
                 break
-            logits = run(torch.cat([tail, embed(slots).to(tail.dtype)]), commit=True)
+            logits = run(slots, first_block=block == 0, commit=True)
             tail = prefix[:0]
             slots = torch.full((bs,), self.mask_id, device=prefix.device)
             slots[0] = logits[-1].argmax()
