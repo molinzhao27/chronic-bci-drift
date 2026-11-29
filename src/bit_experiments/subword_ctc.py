@@ -303,7 +303,8 @@ class AuxCTCHead(nn.Module):
         tgt_len = ctc_lengths.index_select(0, idx)
         tgt_rows = [ctc_targets[int(i), : int(ctc_lengths[int(i)].item())] for i in idx]
         flat_targets = torch.cat(tgt_rows).to(torch.long)
-        return self.loss_fn(lp, flat_targets, in_len, tgt_len)
+        tok_sum = tgt_len.sum().clamp_min(1)
+        return self.loss_fn(lp, flat_targets, in_len, tgt_len) / tok_sum
 
 
 def install_aux_ctc(model: nn.Module, spec: str | dict, tokenizer) -> dict:
