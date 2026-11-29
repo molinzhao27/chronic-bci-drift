@@ -13,7 +13,7 @@ Also supports T12 (`--dataset willett_2023_text --dataset-cache data/processed/t
 
 Saves `BEST/` in BIT's exact `NDT.save_checkpoint` format (`encoder.bin`, `encoder_config.pth`, `decoder.bin`)
 with clean unwrapped BIT key names so `scripts/train_stage2.py --init <out>/BEST` loads it directly, plus
-`subword_vocab.json`, `day_adapter.bin` (if used), `summary.json`, and greedy val/test decodes.
+`subword_vocab.json`, `day_adapter.bin` and `temporal_frontend.bin` (when enabled), `summary.json`, and greedy val/test decodes.
 Selection is strictly by BIT-val CER (never BIT-test); BIT-test is scored once at the end for reporting.
 """
 
@@ -38,7 +38,7 @@ BIT = ROOT / "external" / "bit"
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(BIT))
 
-from bit_experiments import day_adapter, encoder_augment, stage1, stage2, subword_ctc  # noqa: E402
+from bit_experiments import day_adapter, encoder_augment, stage1, stage2, subword_ctc, temporal_frontend  # noqa: E402
 
 SUPPORTED_DATASETS = ("brandman_2024_text", "willett_2023_text")
 
@@ -106,12 +106,12 @@ def clean_encoder_state_dict(enc: nn.Module) -> dict[str, torch.Tensor]:
     """Export `NeuralEncoder.state_dict()` with standard unwrapped BIT key names.
 
     Strips wrapper prefixes (`smooth_and_noise.inner.*`, `embedder.read_in.inner.*`) and excludes day-adapter
-    weights (saved separately to `day_adapter.bin`), so `stage2.load_init` loads `encoder.bin` identically to Arm A.
+    and temporal frontend weights (saved separately), so `stage2.load_init` loads `encoder.bin` identically to Arm A.
     """
     raw = enc.state_dict()
     clean = {}
     for k, v in raw.items():
-        if ".adapter." in k:
+        if ".adapter." in k or temporal_frontend.is_frontend_key(k):
             continue
         nk = k
         while ".inner." in nk:
@@ -134,6 +134,7 @@ def save_stage1_ctc_checkpoint(
     torch.save(ctc_head.state_dict(), save_dir / "ctc_head.bin")
     torch.save(ndt.decoder.state_dict(), save_dir / "decoder.bin")
     subword_ctc.save_tokenizer(tok, save_dir / "subword_vocab.json")
+    temporal_frontend.save_frontend(ndt, save_dir)
     adapter = day_adapter.find_day_adapter(ndt)
     if adapter is not None:
         torch.save(adapter.state_dict(), save_dir / "day_adapter.bin")
@@ -206,6 +207,7 @@ def main() -> int:
     ap.add_argument("--vocab-size", type=int, default=28, help="28 for char; 129 or 257 for compact BPE")
     ap.add_argument("--encoder-augment", default=None, help="preset from configs/encoder_upgrades.yaml (e.g. b2t_default)")
     ap.add_argument("--day-adapter", default=None, help="preset from configs/encoder_upgrades.yaml (e.g. ortho_post)")
+    ap.add_argument("--temporal-frontend", help="temporal_frontend preset from configs/encoder_upgrades.yaml")
     ap.add_argument("--epochs", type=int, default=300)
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=5e-4)
@@ -265,6 +267,10 @@ def main() -> int:
     day_report = (day_adapter.install_day_adapter(ndt, args.day_adapter, num_days=num_days, dataset_idx=dataset_idx)
                   if args.day_adapter else None)
 
+    frontend_report = None
+    if args.temporal_frontend:
+        frontend_report = temporal_frontend.install_from_init(ndt, args.temporal_frontend, dataset_idx, init)
+
     ctc_head = nn.Sequential(
         nn.LayerNorm(enc.hidden_size),
         nn.Linear(enc.hidden_size, tok.vocab_size),
@@ -292,6 +298,7 @@ def main() -> int:
         "tokenizer": {"kind": tok.kind, "vocab_size": tok.vocab_size},
         "encoder_augment": aug_report,
         "day_adapter": day_report,
+        **({"temporal_frontend": frontend_report} if frontend_report else {}),
         "epochs": args.epochs,
         "batch_size": args.batch_size,
         "lr": args.lr,
@@ -395,7 +402,7 @@ def main() -> int:
     enc_own = ndt.encoder.state_dict()
     mapped = {}
     for k in enc_own:
-        if ".adapter." in k:
+        if ".adapter." in k or temporal_frontend.is_frontend_key(k):
             continue
         nk = k
         while ".inner." in nk:
@@ -403,6 +410,8 @@ def main() -> int:
         if nk in raw_best and enc_own[k].shape == raw_best[nk].shape:
             mapped[k] = raw_best[nk]
     ndt.encoder.load_state_dict(mapped, strict=False)
+    if frontend_report:
+        temporal_frontend.load_frontend(ndt, best_dir / temporal_frontend.CHECKPOINT)
     if adapter is not None and (best_dir / "day_adapter.bin").exists():
         adapter.load_state_dict(torch.load(best_dir / "day_adapter.bin", map_location=device, weights_only=True))
     ctc_head.load_state_dict(torch.load(best_dir / "ctc_head.bin", map_location=device, weights_only=True))
@@ -426,6 +435,7 @@ def main() -> int:
         "tokenizer": {"kind": tok.kind, "vocab_size": tok.vocab_size},
         "encoder_augment": aug_report,
         "day_adapter": day_report,
+        **({"temporal_frontend": frontend_report} if frontend_report else {}),
         "max_mem_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch.cuda.is_available() else 0.0,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
