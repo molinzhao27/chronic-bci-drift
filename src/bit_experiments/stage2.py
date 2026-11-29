@@ -341,11 +341,11 @@ def score(refs: list[str], hyps: list[str], seen: np.ndarray | None = None) -> d
     return res
 
 
-def write_decodes(path: Path, refs: list[str], hyps: list[str], seen: np.ndarray, meta: dict) -> None:
+def write_decodes(path: Path, refs: list[str], hyps: list[str], seen: np.ndarray, meta: dict, trial_ids=None) -> None:
     import pandas as pd
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"trial": range(len(hyps)), "reference": refs[: len(hyps)], "decoded": hyps,
+    pd.DataFrame({"trial": range(len(hyps)) if trial_ids is None else trial_ids, "reference": refs[: len(hyps)], "decoded": hyps,
                   "seen_in_train": seen[: len(hyps)]}).to_csv(path, index=False)
     path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
 

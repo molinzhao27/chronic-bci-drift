@@ -38,9 +38,9 @@ BIT = ROOT / "external" / "bit"
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(BIT))
 
-from bit_experiments import day_adapter, encoder_augment, stage1, stage2, subword_ctc, temporal_frontend  # noqa: E402
+from bit_experiments import day_adapter, encoder_augment, joint_data, stage1, stage2, subword_ctc, temporal_frontend  # noqa: E402
 
-SUPPORTED_DATASETS = ("brandman_2024_text", "willett_2023_text")
+SUPPORTED_DATASETS = joint_data.DATASET_CHOICES
 
 
 def load_splits(dataset_name: str, data_dir: Path, dataset_cache: Path | None, limit: int | None) -> dict[str, list[dict]]:
@@ -69,6 +69,10 @@ def load_splits(dataset_name: str, data_dir: Path, dataset_cache: Path | None, l
 def collate_ctc(rows: list[dict], tok, dataset_idx: int, device: torch.device) -> dict:
     """Right-pad spikes with -100, build masks/timestamps/day_idx and flat CTC targets."""
     b = len(rows)
+    ids = {int(row.get("dataset_name", dataset_idx)) for row in rows}
+    if len(ids) != 1:
+        raise ValueError("CTC batches require a single participant")
+    dataset_idx = ids.pop()
     c = rows[0]["spikes"].shape[1]
     t_max = max(r["spikes"].shape[0] for r in rows)
     spikes = torch.full((b, t_max, c), -100.0, dtype=torch.float32)
@@ -138,16 +142,41 @@ def save_stage1_ctc_checkpoint(
     adapter = day_adapter.find_day_adapter(ndt)
     if adapter is not None:
         torch.save(adapter.state_dict(), save_dir / "day_adapter.bin")
+    else:
+        (save_dir / "day_adapter.bin").unlink(missing_ok=True)
     (save_dir / "meta.json").write_text(json.dumps(meta, indent=1, default=str))
 
 
-def write_decodes_csv(path: Path, refs: list[str], hyps: list[str], seen: np.ndarray) -> None:
+def load_stage1_ctc_checkpoint(directory, ndt, ctc_head):
+    """Restore all native BIT tensors through wrappers and strictly restore the trained sidecars."""
+    encoder = ndt.encoder
+    saved = torch.load(directory / "encoder.bin", weights_only=True, map_location="cpu")
+    state = encoder.state_dict()
+    expected = {}
+    for name in state:
+        if ".adapter." in name or temporal_frontend.is_frontend_key(name):
+            continue
+        key = name.replace(".inner", "")
+        expected[key] = name
+    if set(expected) != set(saved):
+        raise ValueError(f"{directory}: Stage-1 encoder keys differ: {set(expected) ^ set(saved)}")
+    state.update({name: saved[key] for key, name in expected.items()})
+    encoder.load_state_dict(state, strict=True)
+    if hasattr(encoder, "temporal_preset"):
+        temporal_frontend.load_frontend(ndt, directory / temporal_frontend.CHECKPOINT)
+    adapter = day_adapter.find_day_adapter(ndt)
+    if adapter is not None:
+        adapter.load_state_dict(torch.load(directory / "day_adapter.bin", weights_only=True, map_location="cpu"))
+    ctc_head.load_state_dict(torch.load(directory / "ctc_head.bin", weights_only=True, map_location="cpu"))
+
+
+def write_decodes_csv(path: Path, refs: list[str], hyps: list[str], seen: np.ndarray, trial_ids=None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["trial", "reference", "decoded", "seen_in_train"])
         for i, (r, h, s) in enumerate(zip(refs, hyps, seen)):
-            w.writerow([i, r, h, bool(s)])
+            w.writerow([i if trial_ids is None else trial_ids[i], r, h, bool(s)])
 
 
 @torch.no_grad()
@@ -171,7 +200,7 @@ def evaluate_split(
     total_loss, total_toks = 0.0, 0
     for i in range(0, len(rows), batch_size):
         b = collate_ctc(rows[i : i + batch_size], tok, dataset_idx, device)
-        ctx = adapter.using(b["day_idx"]) if adapter is not None else torch.no_grad()
+        ctx = day_adapter.using_batch(adapter, b["day_idx"], b["dataset_name"])
         with ctx, torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_bf16):
             h, m, *_ = ndt.encoder(b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"],
                                    force_mask=False)
@@ -199,7 +228,9 @@ def evaluate_split(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--dataset", choices=SUPPORTED_DATASETS, default="brandman_2024_text")
+    ap.add_argument("--dataset", choices=SUPPORTED_DATASETS)
+    joint_data.add_e4_arguments(ap)
+    ap.add_argument("--eval-only", type=Path, help="evaluate a saved Stage-1 CTC checkpoint")
     ap.add_argument("--data-dir", type=Path, default=ROOT / "data" / "raw")
     ap.add_argument("--dataset-cache", type=Path, default=None)
     ap.add_argument("--init", default="checkpoints/ssl_human/BEST_core", help="SSL checkpoint dir or 'none'")
@@ -243,20 +274,42 @@ def main() -> int:
     cache = None if args.dataset_cache is None else (
         args.dataset_cache if args.dataset_cache.is_absolute() else ROOT / args.dataset_cache
     )
-    ds, num_days = load_splits(args.dataset, data_dir, cache, args.limit)
+    saved = None
+    best_dir = ROOT / args.eval_only if args.eval_only else out / "BEST"
+    if args.eval_only:
+        saved = json.loads((best_dir / "meta.json").read_text())
+        for option in ("encoder_augment", "day_adapter", "temporal_frontend"):
+            report = saved["run"].get(option)
+            setattr(args, option, report["preset"] if report else None)
+    if args.dataset is None:
+        args.dataset = saved["run"]["dataset"] if saved else "brandman_2024_text"
+    joint = args.dataset == joint_data.JOINT
+    model_dataset = saved["run"]["dataset"] if saved else args.dataset
+    joint_model = model_dataset == joint_data.JOINT
+    e4 = joint or joint_model or getattr(args, "e4_decontaminated", False) or (saved and saved["run"].get("e4_decontaminated"))
+    data_name = joint_data.bit_dataset_name(args.dataset)
+    from utils.datasets import DATASET_TO_IDX, GroupBatchSampler
+
+    dataset_idx = int(DATASET_TO_IDX[data_name])
+    digest = joint_data.manifest_digest(joint_data.manifest_path(args)) if e4 else None
+    if saved and e4 and saved["run"].get("manifest_sha256", digest) != digest:
+        raise ValueError("evaluation manifest differs from the Stage-1 checkpoint")
+    if e4:
+        saved_days = saved["run"]["num_days"] if saved and joint_model else None
+        ds, counts = joint_data.load_training_splits(args, args.dataset, saved_days)
+        num_days = counts if joint_model else counts[tuple(joint_data.DATASETS)[dataset_idx]]
+        if saved:
+            num_days = saved["run"]["num_days"]
+    else:
+        ds, num_days = load_splits(data_name, data_dir, cache, args.limit)
     train_sentences = [r["sentence"] for r in ds["train"]]
+    tok = (subword_ctc.load_tokenizer(best_dir / "subword_vocab.json") if saved else
+           subword_ctc.build_tokenizer(args.tokenizer, vocab_size=args.vocab_size, train_sentences=train_sentences))
 
-    # Build phoneme-free subword tokenizer on training sentences only
-    tok = subword_ctc.build_tokenizer(args.tokenizer, vocab_size=args.vocab_size, train_sentences=train_sentences)
-
-    # Determine dataset index (num_days was computed before --limit)
-    from utils.datasets import DATASET_TO_IDX
-
-    dataset_idx = int(DATASET_TO_IDX[args.dataset])
-
-    # Build NDT encoder from SSL BEST_core
-    config = stage1.bit_sentence_config(args.dataset)
-    init = None if args.init == "none" else (Path(args.init) if Path(args.init).is_absolute() else ROOT / args.init)
+    config = stage1.bit_sentence_config(joint_data.bit_dataset_name(model_dataset))
+    init = None if saved or args.init == "none" else ROOT / args.init
+    if e4:
+        joint_data.check_ctc_init(init, digest)
     ndt, init_report = stage1.build_encoder(config, init)
 
     # Pad-masked smoothing (fixes BIT's -100 padding leak)
@@ -269,7 +322,8 @@ def main() -> int:
 
     frontend_report = None
     if args.temporal_frontend:
-        frontend_report = temporal_frontend.install_from_init(ndt, args.temporal_frontend, dataset_idx, init)
+        frontend_report = temporal_frontend.install_from_init(
+            ndt, args.temporal_frontend, None if joint_model else dataset_idx, init)
 
     ctc_head = nn.Sequential(
         nn.LayerNorm(enc.hidden_size),
@@ -278,19 +332,10 @@ def main() -> int:
     ndt.to(device).train()
     ctc_head.to(device).train()
 
-    params = list(ndt.encoder.parameters()) + list(ctc_head.parameters())
-    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
-    steps_per_epoch = max(1, math.ceil(len(ds["train"]) / args.batch_size))
-    total_steps = max(1, args.epochs * steps_per_epoch)
-    sched = torch.optim.lr_scheduler.OneCycleLR(
-        opt, max_lr=args.lr, total_steps=total_steps, pct_start=min(0.05, 5.0 / max(1, args.epochs)), div_factor=25.0
-    )
-    loss_fn = nn.CTCLoss(blank=subword_ctc.BLANK_ID, reduction="sum", zero_infinity=True)
-    adapter = day_adapter.find_day_adapter(ndt)
-
     run_meta = {
         "dataset": args.dataset,
-        "dataset_idx": dataset_idx,
+        **({"e4_decontaminated": True, "joint_manifest": str(joint_data.manifest_path(args)), "manifest_sha256": digest} if e4 else {}),
+        "dataset_idx": list(range(len(joint_data.DATASETS))) if joint else dataset_idx,
         "num_days": num_days,
         "n": {s: len(v) for s, v in ds.items()},
         "init": str(init) if init else None,
@@ -318,14 +363,55 @@ def main() -> int:
     since_best = 0
     global_step = 0
 
-    for epoch in range(1, args.epochs + 1):
-        perm = np.random.permutation(len(ds["train"]))
+    def score_splits(prefix):
+        results, decodes = {}, {}
+        for split, rows in ds.items():
+            if split == prefix or split.startswith(prefix + "_"):
+                metrics, hyps, _ = evaluate_split(rows, train_sentences, ndt, ctc_head, tok,
+                                                  dataset_idx, device, args.batch_size, use_bf16)
+                results[split] = metrics
+                decodes[split] = hyps
+        return results, decodes
+
+    def write_decodes(decodes):
+        for split, hyps in decodes.items():
+            rows = ds[split]
+            refs = [row["sentence"] for row in rows]
+            ids = [row.get("trial_id", i) for i, row in enumerate(rows)]
+            write_decodes_csv(out / f"{split}_decodes.csv", refs, hyps, stage2.seen_mask(refs, train_sentences), ids)
+
+    def validation():
+        results, decodes = score_splits("val")
+        if joint:
+            stats = {f"{split}_{k}": v for split, metrics in results.items() for k, v in metrics.items()}
+            stats["val_macro_cer"] = float(np.mean([metrics["cer"] for metrics in results.values()]))
+            return stats["val_macro_cer"], stats, decodes
+        return results["val"]["cer"], {"val": results["val"]}, decodes
+
+    epochs = 0 if saved else args.epochs
+    if epochs:
+        params = list(ndt.encoder.parameters()) + list(ctc_head.parameters())
+        opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
+        sampler = GroupBatchSampler(ds["train"], args.batch_size, seed=args.seed) if joint else None
+        steps_per_epoch = len(sampler) if joint else max(1, math.ceil(len(ds["train"]) / args.batch_size))
+        total_steps = max(1, args.epochs * steps_per_epoch)
+        sched = torch.optim.lr_scheduler.OneCycleLR(
+            opt, max_lr=args.lr, total_steps=total_steps, pct_start=min(0.05, 5.0 / max(1, args.epochs)), div_factor=25.0
+        )
+        loss_fn = nn.CTCLoss(blank=subword_ctc.BLANK_ID, reduction="sum", zero_infinity=True)
+        adapter = day_adapter.find_day_adapter(ndt)
+
+    for epoch in range(1, epochs + 1):
+        batches = sampler
+        if not joint:
+            perm = np.random.permutation(len(ds["train"]))
+            batches = (perm[i:i + args.batch_size] for i in range(0, len(perm), args.batch_size))
         ep_loss, ep_toks, ep_skipped = 0.0, 0, 0
-        for i in range(0, len(perm), args.batch_size):
-            batch_rows = [ds["train"][int(j)] for j in perm[i : i + args.batch_size]]
+        for indices in batches:
+            batch_rows = [ds["train"][int(j)] for j in indices]
             b = collate_ctc(batch_rows, tok, dataset_idx, device)
             opt.zero_grad(set_to_none=True)
-            ctx = adapter.using(b["day_idx"]) if adapter is not None else torch.enable_grad()
+            ctx = day_adapter.using_batch(adapter, b["day_idx"], b["dataset_name"])
             with ctx, torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_bf16):
                 h, m, *_ = ndt.encoder(b["spikes"], b["spikes_mask"], b["spikes_timestamp"], b["dataset_name"],
                                        force_mask=False)
@@ -341,7 +427,7 @@ def main() -> int:
             flat_t = torch.cat([b["targets"][int(j), : int(tgt_lens[int(j)].item())] for j in idx])
             tok_sum = int(tgt_lens.index_select(0, idx).sum().item())
             ctc_loss = loss_fn(lp, flat_t, in_lens.index_select(0, idx), tgt_lens.index_select(0, idx)) / max(1, tok_sum)
-            loss = ctc_loss + (adapter.reg_loss() if adapter is not None else 0.0)
+            loss = ctc_loss + (day_adapter.batch_reg_loss(adapter, b["dataset_name"]) if adapter is not None else 0.)
             loss.backward()
             if args.grad_clip > 0:
                 torch.nn.utils.clip_grad_norm_(params, args.grad_clip)
@@ -355,80 +441,61 @@ def main() -> int:
         if epoch % args.eval_every != 0 and epoch != args.epochs:
             continue
 
-        val_metrics, val_hyps, _ = evaluate_split(
-            ds["val"], train_sentences, ndt, ctc_head, tok, dataset_idx, device, args.batch_size, use_bf16
-        )
+        cer, val_stats, val_decodes = validation()
         rec = {
             "epoch": epoch,
             "step": global_step,
             "train_ctc_loss": round(train_loss, 4),
             "skipped_train": ep_skipped,
             "lr": float(opt.param_groups[0]["lr"]),
-            "val": val_metrics,
+            **val_stats,
             "minutes": round((time.time() - t0) / 60, 2),
         }
         log_f.write(json.dumps(rec) + "\n")
         log_f.flush()
+        val_message = f"val CER {cer*100:5.2f}%"
+        if not joint:
+            val = val_stats["val"]
+            val_message += (f" (unseen {val['cer_unseen']*100:5.2f}%) "
+                            f"WER {val['wer']*100:5.2f}% (unseen {val['wer_unseen']*100:5.2f}%)")
         print(
             f"ep {epoch:3d}/{args.epochs} | tr_loss {train_loss:.3f} | "
-            f"val CER {val_metrics['cer']*100:5.2f}% (unseen {val_metrics['cer_unseen']*100:5.2f}%) "
-            f"WER {val_metrics['wer']*100:5.2f}% (unseen {val_metrics['wer_unseen']*100:5.2f}%) | "
+            f"{val_message} | "
             f"{rec['minutes']:.1f}m",
             flush=True,
         )
 
-        if val_metrics["cer"] < best_cer:
-            best_cer = val_metrics["cer"]
+        if cer < best_cer:
+            best_cer = cer
             best_epoch = epoch
-            best_val = val_metrics
+            best_val = val_stats
             since_best = 0
             save_stage1_ctc_checkpoint(out / "BEST", ndt, ctc_head, tok, config,
-                                       {"epoch": epoch, "step": global_step, "val": val_metrics, "run": run_meta})
-            val_refs = [r["sentence"] for r in ds["val"]]
-            write_decodes_csv(out / "val_decodes.csv", val_refs, val_hyps, stage2.seen_mask(val_refs, train_sentences))
+                                       {"epoch": epoch, "step": global_step, **val_stats, "run": run_meta})
+            write_decodes(val_decodes)
         else:
             since_best += 1
             if args.patience > 0 and since_best >= args.patience:
                 print(f"Early stop at epoch {epoch} (best epoch {best_epoch}, val CER {best_cer*100:.2f}%)", flush=True)
                 break
 
+    load_stage1_ctc_checkpoint(best_dir, ndt, ctc_head)
+    if saved:
+        best_epoch, global_step = saved["epoch"], saved["step"]
+        _, best_val, val_decodes = validation()
+        write_decodes(val_decodes)
+        log_f.write(json.dumps({"epoch": best_epoch, "step": global_step, **best_val}) + "\n")
     log_f.close()
-
-    # Load BEST and report BIT-test once (never used for selection)
-    best_dir = out / "BEST"
-    ndt.encoder.load_state_dict(torch.load(best_dir / "encoder.bin", map_location=device, weights_only=True), strict=False)
-    # Re-load wrapped keys if wrappers exist
-    raw_best = torch.load(best_dir / "encoder.bin", map_location=device, weights_only=True)
-    enc_own = ndt.encoder.state_dict()
-    mapped = {}
-    for k in enc_own:
-        if ".adapter." in k or temporal_frontend.is_frontend_key(k):
-            continue
-        nk = k
-        while ".inner." in nk:
-            nk = nk.replace(".inner.", ".")
-        if nk in raw_best and enc_own[k].shape == raw_best[nk].shape:
-            mapped[k] = raw_best[nk]
-    ndt.encoder.load_state_dict(mapped, strict=False)
-    if frontend_report:
-        temporal_frontend.load_frontend(ndt, best_dir / temporal_frontend.CHECKPOINT)
-    if adapter is not None and (best_dir / "day_adapter.bin").exists():
-        adapter.load_state_dict(torch.load(best_dir / "day_adapter.bin", map_location=device, weights_only=True))
-    ctc_head.load_state_dict(torch.load(best_dir / "ctc_head.bin", map_location=device, weights_only=True))
-
-    test_metrics = None
+    test = {"test": None}
     if not args.val_only:
-        test_metrics, test_hyps, _ = evaluate_split(
-            ds["test"], train_sentences, ndt, ctc_head, tok, dataset_idx, device, args.batch_size, use_bf16
-        )
-        test_refs = [r["sentence"] for r in ds["test"]]
-        write_decodes_csv(out / "test_decodes.csv", test_refs, test_hyps, stage2.seen_mask(test_refs, train_sentences))
+        test, decodes = score_splits("test")
+        write_decodes(decodes)
 
     summary = {
         "best_epoch": best_epoch,
         "val_only": bool(args.val_only),
-        "val": best_val,
-        "test": test_metrics,
+        **best_val,
+        **test,
         "steps": global_step,
         "minutes": round((time.time() - t0) / 60, 2),
         "dataset": args.dataset,

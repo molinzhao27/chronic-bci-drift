@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import functools
+import inspect
 import types
 from pathlib import Path
 
@@ -102,12 +103,13 @@ class OrthogonalDayAdapter(nn.Module):
             return torch.matrix_exp(skew.cpu()).to(skew.device)
         return torch.matrix_exp(skew)
 
-    def reg_loss(self) -> torch.Tensor:
+    def reg_loss(self, days=slice(None)) -> torch.Tensor:
         if self.l2_identity <= 0:
             return self.skew_raw.new_zeros(())
-        skew = self.skew_raw - self.skew_raw.transpose(-1, -2)
+        raw = self.skew_raw[days]
+        skew = raw - raw.transpose(-1, -2)
         return self.l2_identity * (
-            (skew * skew).mean() + (self.shift * self.shift).mean() + (self.log_scale * self.log_scale).mean()
+            (skew * skew).mean() + self.shift[days].square().mean() + self.log_scale[days].square().mean()
         )
 
     def forward(self, x: torch.Tensor, day_idx: torch.Tensor | None = None) -> torch.Tensor:
@@ -173,10 +175,10 @@ class AffineDayAdapter(nn.Module):
         finally:
             self._current_day_idx = prev
 
-    def reg_loss(self) -> torch.Tensor:
+    def reg_loss(self, days=slice(None)) -> torch.Tensor:
         if self.l2_identity <= 0:
             return self.delta_w.new_zeros(())
-        return self.l2_identity * ((self.delta_w * self.delta_w).mean() + (self.bias * self.bias).mean())
+        return self.l2_identity * (self.delta_w[days].square().mean() + self.bias[days].square().mean())
 
     def forward(self, x: torch.Tensor, day_idx: torch.Tensor | None = None) -> torch.Tensor:
         d_idx = self._current_day_idx if day_idx is None else day_idx
@@ -326,12 +328,13 @@ class BlockDiagonalOrthogonalDayAdapter(nn.Module):
             return torch.matrix_exp(skew.cpu()).to(skew.device)
         return torch.matrix_exp(skew)
 
-    def reg_loss(self) -> torch.Tensor:
+    def reg_loss(self, days=slice(None)) -> torch.Tensor:
         if self.l2_identity <= 0:
             return self.skew_raw.new_zeros(())
-        skew = self.skew_raw - self.skew_raw.transpose(-1, -2)
+        raw = self.skew_raw[days]
+        skew = raw - raw.transpose(-1, -2)
         return self.l2_identity * (
-            (skew * skew).mean() + (self.shift * self.shift).mean() + (self.log_scale * self.log_scale).mean()
+            (skew * skew).mean() + self.shift[days].square().mean() + self.log_scale[days].square().mean()
         )
 
     def forward(self, x: torch.Tensor, day_idx: torch.Tensor | None = None) -> torch.Tensor:
@@ -374,27 +377,77 @@ class BlockDiagonalOrthogonalDayAdapter(nn.Module):
         return out
 
 
-def find_day_adapter(model: nn.Module) -> OrthogonalDayAdapter | BlockDiagonalOrthogonalDayAdapter | AffineDayAdapter | None:
-    for m in model.modules():
-        if isinstance(m, (OrthogonalDayAdapter, BlockDiagonalOrthogonalDayAdapter, AffineDayAdapter)):
-            return m
-    return None
+class MultiParticipantDayAdapter(nn.Module):
+    """Route a homogeneous BIT batch to its participant's raw-channel adapter."""
+
+    def __init__(self, adapters):
+        super().__init__()
+        self.adapters = nn.ModuleDict({str(idx): module for idx, module in adapters.items()})
+        self._participant = None
+        self._current_day_idx = None
+        self.l2_identity = max(module.l2_identity for module in self.adapters.values())
+
+    @staticmethod
+    def _key(dataset_name):
+        ids = torch.as_tensor(dataset_name).unique()
+        if ids.numel() != 1:
+            raise ValueError("raw-channel day adapters require a participant-homogeneous batch")
+        return str(ids.item())
+
+    @contextlib.contextmanager
+    def using(self, day_idx, dataset_name=None):
+        # The temporal frontend slices days within an already selected participant.
+        key = self._participant if dataset_name is None else self._key(dataset_name)
+        if key not in self.adapters:
+            raise ValueError(f"unknown day-adapter participant {key}")
+        prev = self._participant, self._current_day_idx
+        self._participant, self._current_day_idx = key, day_idx
+        try:
+            yield
+        finally:
+            self._participant, self._current_day_idx = prev
+
+    def forward(self, x):
+        if self._participant is None:
+            raise ValueError("dataset_name is required for joint raw-channel adapters")
+        # Preserve fp32 raw bins at identity even inside the trainer's bf16 autocast.
+        with torch.autocast(x.device.type, enabled=False):
+            return self.adapters[self._participant](x, self._current_day_idx)
+
+    def reg_loss(self, dataset_name=None):
+        if dataset_name is None:
+            return self.adapters[self._participant].reg_loss()
+        return sum(self.adapters[str(i)].reg_loss() for i in torch.as_tensor(dataset_name).unique().tolist())
 
 
-def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, dataset_idx: int = 0) -> dict:
-    """Install a per-day adapter on a Stage 1 `NDT` or Stage 2 `BCI_*` model, wiring `day_idx` automatically."""
-    cfg = day_adapter_entry(spec) if isinstance(spec, str) else dict(spec)
-    enc = _neural_encoder(model)
-    if find_day_adapter(enc) is not None:
-        raise RuntimeError("a day adapter is already installed on this encoder")
+def using_batch(adapter, day_idx, dataset_name):
+    if adapter is None:
+        return contextlib.nullcontext()
+    if isinstance(adapter, MultiParticipantDayAdapter):
+        return adapter.using(day_idx, dataset_name)
+    if hasattr(adapter, "t12_day_offset") and day_idx is not None:
+        # BIT forwards local day_idx. Reconstruct the audit's joint_day_idx,
+        # including negative sentinels, at the shared post-read-in boundary.
+        day_idx = day_idx.masked_fill((dataset_name == 0) & (day_idx >= adapter.t12_day_offset), -1)
+        day_idx = torch.where((dataset_name == 1) & (day_idx >= 0), day_idx + adapter.t12_day_offset, day_idx)
+    return adapter.using(day_idx)
 
-    location = cfg["location"]
-    if location == "post_readin":
-        dim = int(enc.hidden_size)
-    elif location == "pre_readin":
-        dim = _raw_channel_dim(enc, dataset_idx=dataset_idx)
-    else:
-        raise ValueError(f"unknown day_adapter location {location!r}")
+
+def batch_reg_loss(adapter, dataset_name):
+    if isinstance(adapter, MultiParticipantDayAdapter):
+        return adapter.reg_loss(dataset_name)
+    if hasattr(adapter, "t12_day_offset"):
+        days = (slice(0, adapter.t12_day_offset), slice(adapter.t12_day_offset, None))
+        return sum(adapter.reg_loss(days[i]) for i in torch.as_tensor(dataset_name).unique().tolist())
+    return adapter.reg_loss()
+
+
+def find_day_adapter(model: nn.Module):
+    types_ = (MultiParticipantDayAdapter, OrthogonalDayAdapter, BlockDiagonalOrthogonalDayAdapter, AffineDayAdapter)
+    return next((m for m in model.modules() if isinstance(m, types_)), None)
+
+
+def _make_adapter(cfg, num_days, dim):
     if cfg.get("expected_dim") is not None and int(cfg["expected_dim"]) != dim:
         raise ValueError(
             f"day_adapter preset {cfg.get('name', 'custom')!r} expects dim={cfg['expected_dim']}, got dim={dim}"
@@ -402,14 +455,14 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
 
     kind = cfg["kind"]
     if kind == "orthogonal":
-        adapter = OrthogonalDayAdapter(
+        return OrthogonalDayAdapter(
             num_days=num_days,
             dim=dim,
             scale_mode=cfg.get("scale_mode", "channel"),
             l2_identity=cfg.get("l2_identity", 1e-4),
         )
     elif kind == "orthogonal_block":
-        adapter = BlockDiagonalOrthogonalDayAdapter(
+        return BlockDiagonalOrthogonalDayAdapter(
             num_days=num_days,
             dim=dim,
             num_blocks=int(cfg.get("num_blocks", 4)),
@@ -418,14 +471,39 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
             l2_identity=cfg.get("l2_identity", 1e-4),
         )
     elif kind == "affine":
-        adapter = AffineDayAdapter(
+        return AffineDayAdapter(
             num_days=num_days,
             dim=dim,
             use_softsign=cfg.get("use_softsign", False),
             l2_identity=cfg.get("l2_identity", 1e-3),
         )
+    raise ValueError(f"unknown day_adapter kind {kind!r}")
+
+
+def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int | dict, dataset_idx: int = 0) -> dict:
+    """A joint day-count mapping is keyed by participant in BIT read-in order."""
+    cfg = day_adapter_entry(spec) if isinstance(spec, str) else dict(spec)
+    enc = _neural_encoder(model)
+    if find_day_adapter(enc) is not None:
+        raise RuntimeError("a day adapter is already installed on this encoder")
+    location = cfg["location"]
+    joint = isinstance(num_days, dict)
+    if location == "post_readin":
+        dim = int(enc.hidden_size)
+        adapter = _make_adapter(cfg, sum(num_days.values()) if joint else num_days, dim)
+        if joint:
+            adapter.t12_day_offset = num_days["t15"]
+    elif location == "pre_readin" and joint:
+        participants = ("t15", "t12")
+        dim = {p: _raw_channel_dim(enc, i) for i, p in enumerate(participants)}
+        adapter = MultiParticipantDayAdapter({
+            i: _make_adapter(cfg, num_days[p], dim[p]) for i, p in enumerate(participants)
+        })
+    elif location == "pre_readin":
+        dim = _raw_channel_dim(enc, dataset_idx)
+        adapter = _make_adapter(cfg, num_days, dim)
     else:
-        raise ValueError(f"unknown day_adapter kind {kind!r}")
+        raise ValueError(f"unknown day_adapter location {location!r}")
 
     if location == "post_readin":
         enc.embedder.read_in = DayAdaptedReadIn(enc.embedder.read_in, adapter)
@@ -441,7 +519,7 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
         @functools.wraps(prep_target)
         def _wrapped_prepare_neural_embeds(self, spikes, spikes_mask, spikes_timestamp,
                                            dataset_name=None, day_idx=None):
-            with adapter.using(day_idx):
+            with using_batch(adapter, day_idx, dataset_name):
                 return orig_prep(spikes, spikes_mask, spikes_timestamp, dataset_name, day_idx)
 
         model.prepare_neural_embeds = types.MethodType(_wrapped_prepare_neural_embeds, model)
@@ -449,12 +527,15 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
         orig_fwd = model.forward
         fwd_target = getattr(orig_fwd, "__func__", orig_fwd)
 
+        signature = inspect.signature(orig_fwd)
+
         @functools.wraps(fwd_target)
         def _wrapped_forward(self, *args, **kwargs):
             out = orig_fwd(*args, **kwargs)
             if self.training and out.loss is not None and adapter.l2_identity > 0:
                 loss_scale = float(getattr(out, "n_examples", 1) or 1)
-                out.loss = out.loss + loss_scale * adapter.reg_loss()
+                names = signature.bind(*args, **kwargs).arguments["dataset_name"] if joint else None
+                out.loss = out.loss + loss_scale * batch_reg_loss(adapter, names)
             return out
 
         model.forward = types.MethodType(_wrapped_forward, model)
@@ -462,9 +543,9 @@ def install_day_adapter(model: nn.Module, spec: str | dict, num_days: int, datas
     n_params = sum(p.numel() for p in adapter.parameters())
     return {
         "preset": cfg.get("name", "custom"),
-        "kind": kind,
+        "kind": cfg["kind"],
         "location": location,
-        "num_days": int(num_days),
+        "num_days": num_days,
         "dim": dim,
         "l2_identity": float(cfg.get("l2_identity", 0.0)),
         "params": n_params,

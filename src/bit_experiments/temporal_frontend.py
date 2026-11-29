@@ -67,6 +67,22 @@ class MultiScaleStem(nn.Module):
         return self(inputs[0], baseline)
 
 
+class JointMultiScaleStem(MultiScaleStem):
+    """Share the raw stem in TX/SBP feature order across the two channel widths."""
+
+    def forward(self, raw, baseline):
+        full = self.out.out_features
+        channels = raw.size(-1)
+        if channels == full:
+            return super().forward(raw, baseline)
+        # Embed each T12 feature bank into the corresponding wider T15 bank.
+        pad = (raw == PAD_VALUE).all(dim=-1, keepdim=True)
+        banks = raw.unflatten(-1, (2, channels // 2))
+        wide = F.pad(banks, (0, (full - channels) // 2)).flatten(-2).masked_fill(pad, PAD_VALUE)
+        residual = super().forward(wide, torch.zeros_like(wide))
+        return baseline + residual.unflatten(-1, (2, full // 2))[..., :channels // 2].flatten(-2)
+
+
 def _forward_block(layer, x, attn_mask, timestamp, *, valid):
     # BIT's two pretrained residuals surround the new convolution.
     x = x + layer.attn(layer.ln1(x), attn_mask, timestamp if layer.use_rope else None)
@@ -145,7 +161,7 @@ def _modules(enc) -> nn.ModuleDict:
     return parts
 
 
-def install_temporal_frontend(model, preset: str, dataset_idx: int = 0) -> dict:
+def install_temporal_frontend(model, preset: str, dataset_idx: int | None = 0) -> dict:
     enc = _neural_encoder(model)
     if hasattr(enc, "temporal_preset"):
         raise RuntimeError("a temporal frontend is already installed")
@@ -165,7 +181,8 @@ def install_temporal_frontend(model, preset: str, dataset_idx: int = 0) -> dict:
             layer.forward = MethodType(_forward_block, layer)
         if cfg["stem_kernels"]:
             # Own the parameters on the encoder so slim keys also survive wrapper changes.
-            enc.temporal_stem = MultiScaleStem(_raw_channel_dim(enc, dataset_idx), cfg["stem_kernels"]).to(ref)
+            stem = JointMultiScaleStem if dataset_idx is None else MultiScaleStem
+            enc.temporal_stem = stem(_raw_channel_dim(enc, dataset_idx or 0), cfg["stem_kernels"]).to(ref)
             smooth.register_forward_hook(enc.temporal_stem.after_smoothing)
     setattr(parent, name, smooth)
     enc.temporal_preset = preset
@@ -205,7 +222,7 @@ def load_frontend(model, path: Path) -> None:
     modules.load_state_dict(state, strict=True)
 
 
-def install_from_init(model, preset: str, dataset_idx: int, init: Path | None) -> dict:
+def install_from_init(model, preset: str, dataset_idx: int | None, init: Path | None) -> dict:
     """SSL/core checkpoints start at identity. A trained Stage-1 frontend must load in full."""
     report = install_temporal_frontend(model, preset, dataset_idx)
     report["loaded_from_init"] = False
