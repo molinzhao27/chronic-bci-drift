@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 # Evaluator (BERTScore). Training runs in BIT's own environment (configs/bit_requirements.txt).
 eval = ["bert-score"]
+fettuccine = ["transformers==4.48.2"]
 dev = ["pytest", "jsonschema"]
 
 [build-system]
