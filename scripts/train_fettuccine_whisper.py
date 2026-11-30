@@ -65,7 +65,10 @@ def run(args):
         train_ids, val_ids = train.indices(split["past"]), val.indices(split["past"])
         settings = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()
                     if k not in ("resume", "out", "cache", "device")}
-        run_info = dict(settings=settings, manifest=split, n_train=len(train_ids), n_val=len(val_ids))
+        import transformers
+        run_info = dict(settings=settings, manifest=split, n_train=len(train_ids), n_val=len(val_ids),
+                        augmentations="fettuccine_table11_no_word",
+                        versions=dict(torch=torch.__version__, transformers=transformers.__version__))
         out.mkdir(parents=True, exist_ok=True)
         if args.resume:
             if json.loads((out / "run.json").read_text()) != run_info:

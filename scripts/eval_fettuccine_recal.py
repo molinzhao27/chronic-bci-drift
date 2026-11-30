@@ -137,7 +137,12 @@ def score_sessions(model, state, tokenizer, train, evaluation, pools, condition,
     online = optimizer_for(model, args.lr) if regime == "unsup" else None
     for day, (earlier, scoring) in pools.items():
         if not scoring:
-            selections[day] = dict(status="no_scoring_trials")
+            if online is not None and earlier:
+                torch.manual_seed(seed + day)
+                used = adapt_online(model, online, train.spikes, earlier, tokenizer, args, device)
+                selections[day] = dict(status="no_scoring_trials_updated", updated_from_train_ids=used)
+            else:
+                selections[day] = dict(status="no_scoring_trials")
             continue
         torch.manual_seed(seed + day)
         if online is not None:
@@ -200,6 +205,7 @@ def run(args):
         fd.write_json(out / "run.json", dict(settings={k: str(v) if isinstance(v, Path) else v
                                                        for k, v in vars(args).items()}, manifest=split, cohort=audit,
                                              checkpoint_epoch=checkpoint["epoch"]))
+        zero_shot_runs = None
         for regime in args.regimes:
             for budget in (args.budgets if regime == "supervised" else ["0"]):
                 runs = {}
@@ -215,10 +221,17 @@ def run(args):
                             by_seed[seed] = rows
                     if by_seed:
                         runs[condition] = by_seed
+                if regime == "supervised" and budget == "0" and CONDITIONS[0] in runs:
+                    zero_shot_runs = runs[CONDITIONS[0]]
                 if CONDITIONS[0] in runs:
                     for condition in (name for name in runs if name != CONDITIONS[0]):
                         comparisons.append(dict(regime=regime, k=budget, candidate=condition, baseline=CONDITIONS[0],
                                                 **paired_stats(runs[condition], runs[CONDITIONS[0]], args.n_boot)))
+                if zero_shot_runs is not None and not (regime == "supervised" and budget == "0"):
+                    for condition, cand_runs in runs.items():
+                        if all(len(cand_runs[s]) == len(zero_shot_runs[s]) for s in cand_runs if s in zero_shot_runs):
+                            comparisons.append(dict(regime=regime, k=budget, candidate=condition, baseline="zero_shot",
+                                                    **paired_stats(cand_runs, zero_shot_runs, args.n_boot)))
         if not pooled:
             raise ValueError("No scorable sessions for requested budgets")
         fd.write_rows(out / "per_session.csv", session_table)

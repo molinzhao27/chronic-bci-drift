@@ -94,8 +94,8 @@ def test_trainable_parameters_and_updates(condition):
             assert (rotations.mT @ rotations - torch.eye(128)).norm() < 1e-5
             torch.testing.assert_close(torch.linalg.det(rotations), torch.ones(4))
             # Inspect the actual native-order input/output map with gain/offset neutralized.
-            if hasattr(layer, "gain"):
-                layer.gain.fill_(1)
+            if hasattr(layer, "delta_gain"):
+                layer.delta_gain.zero_()
                 layer.bias.zero_()
             mat = layer(torch.eye(512))
             anatomical_id = (torch.arange(512) % 256) // 64
@@ -237,7 +237,7 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
     pooled = bench.run(opts)
     assert len(pooled) == 15 and all(r["trials"] == 2 for r in pooled)
     comparisons = json.loads((destination / "paired_comparisons.json").read_text())
-    assert len(comparisons) == 12 and all(r["days"] == 2 for r in comparisons)
+    assert len(comparisons) == 22 and all(r["days"] == 2 for r in comparisons)
     for row in comparisons:
         if row["regime"] == "supervised" and row["k"] == "0":
             assert row["wer"]["ci95"] == [0., 0.] and row["wer"]["sign_flip_p"] == 1.

@@ -74,19 +74,22 @@ class LoRAProjection(nn.Module):
 
 
 class InputRecalibration(nn.Module):
-    """Identity-initialized in native T15 order (all TX, then all SBP)."""
+    """Identity-initialized in native T15 order (all TX, then all SBP).
+
+    All adapters parameterize deviations from identity so weight decay pulls
+    every arm symmetrically toward identity, and all run in fp32 for parity.
+    """
 
     def __init__(self, condition):
         super().__init__()
         if condition not in CONDITIONS:
             raise ValueError(f"Unknown recalibration condition {condition}")
         if condition.startswith("shift_scale"):
-            self.gain = nn.Parameter(torch.ones(512))
+            self.delta_gain = nn.Parameter(torch.zeros(512))
             self.bias = nn.Parameter(torch.zeros(512))
         if condition == "affine":
-            self.affine = nn.Linear(512, 512)
-            nn.init.eye_(self.affine.weight)
-            nn.init.zeros_(self.affine.bias)
+            self.delta_weight = nn.Parameter(torch.zeros(512, 512))
+            self.bias = nn.Parameter(torch.zeros(512))
         if condition.endswith("ortho4x128"):
             self.skew_raw = nn.Parameter(torch.zeros(4, 128, 128))
             order = torch.arange(512).reshape(2, 4, 64).transpose(0, 1).reshape(-1)
@@ -99,31 +102,114 @@ class InputRecalibration(nn.Module):
         return torch.linalg.matrix_exp(a - a.mT).to(self.skew_raw.dtype)
 
     def forward(self, x):
-        if hasattr(self, "affine"):
-            return self.affine(x)
-        if hasattr(self, "gain"):
-            x = self.gain * x + self.bias
-        if hasattr(self, "skew_raw"):
-            with torch.autocast(x.device.type, enabled=False):
-                groups = x.float().index_select(-1, self.order).unflatten(-1, (4, 128))
-                x = torch.einsum("...bi,bji->...bj", groups, self.rotations()).flatten(-2)
-                x = x.index_select(-1, self.inverse)
-        return x
+        orig_dtype = x.dtype
+        with torch.autocast(x.device.type, enabled=False):
+            y = x.float()
+            if hasattr(self, "delta_weight"):
+                eye = torch.eye(512, device=y.device, dtype=y.dtype)
+                y = F.linear(y, eye + self.delta_weight.float(), self.bias.float())
+            else:
+                if hasattr(self, "delta_gain"):
+                    y = (1.0 + self.delta_gain.float()) * y + self.bias.float()
+                if hasattr(self, "skew_raw"):
+                    groups = y.index_select(-1, self.order).unflatten(-1, (4, 128))
+                    y = torch.einsum("...bi,bji->...bj", groups, self.rotations().float()).flatten(-2)
+                    y = y.index_select(-1, self.inverse)
+        return y.to(orig_dtype)
 
 
-class GaussianSmooth(nn.Module):
-    """BIT's normalized 13-tap Gaussian (SD two 20-ms bins) with zero edges."""
+class FettuccineTable11Augment(nn.Module):
+    """FETTUCCINE Table 11 (Whisper T15) per-channel & temporal/global augmentations.
 
-    def __init__(self):
+    Applies channel gain/offset, white noise before random Gaussian smoothing,
+    temporal jitter, and channel/time masking in training; fixed midpoint
+    smoothing (SD=1.25) in eval. Word-level TTS warp/crop/gain are omitted.
+    """
+
+    def __init__(
+        self,
+        channel_gain_sd: float = 0.4,
+        channel_offset_sd: float = 0.2,
+        mask_channel_prob: float = 0.1,
+        max_masked_channels: int = 16,
+        max_channel_masks: int = 10,
+        jitter_steps: int = 30,
+        mask_time_prob: float = 0.1,
+        max_masked_timesteps: int = 30,
+        max_time_masks: int = 10,
+        white_noise_sd: float = 0.5,
+        smooth_sd_range: tuple[float, float] = (0.5, 2.0),
+        eval_smooth_sd: float = 1.25,
+    ):
         super().__init__()
-        kernel = (-torch.arange(-6, 7).float().square() / 8).exp()
-        self.register_buffer("kernel", kernel / kernel.sum(), persistent=False)
+        self.channel_gain_sd = channel_gain_sd
+        self.channel_offset_sd = channel_offset_sd
+        self.mask_channel_prob = mask_channel_prob
+        self.max_masked_channels = max_masked_channels
+        self.max_channel_masks = max_channel_masks
+        self.jitter_steps = jitter_steps
+        self.mask_time_prob = mask_time_prob
+        self.max_masked_timesteps = max_masked_timesteps
+        self.max_time_masks = max_time_masks
+        self.white_noise_sd = white_noise_sd
+        self.smooth_sd_range = smooth_sd_range
+        self.eval_smooth_sd = eval_smooth_sd
+        self.register_buffer("grid", torch.arange(-6, 7).float(), persistent=False)
+
+    def _smooth(self, x, pad, sd: float):
+        kernel = (-self.grid.square() / (2.0 * sd * sd)).exp()
+        kernel = kernel / kernel.sum()
+        weight = kernel.to(dtype=x.dtype, device=x.device).expand(x.size(-1), 1, -1)
+        out = F.conv1d(x.masked_fill(pad, 0).transpose(1, 2), weight, padding=6, groups=x.size(-1))
+        return out.transpose(1, 2).masked_fill(pad, -100)
 
     def forward(self, x):
         pad = x.eq(-100).all(-1, keepdim=True)
-        weight = self.kernel.expand(512, 1, -1)
-        out = F.conv1d(x.masked_fill(pad, 0).transpose(1, 2), weight, padding=6, groups=512)
-        return out.transpose(1, 2).masked_fill(pad, -100)
+        if not self.training:
+            return self._smooth(x, pad, self.eval_smooth_sd)
+        b, t, c = x.shape
+        device, dtype = x.device, x.dtype
+        y = x.masked_fill(pad, 0)
+        if self.channel_gain_sd > 0:
+            gain = 1.0 + torch.randn((b, 1, c), device=device, dtype=dtype) * self.channel_gain_sd
+            y = y * gain
+        if self.channel_offset_sd > 0:
+            offset = torch.randn((b, 1, c), device=device, dtype=dtype) * self.channel_offset_sd
+            y = y + offset
+        if self.white_noise_sd > 0:
+            y = y + torch.randn_like(y) * self.white_noise_sd
+        sd = float(torch.empty((), device=device).uniform_(*self.smooth_sd_range).item())
+        y = self._smooth(y.masked_fill(pad, -100), pad, sd).masked_fill(pad, 0)
+        if self.jitter_steps > 0 and t > 1:
+            shifts = torch.randint(-self.jitter_steps, self.jitter_steps + 1, (b,), device=device).tolist()
+            lengths = (~pad.squeeze(-1)).sum(dim=1).tolist()
+            for i, (sh, ln) in enumerate(zip(shifts, lengths, strict=True)):
+                if sh != 0 and ln > 1:
+                    s = max(-ln + 1, min(ln - 1, sh))
+                    row = y[i, :ln].clone()
+                    y[i, :ln].zero_()
+                    if s > 0:
+                        y[i, s:ln] = row[: ln - s]
+                    else:
+                        y[i, : ln + s] = row[-s:]
+        if self.mask_channel_prob > 0 and self.max_channel_masks > 0:
+            for i in range(b):
+                for _ in range(self.max_channel_masks):
+                    if torch.rand((), device=device).item() < self.mask_channel_prob:
+                        width = int(torch.randint(1, self.max_masked_channels + 1, (1,), device=device).item())
+                        start = int(torch.randint(0, max(1, c - width + 1), (1,), device=device).item())
+                        y[i, :, start : start + width] = 0
+        if self.mask_time_prob > 0 and self.max_time_masks > 0 and t > 1:
+            lengths = (~pad.squeeze(-1)).sum(dim=1).tolist()
+            for i, ln in enumerate(lengths):
+                if ln <= 1:
+                    continue
+                for _ in range(self.max_time_masks):
+                    if torch.rand((), device=device).item() < self.mask_time_prob:
+                        width = int(torch.randint(1, min(self.max_masked_timesteps, ln) + 1, (1,), device=device).item())
+                        start = int(torch.randint(0, max(1, ln - width + 1), (1,), device=device).item())
+                        y[i, start : start + width, :] = 0
+        return y.masked_fill(pad, -100)
 
 
 @dataclass
@@ -148,9 +234,7 @@ class FettuccineWhisper(nn.Module):
             for name in ("q_proj", "k_proj", "v_proj", "out_proj"):
                 setattr(layer.self_attn, name, LoRAProjection(getattr(layer.self_attn, name)))
         self.adapter = NeuralAdapter(backbone.config.d_model, widths)
-        aug = augment_entry("b2t_default")
-        aug.pop("name")
-        self.augment = NeuralAugment(GaussianSmooth(), **aug)
+        self.augment = FettuccineTable11Augment()
         self.configure(CONDITIONS[0])
 
     def set_lora(self, enabled):
