@@ -57,38 +57,52 @@ def save_csv(path, rows):
     tmp.replace(path)
 
 
-def load_t15(raw):
-    """Keep hardware trial numbers for splitting halves. Reproduce BIT's global val split/order."""
-    root = raw / DATASETS["t15"] / "hdf5_data_final"
-    ds = {"train": [], "val": []}
+def with_t15_sentences(rows):
+    """Read reference attributes only for explicitly selected support or evaluation rows."""
     clean = str.maketrans("", "", string.punctuation.replace("'", ""))
-    sessions = sorted(p for p in root.iterdir() if p.is_dir())
-    for d, session in enumerate(sessions):
-        date = tuple(int(x) for x in session.name.split(".")[1:4])
-        for split, rows in ds.items():
-            path = session / f"data_{split}.hdf5"
-            if not path.exists():
+    result = []
+    with ExitStack() as stack:
+        files = {}
+        for row in rows:
+            if "sentence" in row:
+                result.append(row)
                 continue
-            with h5py.File(path) as f:
-                for key, group in f.items():
-                    label = group.attrs["sentence_label"]
-                    if isinstance(label, bytes):
-                        label = label.decode()
-                    rows.append(
-                        {
-                            "day": date,
-                            "day_idx": d,
-                            "block": int(group.attrs["block_num"]) - 1,
-                            "trial": int(group.attrs["trial_num"]),
-                            "source": path,
-                            "key": key,
-                            "sentence": label.translate(clean).lower().strip(),
-                        }
-                    )
-    # Same seed and global permutation as BIT prepare_data.split_val. Only retain BIT-val.
-    val = ds["val"]
-    idx = np.random.RandomState(42).permutation(len(val))[: len(val) // 2]
-    ds["val"] = [val[i] for i in idx]
+            path = row["source"]
+            if path not in files:
+                files[path] = stack.enter_context(h5py.File(path))
+            label = files[path][row["key"]].attrs["sentence_label"]
+            if isinstance(label, bytes):
+                label = label.decode()
+            result.append(dict(row, sentence=label.translate(clean).lower().strip()))
+    return result
+
+
+def load_t15(raw, *, defer_labels=False):
+    """Reproduce BIT's global val permutation before opening any selected trial group."""
+    root = raw / DATASETS["t15"] / "hdf5_data_final"
+    ds = {}
+    sessions = sorted(p for p in root.iterdir() if p.is_dir())
+    for split in ("train", "val"):
+        entries = []
+        for day, session in enumerate(sessions):
+            date = tuple(int(x) for x in session.name.split(".")[1:4])
+            path = session / f"data_{split}.hdf5"
+            if path.is_file():
+                with h5py.File(path) as f:
+                    entries.extend((day, date, path, key) for key in f.keys())
+        if split == "val":
+            order = np.random.RandomState(42).permutation(len(entries))[: len(entries) // 2]
+            entries = [entries[i] for i in order]
+        rows = []
+        with ExitStack() as stack:
+            files = {}
+            for day, date, path, key in entries:
+                if path not in files:
+                    files[path] = stack.enter_context(h5py.File(path))
+                attrs = files[path][key].attrs
+                rows.append(dict(day=date, day_idx=day, block=int(attrs["block_num"]) - 1,
+                                 trial=int(attrs["trial_num"]), source=path, key=key))
+        ds[split] = rows if defer_labels else with_t15_sentences(rows)
     return ds
 
 
@@ -129,14 +143,14 @@ class SessionData:
         return self.tok, self.dataset_idx, self.device
 
 
-def load_sessions(subject, root, out, device, m0_path=None, t12_src=None):
+def load_sessions(subject, root, out, device, m0_path=None, t12_src=None, *, defer_labels=False):
     from utils.datasets import DATASET_TO_IDX
 
     dataset = DATASETS[subject]
     raw = root / "data/raw"
     phase = root / "results/mechinterp/phase2"
     if subject == "t15":
-        ds = load_t15(raw)
+        ds = load_t15(raw, defer_labels=defer_labels)
         n, past = 45, 30
         src = phase / "shared_lie_manifold_t15"
     else:
