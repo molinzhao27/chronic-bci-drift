@@ -22,7 +22,9 @@ from bit_experiments import unsupervised_lie_recal as u
 METHODS = (
     "no_recal",
     "affine_corp",
+    "affine_corp_conf",
     "so512_unsup",
+    "so512_unsup_conf",
     "affine_frob_matched_corp",
     "ortho4x128_unsup",
     "ortho4x128_unsup_conf",
@@ -53,7 +55,7 @@ class Settings:
 def make_adapter(method, dim, device):
     if method.startswith("ortho4x128"):
         adapter = u.Rotation(dim, 4)
-    elif method == "so512_unsup":
+    elif method.startswith("so512"):
         adapter = u.Rotation(dim, 1)
     else:
         adapter = u.Affine(dim)
@@ -93,7 +95,14 @@ def statistics(trajectory, methods, seeds, ordinals, months):
     pairs = list(combinations(METHODS, 2))
     for k in BUDGETS:
         rotation, affine = f"ortho4x128_k{k}", f"affine_k{k}"
-        pairs.extend([(rotation, affine), ("ortho4x128_unsup_conf", rotation), ("affine_corp", affine)])
+        pairs.extend(
+            [
+                (rotation, affine),
+                ("ortho4x128_unsup_conf", rotation),
+                ("affine_corp", affine),
+                ("affine_corp_conf", affine),
+            ]
+        )
     paired = {
         f"{a}_minus_{b}": {m: u.paired_days(counts[a][m], counts[b][m]) for m in u.METRICS} for a, b in pairs
     }
@@ -140,7 +149,7 @@ def run(data, stage, pools, audit, out, cfg, *, dim=512):
         "status": "running",
         "m0": str(data.model_path),
         "init": "identity on M0 for every arm",
-        "past_supervised_m0_days": [0, 9],
+        "past_supervised_m0_days": {"start": 0, "end_inclusive": 9},
         "optimizer": "Adam, constant LR, weights carried forward, fresh moments each day",
         "matched_control": "match every realized SO(512) weight displacement; affine bias takes its Adam step",
         "ssl_pretraining": "BEST_core includes unlabeled spikes across all 45 sessions",
@@ -174,11 +183,12 @@ def run(data, stage, pools, audit, out, cfg, *, dim=512):
             for name, k in arms.items():
                 adapter = states.get((name, seed), frozen)
                 updates, matches, ids = 0, [], []
+                support_texts = []
                 with torch.no_grad():
                     start_dist = float((adapter.effective_weight() - eye).norm())
                 if adapter is not frozen:
                     if k is None:
-                        gate = cfg.gate if name == "ortho4x128_unsup_conf" else u.Gate(mode="all")
+                        gate = cfg.gate if name.endswith("_conf") else u.Gate(mode="all")
                         support = u.pseudo_support(
                             stage, pool, adapter, cfg.pseudo_decoder, gate, cfg.decode_batch_size
                         )
@@ -200,11 +210,16 @@ def run(data, stage, pools, audit, out, cfg, *, dim=512):
                     if name == "so512_unsup":
                         so_steps = moves
                     ids = support.ids
+                    support_texts = [row["sentence"] for row in support.rows]
                 with torch.no_grad():
                     weight = adapter.effective_weight()
                     dist = float((weight - eye).norm())
                     defect = float((weight.T @ weight - eye).norm())
                     bias = float(adapter.bias.norm()) if isinstance(adapter, u.Affine) else 0.0
+                mean_chars = (
+                    float(np.mean([len(t) for t in support_texts])) if support_texts else 0.0
+                )
+                n_empty = sum(1 for t in support_texts if not t.strip())
                 day_rows.append(
                     {
                         "day": day,
@@ -214,6 +229,8 @@ def run(data, stage, pools, audit, out, cfg, *, dim=512):
                         "seed": seed,
                         "n_available": len(pool),
                         "n_support": len(ids),
+                        "mean_support_chars": mean_chars,
+                        "n_empty_support": n_empty,
                         "support_block_trial": ids,
                         "label_budget": k,
                         "n_labels": len(ids) if k else 0,

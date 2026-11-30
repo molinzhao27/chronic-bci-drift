@@ -132,7 +132,11 @@ class Stage1:
                 probs = lp.exp()
                 frame_scores = (probs * lp).sum(-1) if score == "entropy" else probs.amax(-1)
                 valid = torch.arange(lp.size(1), device=lp.device)[None, :] < lens[:, None]
-                confidence.extend((frame_scores.masked_fill(~valid, 0).sum(1) / lens).cpu().tolist())
+                non_blank = valid & (lp.argmax(-1) != subword_ctc.BLANK_ID)
+                nb_count = non_blank.sum(1)
+                nb_mean = frame_scores.masked_fill(~non_blank, 0).sum(1) / nb_count.clamp_min(1)
+                nb_mean = torch.where(nb_count > 0, nb_mean, torch.full_like(nb_mean, float("-inf")))
+                confidence.extend(nb_mean.cpu().tolist())
                 if use_lm:
                     arrays = [a[:n] for a, n in zip(lp.cpu().numpy(), lens.tolist(), strict=True)]
                     clinical.extend(
@@ -156,6 +160,10 @@ def pseudo_support(stage, rows, adapter, decoder, gate, batch_size):
         raise ValueError(f"Unknown pseudo-label decoder {decoder}")
     greedy, clinical, scores = stage.decode(rows, adapter, batch_size, decoder == "ctc_lm", gate.score)
     texts = clinical if decoder == "ctc_lm" else greedy
+    if gate.mode != "all":
+        scores = [s if t.strip() else float("-inf") for s, t in zip(scores, texts, strict=True)]
+    else:
+        scores = [0.0 for _ in texts]
     ids, weights = gate.select(scores)
     return Support(
         [{"spikes": rows[i]["spikes"], "sentence": texts[i]} for i in ids],
@@ -331,6 +339,8 @@ def trajectory_schema():
         "method": {"type": "string"},
         "n_available": count,
         "n_support": count,
+        "mean_support_chars": {"type": "number", "minimum": 0},
+        "n_empty_support": count,
         "n_eval": count,
         "steps": count,
         "n_labels": count,

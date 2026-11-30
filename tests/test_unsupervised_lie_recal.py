@@ -145,7 +145,7 @@ def test_three_day_benchmark_and_artifact_schema(tmp_path):
     report = json.loads((tmp_path / "statistics.json").read_text())
     assert report["days"] == [1, 3]
     rows = trajectory["days"]
-    assert len(rows) == 3 * 2 * 16
+    assert len(rows) == 3 * 2 * (len(runner.METHODS) + 2 * len(runner.BUDGETS))
     assert all(r["metrics"] is None for r in rows if r["day"] == 2)
     for r in rows:
         assert all(b < 3 for b, _ in r["support_block_trial"]) or r["day"] == 2
@@ -175,7 +175,7 @@ def test_three_day_benchmark_and_artifact_schema(tmp_path):
             assert len(ids) == min(k, daily["affine_k50"]["n_available"])
     with (tmp_path / "predictions.csv").open() as f:
         preds = list(csv.DictReader(f))
-    assert len(preds) == 4 * 2 * 16 and all(p["block"] == "3" for p in preds)
+    assert len(preds) == 4 * 2 * (len(runner.METHODS) + 2 * len(runner.BUDGETS)) and all(p["block"] == "3" for p in preds)
     assert len({tuple(p[k] for k in ("day", "block", "trial", "method", "seed")) for p in preds}) == len(
         preds
     )
