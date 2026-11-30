@@ -119,10 +119,10 @@ def load_cache_split(grp: h5py.Group, indices: Sequence[int] | None = None) -> l
     return rows
 
 
-def load_cache(cache_path: Path | str) -> dict[str, list[dict]]:
-    """Read a cache written by `save_cache` back into BIT's exact {train, val, test} list-of-dicts format."""
+def load_cache(cache_path: Path | str, *, splits: Sequence[str] = SPLITS) -> dict[str, list[dict]]:
+    """Read the requested groups from a BIT cache, preserving split and trial order."""
     with h5py.File(cache_path, "r") as f:
-        return {split: load_cache_split(f[split]) for split in SPLITS}
+        return {split: load_cache_split(f[split]) for split in splits}
 
 
 def build_t12_cache(raw_dir: Path | str, out_path: Path | str, *, compression: str | None = "lzf",

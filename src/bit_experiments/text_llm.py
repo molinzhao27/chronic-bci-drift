@@ -39,6 +39,19 @@ def llm_entry(name: str) -> dict:
     return entries[name] | {"name": name, "path": str(ROOT / entries[name]["local_dir"])}
 
 
+def apply_lora(llm, lora):
+    """Apply the BIT sentence-stage LoRA configuration."""
+    peft = DictConfig(lora)
+    return get_peft_model(llm, LoraConfig(
+        inference_mode=False,
+        r=peft.r,
+        lora_alpha=peft.alpha,
+        lora_dropout=peft.dropout,
+        target_modules=peft.target_modules,
+        modules_to_save=peft.modules_to_save,
+    ))
+
+
 class BCI_TextLLM(BCI_AudioLLM):
     """BCI_AudioLLM with an AutoModelForCausalLM decoder."""
 
@@ -67,15 +80,7 @@ class BCI_TextLLM(BCI_AudioLLM):
         llm = self.from_pretrained(pt_path or llm_path)
         llm.generation_config = GenerationConfig.from_model_config(llm.config)
         if lora and pt_path is None:
-            peft = DictConfig(lora)
-            llm = get_peft_model(llm, LoraConfig(
-                inference_mode=False,
-                r=peft.r,
-                lora_alpha=peft.alpha,
-                lora_dropout=peft.dropout,
-                target_modules=peft.target_modules,
-                modules_to_save=peft.modules_to_save,
-            ))
+            llm = apply_lora(llm, lora)
         if freeze_llm:
             for p in llm.parameters():
                 p.requires_grad = False
@@ -105,7 +110,9 @@ def use_llm(config, name: str) -> dict:
     from models import trainer as bit_trainer
 
     entry = llm_entry(name)
-    if entry["loader"] == "text":
+    if entry["loader"] == "audio":
+        model_class = BCI_AudioLLM
+    elif entry["loader"] == "text":
         model_class = BCI_TextLLM
     elif entry["loader"] == "diffusion":
         from bit_experiments.diffusion_llm import MASK_TOKEN, BCI_DiffusionLLM as model_class
