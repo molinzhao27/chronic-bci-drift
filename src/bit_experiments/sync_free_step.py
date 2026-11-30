@@ -140,11 +140,13 @@ def plan_block_mask(plan_cpu: fast.PackPlan, plan_dev: fast.PackPlan, block_size
 
 def sync_free_ce(decoder, lm_head, embed, clean: torch.Tensor, labels: torch.Tensor, host_labels: torch.Tensor,
                  block_size: int, mask_id: int, edit_rate: float = 0.0, n_ordinary: int | None = None,
-                 share_clean=False, quantum=fast.PACK_QUANTUM, attention: str | None = None):
+                 share_clean=False, quantum=fast.PACK_QUANTUM, attention: str | None = None, *,
+                 masked=None, plan_cpu=None):
     """fast_block_diffusion_ce, bit for bit, without host waits (module docstring). host_labels are the labels on the
     CPU, which the layout already knows. With edit_rate > 0 it keeps block_diffusion_ce's selection."""
     (b, length), dev = labels.shape, labels.device
-    plan_cpu = fast.pack_plan(host_labels, block_size, share_clean, quantum)
+    if plan_cpu is None:
+        plan_cpu = fast.pack_plan(host_labels, block_size, share_clean, quantum)
     flex = (attention or ("flex" if dev.type == "cuda" else "dense")) == "flex"
     lookup = torch.full((2 * b * 2 * length,), -1, dtype=torch.long)  # packed token of each computed noisy slot
     lookup[plan_cpu.out_src] = plan_cpu.out_tok
@@ -161,9 +163,10 @@ def sync_free_ce(decoder, lm_head, embed, clean: torch.Tensor, labels: torch.Ten
                                   labels, block_size, mask_id, edit_rate, n_ordinary)
 
     # block_diffusion_ce's draws and noisy copies, op for op (edit_rate 0); the mask row without a host copy
-    n_blocks = length // block_size
-    ratio = ((1 - EPS) * torch.rand(b * n_blocks, device=dev) + EPS)[:, None].repeat(1, block_size)
-    masked = (torch.rand(b * n_blocks, block_size, device=dev) < ratio).reshape(b, length)
+    if masked is None:
+        n_blocks = length // block_size
+        ratio = ((1 - EPS) * torch.rand(b * n_blocks, device=dev) + EPS)[:, None].repeat(1, block_size)
+        masked = (torch.rand(b * n_blocks, block_size, device=dev) < ratio).reshape(b, length)
     is_target = labels != -100
     mask_embed = embed(torch.full((1,), mask_id, device=dev)).to(clean.dtype)
 

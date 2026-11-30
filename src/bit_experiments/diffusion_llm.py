@@ -413,23 +413,33 @@ class BCI_DiffusionLLM(BCI_TextLLM):
 
     def _block_forward(self, prefix):
         """One trial's prefix, token embeddings and private KV cache, driven by the sampler's slots."""
+        batched = self._batched_block_forward(prefix[None])
+
+        def run(slots, **kwargs):
+            logits = batched(None if slots is None else slots[None], **kwargs)
+            return logits[0] if logits is not None else None
+
+        return run
+
+    def _batched_block_forward(self, prefixes):
+        """Equal-length prefixes share cache positions. KV rows remain private to each trial."""
         decoder, lm_head, embed = self._parts()
         bs = self.block_size
-        n_full = prefix.shape[0] // bs * bs
+        n_full = prefixes.shape[1] // bs * bs
         cache = DynamicCache()
 
-        def run(slots, *, first_block, commit, need_logits=True):
+        def run(slots, *, first_block, commit, need_logits=True, last_only=False):
             if slots is None:
-                x = prefix[:n_full]
+                x = prefixes[:, :n_full]
             else:
-                tail = prefix[n_full:] if first_block else prefix[:0]
-                x = torch.cat([tail, embed(slots).to(prefix.dtype)])
-            h = decoder(inputs_embeds=x[None], past_key_values=cache, use_cache=True, update_past_key_values=commit,
+                tail = prefixes[:, n_full:] if first_block else prefixes[:, :0]
+                x = torch.cat([tail, embed(slots).to(prefixes.dtype)], dim=1)
+            h = decoder(inputs_embeds=x, past_key_values=cache, use_cache=True, update_past_key_values=commit,
                         block_size=bs).last_hidden_state
             if not need_logits:
                 return None
-            logits = lm_head(h)[0].float()
-            logits[:, self.mask_id] = -torch.inf
+            logits = lm_head(h[:, -1:] if last_only else h).float()
+            logits[..., self.mask_id] = -torch.inf
             return logits
 
         return run

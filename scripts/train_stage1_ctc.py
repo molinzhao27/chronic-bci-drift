@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""E3 Stage 1: Phoneme-free Character or Compact-BPE CTC encoder pre-finetuning (docs/E2E_ROADMAP.md).
+"""E3 Stage 1: Character, Compact-BPE or BIT phoneme CTC encoder pre-finetuning (docs/E2E_ROADMAP.md).
 
     <bit env>/python scripts/train_stage1_ctc.py \
         --out checkpoints/stage1_ctc/E3a_t15_char_s42 \
@@ -14,7 +14,7 @@ Also supports T12 (`--dataset willett_2023_text --dataset-cache data/processed/t
 Saves `BEST/` in BIT's exact `NDT.save_checkpoint` format (`encoder.bin`, `encoder_config.pth`, `decoder.bin`)
 with clean unwrapped BIT key names so `scripts/train_stage2.py --init <out>/BEST` loads it directly, plus
 `subword_vocab.json`, `day_adapter.bin` and `temporal_frontend.bin` (when enabled), `summary.json`, and greedy val/test decodes.
-Selection is strictly by BIT-val CER (never BIT-test); BIT-test is scored once at the end for reporting.
+Validation selects BEST by CER for text or PER for phonemes. --val-only skips the final test evaluation.
 """
 
 from __future__ import annotations
@@ -24,10 +24,12 @@ import csv
 import json
 import math
 import random
+import string
 import sys
 import time
 from pathlib import Path
 
+import h5py
 import numpy as np
 import torch
 import torch.nn as nn
@@ -43,11 +45,51 @@ from bit_experiments import day_adapter, encoder_augment, joint_data, stage1, st
 SUPPORTED_DATASETS = joint_data.DATASET_CHOICES
 
 
-def load_splits(dataset_name: str, data_dir: Path, dataset_cache: Path | None, limit: int | None) -> dict[str, list[dict]]:
+def load_locked_t15(raw_dir):
+    """Read train and BIT's seeded first half of raw val without loading held-out trial payloads."""
+    sessions = sorted(p for p in (raw_dir / "hdf5_data_final").iterdir()
+                      if p.is_dir() and any(p.glob("data_*.hdf5")))
+    days = sorted({tuple(session.name.split(".")[1:4]) for session in sessions})
+    day_indices = {date: i for i, date in enumerate(days)}
+    punctuation = str.maketrans("", "", string.punctuation.replace("'", ""))
+    splits = {}
+    for split in ("train", "val"):
+        trials = []
+        for session in sessions:
+            day = day_indices[tuple(session.name.split(".")[1:4])]
+            path = session / f"data_{split}.hdf5"
+            if path.exists():
+                with h5py.File(path, "r") as file:
+                    trials.extend((day, path, key) for key in file)
+        if split == "val":
+            order = np.random.RandomState(42).permutation(len(trials))[:len(trials) // 2]
+            trials = [trials[i] for i in order]
+        rows = [None] * len(trials)
+        # Group reads by file and restore BIT split order afterwards.
+        by_file = {}
+        for index, (day, path, key) in enumerate(trials):
+            by_file.setdefault(path, []).append((index, day, key))
+        for path, selected in by_file.items():
+            with h5py.File(path, "r") as file:
+                for index, day, key in selected:
+                    group = file[key]
+                    sentence = group.attrs["sentence_label"]
+                    if isinstance(sentence, bytes):
+                        sentence = sentence.decode()
+                    rows[index] = dict(spikes=group["input_features"][:, :512].astype(np.float32),
+                                       sentence=sentence.translate(punctuation).lower().strip(), day_idx=day)
+        splits[split] = rows
+    return splits
+
+
+def load_splits(dataset_name: str, data_dir: Path, dataset_cache: Path | None, limit: int | None,
+                val_only: bool = False) -> tuple[dict[str, list[dict]], int]:
     if dataset_cache is not None:
         from bit_experiments.t12_data import load_cache
 
-        ds = load_cache(dataset_cache)
+        ds = load_cache(dataset_cache, splits=("train", "val") if val_only else ("train", "val", "test"))
+    elif dataset_name == "brandman_2024_text" and val_only:
+        ds = load_locked_t15(data_dir / dataset_name)
     elif dataset_name == "brandman_2024_text":
         from data.brandman_2024_text.prepare_data import load_data
 
@@ -59,6 +101,8 @@ def load_splits(dataset_name: str, data_dir: Path, dataset_cache: Path | None, l
     else:
         raise ValueError(f"unsupported dataset {dataset_name!r}")
     ds.pop("holdout", None)
+    if val_only:
+        ds.pop("test", None)
     all_days = [int(r.get("day_idx", -1)) for s in ("train", "val", "test") if s in ds for r in ds[s]]
     num_days_full = max(all_days) + 1 if max(all_days, default=-1) >= 0 else 1
     if limit:
@@ -217,7 +261,10 @@ def evaluate_split(
         hyps.extend(subword_ctc.greedy_ctc_decode(log_probs, in_lens, tok))
         refs.extend(b["sentences"])
     seen = stage2.seen_mask(refs, train_sentences)
-    metrics = subword_ctc.score_ctc_predictions(refs, hyps, seen)
+    if tok.kind == "phoneme":
+        metrics = subword_ctc.score_phonemes([tok.decode(tok.encode(r)) for r in refs], hyps, seen)
+    else:
+        metrics = subword_ctc.score_ctc_predictions(refs, hyps, seen)
     avg_loss = total_loss / max(1, total_toks)
     metrics["ctc_loss"] = float(avg_loss)
     ndt.train()
@@ -234,8 +281,8 @@ def main() -> int:
     ap.add_argument("--data-dir", type=Path, default=ROOT / "data" / "raw")
     ap.add_argument("--dataset-cache", type=Path, default=None)
     ap.add_argument("--init", default="checkpoints/ssl_human/BEST_core", help="SSL checkpoint dir or 'none'")
-    ap.add_argument("--tokenizer", choices=("char", "bpe"), default="char")
-    ap.add_argument("--vocab-size", type=int, default=28, help="28 for char; 129 or 257 for compact BPE")
+    ap.add_argument("--tokenizer", choices=("char", "bpe", "phoneme"), default="char")
+    ap.add_argument("--vocab-size", type=int, default=28, help="compact BPE vocabulary size (char and phoneme vocabularies are fixed)")
     ap.add_argument("--encoder-augment", default=None, help="preset from configs/encoder_upgrades.yaml (e.g. b2t_default)")
     ap.add_argument("--day-adapter", default=None, help="preset from configs/encoder_upgrades.yaml (e.g. ortho_post)")
     ap.add_argument("--temporal-frontend", help="temporal_frontend preset from configs/encoder_upgrades.yaml")
@@ -245,7 +292,7 @@ def main() -> int:
     ap.add_argument("--weight-decay", type=float, default=1e-5)
     ap.add_argument("--grad-clip", type=float, default=1.0)
     ap.add_argument("--eval-every", type=int, default=5)
-    ap.add_argument("--patience", type=int, default=20, help="early-stop evals without val CER improvement (0=off)")
+    ap.add_argument("--patience", type=int, default=20, help="early-stop evals without validation CER/PER improvement (0=off)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--device", default="auto")
     ap.add_argument("--limit", type=int, default=None, help="smoke-test limit per split")
@@ -300,13 +347,17 @@ def main() -> int:
         saved_days = saved["run"]["num_days"] if saved and joint_model else None
         ds, counts = joint_data.load_training_splits(args, args.dataset, saved_days)
         num_days = counts if joint_model else counts[tuple(joint_data.DATASETS)[dataset_idx]]
-        if saved:
-            num_days = saved["run"]["num_days"]
     else:
-        ds, num_days = load_splits(data_name, data_dir, cache, args.limit)
+        ds, num_days = load_splits(data_name, data_dir, cache, args.limit, args.val_only)
+    if saved:
+        num_days = saved["run"]["num_days"]
     train_sentences = [r["sentence"] for r in ds["train"]]
     tok = (subword_ctc.load_tokenizer(best_dir / "subword_vocab.json") if saved else
            subword_ctc.build_tokenizer(args.tokenizer, vocab_size=args.vocab_size, train_sentences=train_sentences))
+
+    if tok.kind == "phoneme":
+        tok.prepare(row["sentence"] for rows in ds.values() for row in rows)
+    error_metric = "per" if tok.kind == "phoneme" else "cer"
 
     config = stage1.bit_sentence_config(joint_data.bit_dataset_name(model_dataset))
     ndt, init_report = stage1.build_encoder(config, init)
@@ -356,7 +407,7 @@ def main() -> int:
           flush=True)
 
     log_f = open(out / "log.jsonl", "a")
-    best_cer = float("inf")
+    best_error = float("inf")
     best_epoch = 0
     best_val = None
     since_best = 0
@@ -376,16 +427,19 @@ def main() -> int:
         for split, hyps in decodes.items():
             rows = ds[split]
             refs = [row["sentence"] for row in rows]
+            seen = stage2.seen_mask(refs, train_sentences)
+            if tok.kind == "phoneme":
+                refs = [tok.decode(tok.encode(ref)) for ref in refs]
             ids = [row.get("trial_id", i) for i, row in enumerate(rows)]
-            write_decodes_csv(out / f"{split}_decodes.csv", refs, hyps, stage2.seen_mask(refs, train_sentences), ids)
+            write_decodes_csv(out / f"{split}_decodes.csv", refs, hyps, seen, ids)
 
     def validation():
         results, decodes = score_splits("val")
         if joint:
             stats = {f"{split}_{k}": v for split, metrics in results.items() for k, v in metrics.items()}
-            stats["val_macro_cer"] = float(np.mean([metrics["cer"] for metrics in results.values()]))
-            return stats["val_macro_cer"], stats, decodes
-        return results["val"]["cer"], {"val": results["val"]}, decodes
+            stats[f"val_macro_{error_metric}"] = float(np.mean([metrics[error_metric] for metrics in results.values()]))
+            return stats[f"val_macro_{error_metric}"], stats, decodes
+        return results["val"][error_metric], {"val": results["val"]}, decodes
 
     epochs = 0 if saved else args.epochs
     if epochs:
@@ -440,7 +494,7 @@ def main() -> int:
         if epoch % args.eval_every != 0 and epoch != args.epochs:
             continue
 
-        cer, val_stats, val_decodes = validation()
+        error, val_stats, val_decodes = validation()
         rec = {
             "epoch": epoch,
             "step": global_step,
@@ -452,11 +506,12 @@ def main() -> int:
         }
         log_f.write(json.dumps(rec) + "\n")
         log_f.flush()
-        val_message = f"val CER {cer*100:5.2f}%"
+        val_message = f"val {error_metric.upper()} {error*100:5.2f}%"
         if not joint:
             val = val_stats["val"]
-            val_message += (f" (unseen {val['cer_unseen']*100:5.2f}%) "
-                            f"WER {val['wer']*100:5.2f}% (unseen {val['wer_unseen']*100:5.2f}%)")
+            val_message += f" (unseen {val[error_metric + '_unseen']*100:5.2f}%)"
+            if tok.kind != "phoneme":
+                val_message += f" WER {val['wer']*100:5.2f}% (unseen {val['wer_unseen']*100:5.2f}%)"
         print(
             f"ep {epoch:3d}/{args.epochs} | tr_loss {train_loss:.3f} | "
             f"{val_message} | "
@@ -464,8 +519,8 @@ def main() -> int:
             flush=True,
         )
 
-        if cer < best_cer:
-            best_cer = cer
+        if error < best_error:
+            best_error = error
             best_epoch = epoch
             best_val = val_stats
             since_best = 0
@@ -475,7 +530,7 @@ def main() -> int:
         else:
             since_best += 1
             if args.patience > 0 and since_best >= args.patience:
-                print(f"Early stop at epoch {epoch} (best epoch {best_epoch}, val CER {best_cer*100:.2f}%)", flush=True)
+                print(f"Early stop at epoch {epoch} (best epoch {best_epoch}, val {error_metric.upper()} {best_error*100:.2f}%)", flush=True)
                 break
 
     load_stage1_ctc_checkpoint(best_dir, ndt, ctc_head)

@@ -1,6 +1,6 @@
-"""E3: Phoneme-free Character & Compact-BPE CTC (Stage 1 pre-finetuning and Stage 2 auxiliary supervision).
+"""Stage-1 CTC tokenizers and Stage-2 auxiliary supervision.
 
-Provides dense, monotonic sub-word temporal supervision using ONLY raw sentence text (zero phoneme labels,
+The char and BPE paths use only raw sentence text (zero phoneme labels,
 zero phonetic dictionaries, zero G2P), with NO discrete bottleneck at Stage 2 inference (the CTC head is a
 training-time supervision branch only; continuous neural embeddings always flow directly to the LLM).
 
@@ -81,6 +81,44 @@ class CharTokenizer:
         if d.get("kind") != "char":
             raise ValueError(f"expected char tokenizer dict, got {d.get('kind')!r}")
         return cls()
+
+
+class PhonemeTokenizer:
+    """Arm A labels, including word-final SIL, in external BIT vocabulary order."""
+
+    kind = "phoneme"
+    vocab_path = ROOT / "external/bit/vocab.json"
+
+    def __init__(self):
+        self.id_to_piece = json.loads(self.vocab_path.read_text())
+        self.vocab_size = len(self.id_to_piece)
+        self._labels = {}
+
+    def prepare(self, sentences):
+        from bit_experiments.phoneme_frames import bit_phoneme_sequences
+
+        missing = list(dict.fromkeys(s for s in sentences if s not in self._labels))
+        if missing:
+            labels = bit_phoneme_sequences(missing, self.vocab_path)
+            self._labels.update(zip(missing, labels, strict=True))
+
+    def encode(self, sentence):
+        if sentence not in self._labels:
+            self.prepare([sentence])
+        return self._labels[sentence]
+
+    def decode(self, ids):
+        return " ".join(self.id_to_piece[i] for i in ids if i != BLANK_ID)
+
+    def to_dict(self):
+        return {"kind": self.kind, "vocab_size": self.vocab_size, "id_to_piece": self.id_to_piece}
+
+    @classmethod
+    def from_dict(cls, data):
+        tok = cls()
+        if data != tok.to_dict():
+            raise ValueError("saved phoneme vocabulary differs from BIT")
+        return tok
 
 
 class CompactBPETokenizer:
@@ -195,6 +233,8 @@ class CompactBPETokenizer:
 
 
 def build_tokenizer(kind: str, vocab_size: int = 28, train_sentences: Iterable[str] | None = None):
+    if kind == "phoneme":
+        return PhonemeTokenizer()
     if kind == "char":
         return CharTokenizer()
     if kind == "bpe":
@@ -210,7 +250,8 @@ def save_tokenizer(tok, path: Path) -> None:
 
 def load_tokenizer(path: Path):
     d = json.loads(path.read_text())
-    return CharTokenizer.from_dict(d) if d["kind"] == "char" else CompactBPETokenizer.from_dict(d)
+    cls = {"char": CharTokenizer, "bpe": CompactBPETokenizer, "phoneme": PhonemeTokenizer}[d["kind"]]
+    return cls.from_dict(d)
 
 
 # ---------------------------------------------------------------- CTC decoding & metrics
@@ -255,6 +296,18 @@ def ctc_word_errors(ref: str, hyp: str) -> tuple[int, int]:
     r = clean_for_ctc(ref).split()
     h = clean_for_ctc(hyp).split()
     return _edit_distance(r, h), len(r)
+
+
+def score_phonemes(refs, hyps, seen):
+    """Pool token edits and reference lengths, including SIL, in each stratum."""
+    pairs = [(r.split(), h.split()) for r, h in zip(refs, hyps, strict=True)]
+    edits = np.array([_edit_distance(r, h) for r, h in pairs])
+    lengths = np.array([len(r) for r, _ in pairs])
+    result = {}
+    for suffix, mask in (("", np.ones(len(refs), dtype=bool)), ("_seen", seen), ("_unseen", ~seen)):
+        result["per" + suffix] = float(edits[mask].sum() / max(1, lengths[mask].sum())) if mask.any() else float("nan")
+        result["n" + suffix] = int(mask.sum())
+    return result
 
 
 def score_ctc_predictions(refs: list[str], hyps: list[str], seen: np.ndarray | None = None) -> dict:
