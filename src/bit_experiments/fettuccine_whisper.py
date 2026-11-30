@@ -1,0 +1,278 @@
+"""Whisper with a temporal neural U-Net and encoder self-attention LoRA (FETTUCCINE D/F/H)."""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+from transformers import WhisperForConditionalGeneration
+
+from .encoder_augment import NeuralAugment, augment_entry
+
+CONDITIONS = ("fettuccine_finetune", "shift_scale", "affine", "ortho4x128", "shift_scale_ortho4x128")
+WIDTHS = (512, 256, 128, 64)
+
+
+def conv_pair(inputs, width, dropout):
+    layers = []
+    for channels in (inputs, width):
+        layers.extend([nn.Conv1d(channels, width, 3, padding=1),
+                       nn.GroupNorm(math.gcd(8, width), width), nn.GELU(), nn.Dropout(dropout)])
+    return nn.Sequential(*layers)
+
+
+class NeuralAdapter(nn.Module):
+    """Four max-pool levels, concatenated skips, and a length-preserving 50 Hz projection."""
+
+    def __init__(self, d_model, widths=WIDTHS):
+        super().__init__()
+        self.down = nn.ModuleList()
+        self.up = nn.ModuleList()
+        self.refine = nn.ModuleList()
+        channels = 512
+        for width in widths:
+            self.down.append(conv_pair(channels, width, 0.1))
+            channels = width
+        self.bottleneck = conv_pair(channels, 2 * channels, 0.25)
+        channels *= 2
+        for width in reversed(widths):
+            self.up.append(nn.ConvTranspose1d(channels, width, 2, stride=2))
+            self.refine.append(conv_pair(width * 2, width, 0.1))
+            channels = width
+        self.project = nn.Conv1d(channels, d_model, 1)
+
+    def forward(self, spikes):
+        length = spikes.size(1)
+        stride = 2 ** len(self.down)
+        h = F.pad(spikes.transpose(1, 2), (0, max(0, stride - length)))
+        skips = []
+        for layer in self.down:
+            h = layer(h)
+            skips.append(h)
+            h = F.max_pool1d(h, 2)
+        h = self.bottleneck(h)
+        for up, refine, skip in zip(self.up, self.refine, reversed(skips), strict=True):
+            h = up(h)
+            h = F.pad(h, (0, skip.size(-1) - h.size(-1)))
+            h = refine(torch.cat((skip, h), dim=1))
+        return self.project(h[:, :, :length]).transpose(1, 2)
+
+
+class LoRAProjection(nn.Module):
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        self.a = nn.Linear(base.in_features, 8, bias=False)
+        self.b = nn.Linear(8, base.out_features, bias=False)
+        nn.init.zeros_(self.b.weight)
+        self.dropout = nn.Dropout(0.25)
+
+    def forward(self, x):
+        return self.base(x) + self.b(self.a(self.dropout(x)))  # alpha / rank = 1
+
+
+class InputRecalibration(nn.Module):
+    """Identity-initialized in native T15 order (all TX, then all SBP)."""
+
+    def __init__(self, condition):
+        super().__init__()
+        if condition not in CONDITIONS:
+            raise ValueError(f"Unknown recalibration condition {condition}")
+        if condition.startswith("shift_scale"):
+            self.gain = nn.Parameter(torch.ones(512))
+            self.bias = nn.Parameter(torch.zeros(512))
+        if condition == "affine":
+            self.affine = nn.Linear(512, 512)
+            nn.init.eye_(self.affine.weight)
+            nn.init.zeros_(self.affine.bias)
+        if condition.endswith("ortho4x128"):
+            self.skew_raw = nn.Parameter(torch.zeros(4, 128, 128))
+            order = torch.arange(512).reshape(2, 4, 64).transpose(0, 1).reshape(-1)
+            self.register_buffer("order", order)
+            self.register_buffer("inverse", order.argsort())
+
+    def rotations(self):
+        # Double precision also keeps the Frobenius error below 1e-5 for large generators.
+        a = self.skew_raw.double()
+        return torch.linalg.matrix_exp(a - a.mT).to(self.skew_raw.dtype)
+
+    def forward(self, x):
+        if hasattr(self, "affine"):
+            return self.affine(x)
+        if hasattr(self, "gain"):
+            x = self.gain * x + self.bias
+        if hasattr(self, "skew_raw"):
+            with torch.autocast(x.device.type, enabled=False):
+                groups = x.float().index_select(-1, self.order).unflatten(-1, (4, 128))
+                x = torch.einsum("...bi,bji->...bj", groups, self.rotations()).flatten(-2)
+                x = x.index_select(-1, self.inverse)
+        return x
+
+
+class GaussianSmooth(nn.Module):
+    """BIT's normalized 13-tap Gaussian (SD two 20-ms bins) with zero edges."""
+
+    def __init__(self):
+        super().__init__()
+        kernel = (-torch.arange(-6, 7).float().square() / 8).exp()
+        self.register_buffer("kernel", kernel / kernel.sum(), persistent=False)
+
+    def forward(self, x):
+        pad = x.eq(-100).all(-1, keepdim=True)
+        weight = self.kernel.expand(512, 1, -1)
+        out = F.conv1d(x.masked_fill(pad, 0).transpose(1, 2), weight, padding=6, groups=512)
+        return out.transpose(1, 2).masked_fill(pad, -100)
+
+
+@dataclass
+class Decode:
+    tokens: list[int]
+    mean_logprob: float
+    complete: bool
+
+
+class FettuccineWhisper(nn.Module):
+    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS):
+        super().__init__()
+        self.whisper = backbone.requires_grad_(False)
+        encoder = self.whisper.model.encoder
+        # The authors' exported Whisper encoder replaces both mel convolutions with
+        # frozen, bias-free identity pointwise convolutions, retaining both GELUs.
+        for name in ("conv1", "conv2"):
+            pointwise = nn.Conv1d(backbone.config.d_model, backbone.config.d_model, 1, bias=False)
+            nn.init.dirac_(pointwise.weight)
+            setattr(encoder, name, pointwise.requires_grad_(False))
+        for layer in encoder.layers:
+            for name in ("q_proj", "k_proj", "v_proj", "out_proj"):
+                setattr(layer.self_attn, name, LoRAProjection(getattr(layer.self_attn, name)))
+        self.adapter = NeuralAdapter(backbone.config.d_model, widths)
+        aug = augment_entry("b2t_default")
+        aug.pop("name")
+        self.augment = NeuralAugment(GaussianSmooth(), **aug)
+        self.configure(CONDITIONS[0])
+
+    def set_lora(self, enabled):
+        for layer in self.whisper.model.encoder.layers:
+            for projection in layer.self_attn.children():
+                if isinstance(projection, LoRAProjection):
+                    projection.a.requires_grad_(enabled)
+                    projection.b.requires_grad_(enabled)
+
+    def configure(self, condition):
+        self.condition = condition
+        self.pre_adapter = InputRecalibration(condition).to(self.adapter.project.weight.device)
+        finetune = condition == CONDITIONS[0]
+        self.adapter.requires_grad_(finetune)
+        self.set_lora(finetune)
+        self.train(self.training)
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.whisper.eval()
+        if self.condition == CONDITIONS[0]:
+            self.whisper.model.encoder.train(mode)
+        else:
+            self.adapter.eval()
+        return self
+
+    def encode(self, trials):
+        encoder = self.whisper.model.encoder
+        capacity = encoder.embed_positions.num_embeddings
+        # The released model zero-pads at the neural input, before GroupNorm. This
+        # makes the embedding of a trial independent of other members of its batch.
+        for x in trials:
+            if x.ndim != 2 or x.shape[1] != 512 or not len(x):
+                raise ValueError(f"Expected nonempty T15 bins by 512, got {x.shape}")
+        raw = nn.utils.rnn.pad_sequence(trials, batch_first=True, padding_value=-100.)
+        pad = raw.eq(-100).all(-1, keepdim=True)
+        raw = self.augment(raw).masked_fill(pad, 0)
+        raw = self.pre_adapter(raw).masked_fill(pad, 0)
+        windows = []
+        for row, trial in zip(raw, trials, strict=True):
+            h = row[:len(trial)].T
+            if len(trial) > capacity:
+                # Retain the whole sentence for teacher forcing and scoring. Only
+                # overlength trials are compressed to fit the positional table.
+                h = F.adaptive_avg_pool1d(h, capacity)
+            windows.append(F.pad(h, (0, capacity - h.size(-1))).T)
+        neural = self.adapter(torch.stack(windows))
+        return encoder(input_features=neural.transpose(1, 2), return_dict=True)
+
+    def forward(self, trials, decoder_input_ids):
+        """Teacher-forced logits given unpadded 50 Hz neural trials and decoder inputs."""
+        return self.whisper(encoder_outputs=self.encode(trials), decoder_input_ids=decoder_input_ids,
+                            use_cache=False).logits
+
+    def loss(self, trials, targets, prompt):
+        """Targets contain lexical tokens and EOS. Teacher forcing never scores the prompt."""
+        cfg = self.whisper.config
+        inputs = [list(prompt) + list(y[:-1]) for y in targets]
+        labels = [[-100] * (len(prompt) - 1) + list(y) for y in targets]
+        length = max(map(len, inputs))
+        if length > cfg.max_target_positions:
+            raise ValueError("Transcription exceeds Whisper decoder context")
+        def tensor(rows, fill):
+            return torch.tensor([row + [fill] * (length - len(row)) for row in rows], device=trials[0].device)
+        logits = self(trials, tensor(inputs, cfg.pad_token_id))
+        return F.cross_entropy(logits.float().flatten(0, 1), tensor(labels, -100).flatten())
+
+    @torch.no_grad()
+    def greedy(self, trials, prompt, max_tokens):
+        """English no-timestamps greedy decoding. Confidence averages raw lexical-token log P."""
+        self.eval()
+        cfg = self.whisper.generation_config
+        eos = self.whisper.config.eos_token_id
+        context = self.encode(trials)
+        ids = torch.tensor(prompt, device=trials[0].device).expand(len(trials), -1)
+        finished = torch.zeros(len(trials), dtype=torch.bool, device=ids.device)
+        steps, scores, cache = [], [], None
+        for step in range(min(max_tokens, self.whisper.config.max_target_positions - len(prompt) + 1)):
+            out = self.whisper(encoder_outputs=context, decoder_input_ids=ids, past_key_values=cache, use_cache=True)
+            logits = out.logits[:, -1].float()
+            lp = logits.log_softmax(-1)
+            logits[:, eos + 1:] = -torch.inf  # all English Whisper control/timestamp IDs follow EOT
+            logits[:, cfg.suppress_tokens or []] = -torch.inf
+            if step == 0:
+                logits[:, cfg.begin_suppress_tokens or []] = -torch.inf
+            ids = logits.argmax(-1, keepdim=True)
+            steps.append(ids[:, 0])
+            scores.append(lp.gather(1, ids)[:, 0])
+            finished |= ids[:, 0].eq(eos)
+            if finished.all():
+                break
+            cache = out.past_key_values
+        results = []
+        for tokens, logps in zip(torch.stack(steps, 1).tolist(), torch.stack(scores, 1).tolist(), strict=True):
+            complete = eos in tokens
+            n = tokens.index(eos) if complete else len(tokens)
+            results.append(Decode(tokens[:n], sum(logps[:n]) / n if n else -math.inf, complete))
+        return results
+
+
+class AdamWTwoStage(torch.optim.AdamW):
+    """One AdamW state and one shared LR. Epochs are zero-based, cosine endpoints inclusive."""
+
+    def __init__(self, model, epochs, lora_start_epoch=35):
+        super().__init__(model.parameters(), lr=1e-3, weight_decay=0.1)
+        self.model = model
+        self.epochs = epochs
+        self.start = lora_start_epoch
+        self.set_epoch(0)
+
+    def set_epoch(self, epoch):
+        active = epoch >= self.start
+        self.model.set_lora(active)
+        if active:
+            step, count, high, low = epoch - self.start, self.epochs - self.start, 8e-4, 1e-5
+        else:
+            step, count, high, low = epoch, self.start, 1e-3, 8e-4
+        rate = cosine_lr(step, count, high, low)
+        for group in self.param_groups:
+            group["lr"] = rate
+        return rate
+
+
+def cosine_lr(step, count, high, low):
+    return low + (high - low) * (1 + math.cos(math.pi * step / max(count - 1, 1))) / 2
