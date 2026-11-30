@@ -68,6 +68,7 @@ sync_free runs the same step, bit for bit, with one host wait instead of ~45 (bi
 from __future__ import annotations
 
 import json
+import math
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -445,7 +446,7 @@ class BCI_DiffusionLLM(BCI_TextLLM):
         return run
 
     def _denoise(self, prefix, max_new_tokens, do_sample, top_p, temperature, eos, *,
-                 block_forward=None, threshold=None) -> list[int]:
+                 block_forward=None, threshold=None, warm_start=()) -> list[int]:
         """The sampler (module docstring). With self.trace a list, it appends a record of the decode in
         scripts/decoding_order_sweep.py's traced_denoise format: prefix_len, tail (prefix tokens sharing the first
         block), out (the returned ids), and events, in order:
@@ -460,7 +461,8 @@ class BCI_DiffusionLLM(BCI_TextLLM):
         {"ids": the returned ids, "logprobs": per returned id, the model's log-probability of that token in the pass
         that committed it (log-softmax of the untempered logits, the mask excluded as in the proposals; a block's AR
         first token: from the commit pass of the block before; an edited or re-filled token: from its last write)}.
-        Recording reads the same logits and changes no decode."""
+        Recording reads the same logits and changes no decode. Optional warm_start pairs (id, logprob) seed
+        visible slots in a streaming suffix. None entries are masked again on the new neural prefix."""
         run = self._block_forward(prefix) if block_forward is None else block_forward
         bs, sbs = self.block_size, self.sampler["small_block_size"]
         threshold = self.sampler["threshold"] if threshold is None else threshold
@@ -494,6 +496,13 @@ class BCI_DiffusionLLM(BCI_TextLLM):
             chunks = [(max(s - tail.shape[0], 0), max(s + sbs - tail.shape[0], 0)) for s in range(0, bs, sbs)]
             n_edits, post = torch.zeros_like(slots), 0
             conf = torch.ones(slots.shape, device=slots.device)  # probability when committed (AR first token: 1)
+            for pos, held in enumerate(warm_start[len(out):len(out) + len(slots)]):
+                if held is not None:
+                    token, logprob = held
+                    slots[pos] = token
+                    conf[pos] = math.exp(logprob)
+                    if score:
+                        lp[pos] = logprob
             before = None
             for round_ in range(rounds + 1):  # the block's denoising, then up to `rounds` re-mask + re-fill rounds
                 while True:  # one pass each: fill the first sub-block that has a mask (unless finished), and edit
