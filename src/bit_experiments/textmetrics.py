@@ -41,14 +41,8 @@ def cer(refs: list[str], hyps: list[str]) -> float:
     return sum(e for e, _ in errors) / max(sum(n for _, n in errors), 1)
 
 
-def align_ref_words_full(ref: str, hyp: str) -> tuple[list[tuple[str, str, str | None]], int]:
-    """Fewest-edit word Levenshtein alignment breaking ties toward max exact hits.
-
-    Returns `(ref_alignment, n_insertions)` where `ref_alignment` is a list of
-    `(ref_word, status, decoded_word_or_None)` with status in {'ok', 'sub', 'del'}.
-    """
-    r = normalize(ref).split()
-    h = normalize(hyp).split()
+def aligned_indices(r, h):
+    """Levenshtein path, maximizing exact hits on ties. None denotes a gap."""
     m, n = len(r), len(h)
     dp = [[(0, 0)] * (n + 1) for _ in range(m + 1)]
     back = [[0] * (n + 1) for _ in range(m + 1)]
@@ -73,20 +67,32 @@ def align_ref_words_full(ref: str, hyp: str) -> tuple[list[tuple[str, str, str |
             dp[i][j] = best
             back[i][j] = b_op
 
-    out: list[tuple[str, str, str | None]] = []
-    n_ins = 0
+    out = []
     i, j = m, n
-    while i > 0 or j > 0:
+    while i or j:
         op = back[i][j]
         if op == 1:
-            out.append((r[i - 1], "ok" if r[i - 1] == h[j - 1] else "sub", h[j - 1]))
             i -= 1
             j -= 1
+            out.append((i, j))
         elif op == 2:
-            out.append((r[i - 1], "del", None))
             i -= 1
+            out.append((i, None))
         else:
-            n_ins += 1
             j -= 1
-    out.reverse()
-    return out, n_ins
+            out.append((None, j))
+    return out[::-1]
+
+
+def align_ref_words_full(ref: str, hyp: str) -> tuple[list[tuple[str, str, str | None]], int]:
+    """Minimum-edit reference alignment (ok/sub/del) and number of inserted words."""
+    r, h = normalize(ref).split(), normalize(hyp).split()
+    out, insertions = [], 0
+    for i, j in aligned_indices(r, h):
+        if i is None:
+            insertions += 1
+        elif j is None:
+            out.append((r[i], "del", None))
+        else:
+            out.append((r[i], "ok" if r[i] == h[j] else "sub", h[j]))
+    return out, insertions
