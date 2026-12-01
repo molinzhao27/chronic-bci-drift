@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "steps": 40,
+    "lr": 0.001,
+    "batch_size": 5,
+    "decode_batch_size": 16,
+    "pseudo_decoder": "ctc_greedy",
+    "gate": {
+      "mode": "top",
+      "score": "entropy",
+      "fraction": 0.5,
+      "temperature": 0.1
+    },
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "split": "BIT-val",
+  "status": "complete",
+  "m0": "/mnt/bigd/bit-e2e/results/mechinterp/phase2/shared_lie_manifold_t15/m0_ckpt.pt",
+  "init": "identity on M0 for every arm",
+  "past_supervised_m0_days": {
+    "start": 0,
+    "end_inclusive": 9
+  },
+  "optimizer": "Adam, constant LR, weights carried forward, fresh moments each day",
+  "matched_control": "match every realized SO(512) weight displacement; affine bias takes its Adam step",
+  "ssl_pretraining": "BEST_core includes unlabeled spikes across all 45 sessions",
+  "clinical_lm": "Qwen/Qwen2.5-0.5B",
+  "beam": {
+    "alpha": 0.6,
+    "beta": 0.8,
+    "beam_width": 24
+  },
+  "cohort": {
+    "30": {
+      "min_eval_block": 6,
+      "eligible_blocks": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "n_calibration": 239,
+      "n_train": 239,
+      "n_eval": 24,
+      "n_eligible_eval": 24,
+      "reason": "eligible"
+    },
+    "31": {
+      "min_eval_block": 5,
+      "eligible_blocks": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "n_calibration": 197,
+      "n_train": 246,
+      "n_eval": 27,
+      "n_eligible_eval": 27,
+      "reason": "eligible"
+    },
+    "32": {
+      "min_eval_block": null,
+      "eligible_blocks": [],
+      "n_calibration": 0,
+      "n_train": 364,
+      "n_eval": 0,
+      "n_eligible_eval": 0,
+      "reason": "no_eval"
+    },
+    "33": {
+      "min_eval_block": null,
+      "eligible_blocks": [],
+      "n_calibration": 0,
+      "n_train": 150,
+      "n_eval": 0,
+      "n_eligible_eval": 0,
+      "reason": "no_eval"
+    },
+    "34": {
+      "min_eval_block": 6,
+      "eligible_blocks": [
+        0,
+        4,
+        5
+      ],
+      "n_calibration": 110,
+      "n_train": 110,
+      "n_eval": 10,
+      "n_eligible_eval": 10,
+      "reason": "eligible"
+    },
+    "35": {
+      "min_eval_block": 11,
+      "eligible_blocks": [
+        0,
+        8,
+        10
+      ],
+      "n_calibration": 90,
+      "n_train": 90,
+      "n_eval": 13,
+      "n_eligible_eval": 13,
+      "reason": "eligible"
+    },
+    "36": {
+      "min_eval_block": 8,
+      "eligible_blocks": [
+        0,
+        3,
+        5,
+        6,
+        7
+      ],
+      "n_calibration": 169,
+      "n_train": 169,
+      "n_eval": 21,
+      "n_eligible_eval": 21,
+      "reason": "eligible"
+    },
+    "37": {
+      "min_eval_block": 5,
+      "eligible_blocks": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "n_calibration": 160,
+      "n_train": 160,
+      "n_eval": 26,
+      "n_eligible_eval": 26,
+      "reason": "eligible"
+    },
+    "38": {
+      "min_eval_block": 5,
+      "eligible_blocks": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "n_calibration": 161,
+      "n_train": 161,
+      "n_eval": 24,
+      "n_eligible_eval": 24,
+      "reason": "eligible"
+    },
+    "39": {
+      "min_eval_block": 7,
+      "eligible_blocks": [
+        0,
+        4,
+        6
+      ],
+      "n_calibration": 106,
+      "n_train": 106,
+      "n_eval": 10,
+      "n_eligible_eval": 10,
+      "reason": "eligible"
+    },
+    "40": {
+      "min_eval_block": 5,
+      "eligible_blocks": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "n_calibration": 163,
+      "n_train": 163,
+      "n_eval": 25,
+      "n_eligible_eval": 25,
+      "reason": "eligible"
+    },
+    "41": {
+      "min_eval_block": 3,
+      "eligible_blocks": [
+        1
+      ],
+      "n_calibration": 10,
+      "n_train": 59,
+      "n_eval": 11,
+      "n_eligible_eval": 11,
+      "reason": "eligible"
+    },
+    "42": {
+      "min_eval_block": 4,
+      "eligible_blocks": [
+        0,
+        2,
+        3
+      ],
+      "n_calibration": 101,
+      "n_train": 101,
+      "n_eval": 11,
+      "n_eligible_eval": 11,
+      "reason": "eligible"
+    },
+    "43": {
+      "min_eval_block": 9,
+      "eligible_blocks": [
+        2,
+        5,
+        7
+      ],
+      "n_calibration": 116,
+      "n_train": 165,
+      "n_eval": 13,
+      "n_eligible_eval": 13,
+      "reason": "eligible"
+    },
+    "44": {
+      "min_eval_block": 7,
+      "eligible_blocks": [
+        1,
+        6
+      ],
+      "n_calibration": 69,
+      "n_train": 69,
+      "n_eval": 14,
+      "n_eligible_eval": 14,
+      "reason": "eligible"
+    }
+  },
+  "no_eval_policy": "W1: train-only session updates state, contributes no evaluation",
+  "label_budget_policy": "nested draws without replacement, capped at available earlier trials",
+  "month_origin": "calendar month of session 0 = 0"
+}

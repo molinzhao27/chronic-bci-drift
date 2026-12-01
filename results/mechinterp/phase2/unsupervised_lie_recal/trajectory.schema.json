@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "days"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "day",
+          "seed",
+          "date",
+          "elapsed_month",
+          "method",
+          "n_available",
+          "n_support",
+          "mean_support_chars",
+          "n_empty_support",
+          "n_eval",
+          "steps",
+          "n_labels",
+          "label_budget",
+          "support_block_trial",
+          "start_weight_from_identity_fro",
+          "weight_from_identity_fro",
+          "orthogonality_defect_fro",
+          "bias_norm",
+          "matched_steps",
+          "metrics"
+        ],
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "elapsed_month": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "method": {
+            "type": "string"
+          },
+          "n_available": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_support": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mean_support_chars": {
+            "type": "number",
+            "minimum": 0
+          },
+          "n_empty_support": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_eval": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_labels": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "label_budget": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "support_block_trial": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "start_weight_from_identity_fro": {
+            "type": "number",
+            "minimum": 0
+          },
+          "weight_from_identity_fro": {
+            "type": "number",
+            "minimum": 0
+          },
+          "orthogonality_defect_fro": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bias_norm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "matched_steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "so_delta_W_fro",
+                "affine_proposal_delta_W_fro",
+                "affine_delta_W_fro"
+              ],
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "lm_ctc_wer",
+                  "greedy_cer"
+                ],
+                "properties": {
+                  "lm_ctc_wer": {
+                    "type": "object",
+                    "required": [
+                      "errors",
+                      "denominator",
+                      "pct"
+                    ],
+                    "properties": {
+                      "errors": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "denominator": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "pct": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "greedy_cer": {
+                    "type": "object",
+                    "required": [
+                      "errors",
+                      "denominator",
+                      "pct"
+                    ],
+                    "properties": {
+                      "errors": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "denominator": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "pct": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

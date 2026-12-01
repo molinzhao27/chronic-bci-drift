@@ -1,0 +1,2343 @@
+{
+  "days": [
+    30,
+    31,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "paired": {
+    "no_recal_minus_affine_corp": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.155517578125,
+        "diff_pp": 0.9276437847866397,
+        "paired_day_ci95_pp": [
+          -0.18754916684545458,
+          1.9289193694863989
+        ],
+        "slope_pp_per_month_difference": -0.11944016022234666,
+        "late_minus_early_pp_difference": -0.9340719018138088
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.3212890625,
+        "diff_pp": -1.344156410927817,
+        "paired_day_ci95_pp": [
+          -4.293223054148021,
+          0.8782936905146047
+        ],
+        "slope_pp_per_month_difference": -0.7957203533097119,
+        "late_minus_early_pp_difference": -7.034180922775661
+      }
+    },
+    "no_recal_minus_affine_corp_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.05517578125,
+        "diff_pp": 1.5048443619872183,
+        "paired_day_ci95_pp": [
+          0.2681971475256444,
+          2.64524198382862
+        ],
+        "slope_pp_per_month_difference": -0.1791776682082949,
+        "late_minus_early_pp_difference": -1.8464212012599006
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.19677734375,
+        "diff_pp": -1.9464083093305375,
+        "paired_day_ci95_pp": [
+          -5.186824025847432,
+          0.6824953701679077
+        ],
+        "slope_pp_per_month_difference": -0.9622506131524469,
+        "late_minus_early_pp_difference": -8.609740478074428
+      }
+    },
+    "no_recal_minus_so512_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.5380859375,
+        "diff_pp": -0.28860028860028936,
+        "paired_day_ci95_pp": [
+          -1.0851080099670765,
+          0.5657864401921634
+        ],
+        "slope_pp_per_month_difference": -0.11775393922166266,
+        "late_minus_early_pp_difference": -0.6082328662973566
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00146484375,
+        "diff_pp": -6.982630706118529,
+        "paired_day_ci95_pp": [
+          -11.347808677005215,
+          -3.510214461111446
+        ],
+        "slope_pp_per_month_difference": -1.4877718538951774,
+        "late_minus_early_pp_difference": -12.903188604741246
+      }
+    },
+    "no_recal_minus_so512_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.60986328125,
+        "diff_pp": -0.28860028860028936,
+        "paired_day_ci95_pp": [
+          -1.270790516694925,
+          0.7241260796104448
+        ],
+        "slope_pp_per_month_difference": -0.14522442325764556,
+        "late_minus_early_pp_difference": -0.785634118967451
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00146484375,
+        "diff_pp": -7.392860260102994,
+        "paired_day_ci95_pp": [
+          -11.614225747534466,
+          -3.892765053387871
+        ],
+        "slope_pp_per_month_difference": -1.4198877801416552,
+        "late_minus_early_pp_difference": -12.477883612870812
+      }
+    },
+    "no_recal_minus_affine_frob_matched_corp": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.326416015625,
+        "diff_pp": 0.6596578025149453,
+        "paired_day_ci95_pp": [
+          -0.4779912877616277,
+          1.8267554339457166
+        ],
+        "slope_pp_per_month_difference": -0.11957923002958643,
+        "late_minus_early_pp_difference": -0.9539842873176241
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.01123046875,
+        "diff_pp": -5.385353932093916,
+        "paired_day_ci95_pp": [
+          -9.599854355115788,
+          -2.036743531299653
+        ],
+        "slope_pp_per_month_difference": -1.4167321049729276,
+        "late_minus_early_pp_difference": -12.286247312951133
+      }
+    },
+    "no_recal_minus_ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.26806640625,
+        "diff_pp": 0.6596578025149434,
+        "paired_day_ci95_pp": [
+          -0.3378682640046314,
+          1.7044335017836407
+        ],
+        "slope_pp_per_month_difference": 0.04040570301670415,
+        "late_minus_early_pp_difference": 0.6426269867130259
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.8212890625,
+        "diff_pp": -0.14838090250502,
+        "paired_day_ci95_pp": [
+          -1.5150457156577026,
+          0.9328018608758618
+        ],
+        "slope_pp_per_month_difference": -0.1990083265758662,
+        "late_minus_early_pp_difference": -1.7701697757754715
+      }
+    },
+    "no_recal_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0341796875,
+        "diff_pp": 1.1750154607297447,
+        "paired_day_ci95_pp": [
+          0.25938898492424356,
+          2.0675920672661015
+        ],
+        "slope_pp_per_month_difference": -0.1099927364567817,
+        "late_minus_early_pp_difference": -0.7928749864233566
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.869873046875,
+        "diff_pp": 0.08728288382648113,
+        "paired_day_ci95_pp": [
+          -0.9714283952337003,
+          0.8829636699657762
+        ],
+        "slope_pp_per_month_difference": -0.15815133574415896,
+        "late_minus_early_pp_difference": -1.2253534186824027
+      }
+    },
+    "affine_corp_minus_affine_corp_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.10888671875,
+        "diff_pp": 0.5772005772005787,
+        "paired_day_ci95_pp": [
+          0.02532831975007493,
+          1.1100011384335153
+        ],
+        "slope_pp_per_month_difference": -0.059737507985948235,
+        "late_minus_early_pp_difference": -0.9123492994460918
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.134765625,
+        "diff_pp": -0.6022518984027206,
+        "paired_day_ci95_pp": [
+          -1.3035690507040536,
+          0.12998575618604874
+        ],
+        "slope_pp_per_month_difference": -0.16653025984273495,
+        "late_minus_early_pp_difference": -1.5755595552987671
+      }
+    },
+    "affine_corp_minus_so512_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.02734375,
+        "diff_pp": -1.216244073386929,
+        "paired_day_ci95_pp": [
+          -1.8680384538618169,
+          -0.44312953751642253
+        ],
+        "slope_pp_per_month_difference": 0.0016862210006839962,
+        "late_minus_early_pp_difference": 0.3258390355164522
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": -5.638474295190713,
+        "paired_day_ci95_pp": [
+          -8.108312405232823,
+          -3.5649827173385513
+        ],
+        "slope_pp_per_month_difference": -0.6920515005854655,
+        "late_minus_early_pp_difference": -5.869007681965584
+      }
+    },
+    "affine_corp_minus_so512_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.04345703125,
+        "diff_pp": -1.216244073386929,
+        "paired_day_ci95_pp": [
+          -1.963071514993344,
+          -0.3069287043557544
+        ],
+        "slope_pp_per_month_difference": -0.025784263035298904,
+        "late_minus_early_pp_difference": 0.1484377828463579
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": -6.048703849175177,
+        "paired_day_ci95_pp": [
+          -8.669921978188226,
+          -3.588695770091687
+        ],
+        "slope_pp_per_month_difference": -0.6241674268319433,
+        "late_minus_early_pp_difference": -5.443702690095151
+      }
+    },
+    "affine_corp_minus_affine_frob_matched_corp": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.6337890625,
+        "diff_pp": -0.2679859822716945,
+        "paired_day_ci95_pp": [
+          -1.136911817191317,
+          0.6410455486542472
+        ],
+        "slope_pp_per_month_difference": -0.0001390698072397667,
+        "late_minus_early_pp_difference": -0.019912385503815244
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": -4.041197521166099,
+        "paired_day_ci95_pp": [
+          -5.95548146251093,
+          -2.4657264514853128
+        ],
+        "slope_pp_per_month_difference": -0.6210117516632156,
+        "late_minus_early_pp_difference": -5.252066390175472
+      }
+    },
+    "affine_corp_minus_ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.529296875,
+        "diff_pp": -0.2679859822716963,
+        "paired_day_ci95_pp": [
+          -0.9317944993779892,
+          0.4530480186126036
+        ],
+        "slope_pp_per_month_difference": 0.1598458632390508,
+        "late_minus_early_pp_difference": 1.5766988885268347
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.15771484375,
+        "diff_pp": 1.195775508422797,
+        "paired_day_ci95_pp": [
+          -0.26437320813368814,
+          2.958265671860139
+        ],
+        "slope_pp_per_month_difference": 0.5967120267338457,
+        "late_minus_early_pp_difference": 5.26401114700019
+      }
+    },
+    "affine_corp_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.39599609375,
+        "diff_pp": 0.24737167594310494,
+        "paired_day_ci95_pp": [
+          -0.2193042636778569,
+          0.8338850393446984
+        ],
+        "slope_pp_per_month_difference": 0.009447423765564955,
+        "late_minus_early_pp_difference": 0.1411969153904522
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.135986328125,
+        "diff_pp": 1.431439294754298,
+        "paired_day_ci95_pp": [
+          -0.2428766060162598,
+          3.549351336500241
+        ],
+        "slope_pp_per_month_difference": 0.637569017565553,
+        "late_minus_early_pp_difference": 5.808827504093259
+      }
+    },
+    "affine_corp_conf_minus_so512_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00439453125,
+        "diff_pp": -1.7934446505875077,
+        "paired_day_ci95_pp": [
+          -2.6310701140738892,
+          -0.8704199526870291
+        ],
+        "slope_pp_per_month_difference": 0.06142372898663223,
+        "late_minus_early_pp_difference": 1.238188334962544
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": -5.036222396787991,
+        "paired_day_ci95_pp": [
+          -7.056768041181808,
+          -3.0932450437981593
+        ],
+        "slope_pp_per_month_difference": -0.5255212407427305,
+        "late_minus_early_pp_difference": -4.293448126666817
+      }
+    },
+    "affine_corp_conf_minus_so512_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.005859375,
+        "diff_pp": -1.7934446505875077,
+        "paired_day_ci95_pp": [
+          -2.693441928260733,
+          -0.8640281535693465
+        ],
+        "slope_pp_per_month_difference": 0.03395324495064933,
+        "late_minus_early_pp_difference": 1.0607870822924497
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0009765625,
+        "diff_pp": -5.446451950772456,
+        "paired_day_ci95_pp": [
+          -7.72364056933954,
+          -3.1229727789335784
+        ],
+        "slope_pp_per_month_difference": -0.4576371669892083,
+        "late_minus_early_pp_difference": -3.8681431347963837
+      }
+    },
+    "affine_corp_conf_minus_affine_frob_matched_corp": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.09375,
+        "diff_pp": -0.8451865594722731,
+        "paired_day_ci95_pp": [
+          -1.5206924025907314,
+          -0.06509888566677302
+        ],
+        "slope_pp_per_month_difference": 0.05959843817870847,
+        "late_minus_early_pp_difference": 0.8924369139422765
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": -3.4389456227633786,
+        "paired_day_ci95_pp": [
+          -4.819758431847738,
+          -2.1857572094467814
+        ],
+        "slope_pp_per_month_difference": -0.4544814918204807,
+        "late_minus_early_pp_difference": -3.6765068348767045
+      }
+    },
+    "affine_corp_conf_minus_ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.15625,
+        "diff_pp": -0.845186559472275,
+        "paired_day_ci95_pp": [
+          -1.74813999863113,
+          0.15432865768352827
+        ],
+        "slope_pp_per_month_difference": 0.21958337122499905,
+        "late_minus_early_pp_difference": 2.4890481879729265
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0908203125,
+        "diff_pp": 1.7980274068255175,
+        "paired_day_ci95_pp": [
+          -0.06481849366274411,
+          3.978836430595307
+        ],
+        "slope_pp_per_month_difference": 0.7632422865765807,
+        "late_minus_early_pp_difference": 6.839570702298957
+      }
+    },
+    "affine_corp_conf_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.40625,
+        "diff_pp": -0.3298289012574737,
+        "paired_day_ci95_pp": [
+          -0.8689066539896299,
+          0.3248436734370984
+        ],
+        "slope_pp_per_month_difference": 0.06918493175151319,
+        "late_minus_early_pp_difference": 1.053546214836544
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.08154296875,
+        "diff_pp": 2.0336911931570185,
+        "paired_day_ci95_pp": [
+          -0.0036803465311952624,
+          4.537633847425005
+        ],
+        "slope_pp_per_month_difference": 0.8040992774082879,
+        "late_minus_early_pp_difference": 7.384387059392026
+      }
+    },
+    "so512_unsup_minus_so512_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 1.0,
+        "diff_pp": 0.0,
+        "paired_day_ci95_pp": [
+          -0.3494981999523584,
+          0.3995152143206951
+        ],
+        "slope_pp_per_month_difference": -0.0274704840359829,
+        "late_minus_early_pp_difference": -0.17740125267009432
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.350830078125,
+        "diff_pp": -0.4102295539844645,
+        "paired_day_ci95_pp": [
+          -1.1084162603774155,
+          0.3640299498134719
+        ],
+        "slope_pp_per_month_difference": 0.06788407375352223,
+        "late_minus_early_pp_difference": 0.42530499187043347
+      }
+    },
+    "so512_unsup_minus_affine_frob_matched_corp": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.02197265625,
+        "diff_pp": 0.9482580911152346,
+        "paired_day_ci95_pp": [
+          0.24259994368250826,
+          1.7928337136070573
+        ],
+        "slope_pp_per_month_difference": -0.0018252908079237629,
+        "late_minus_early_pp_difference": -0.34575142102026746
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.006591796875,
+        "diff_pp": 1.5972767740246125,
+        "paired_day_ci95_pp": [
+          0.6959842977140436,
+          2.4760985450837305
+        ],
+        "slope_pp_per_month_difference": 0.07103974892224985,
+        "late_minus_early_pp_difference": 0.6169412917901127
+      }
+    },
+    "so512_unsup_minus_ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0419921875,
+        "diff_pp": 0.9482580911152328,
+        "paired_day_ci95_pp": [
+          0.21382713148204827,
+          1.620908484757314
+        ],
+        "slope_pp_per_month_difference": 0.15815964223836682,
+        "late_minus_early_pp_difference": 1.2508598530103825
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.001953125,
+        "diff_pp": 6.834249803613509,
+        "paired_day_ci95_pp": [
+          3.7962220639589694,
+          10.476780410763526
+        ],
+        "slope_pp_per_month_difference": 1.2887635273193112,
+        "late_minus_early_pp_difference": 11.133018828965774
+      }
+    },
+    "so512_unsup_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0009765625,
+        "diff_pp": 1.4636157493300341,
+        "paired_day_ci95_pp": [
+          0.9814927315096071,
+          1.904776538765476
+        ],
+        "slope_pp_per_month_difference": 0.007761202764880959,
+        "late_minus_early_pp_difference": -0.184642120126
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": 7.06991358994501,
+        "paired_day_ci95_pp": [
+          4.027279371411682,
+          10.937416575552048
+        ],
+        "slope_pp_per_month_difference": 1.3296205181510183,
+        "late_minus_early_pp_difference": 11.677835186058843
+      }
+    },
+    "so512_unsup_conf_minus_affine_frob_matched_corp": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.07421875,
+        "diff_pp": 0.9482580911152346,
+        "paired_day_ci95_pp": [
+          0.07179907559211027,
+          1.9215424946561412
+        ],
+        "slope_pp_per_month_difference": 0.025645193228059138,
+        "late_minus_early_pp_difference": -0.16835016835017313
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.02685546875,
+        "diff_pp": 2.0075063280090775,
+        "paired_day_ci95_pp": [
+          0.5701913028035448,
+          3.3772802528140486
+        ],
+        "slope_pp_per_month_difference": 0.003155675168727612,
+        "late_minus_early_pp_difference": 0.19163629991967923
+      }
+    },
+    "so512_unsup_conf_minus_ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.071533203125,
+        "diff_pp": 0.9482580911152328,
+        "paired_day_ci95_pp": [
+          0.07512777577130711,
+          1.7423162903874976
+        ],
+        "slope_pp_per_month_difference": 0.18563012627434972,
+        "late_minus_early_pp_difference": 1.4282611056804768
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.002197265625,
+        "diff_pp": 7.2444793575979745,
+        "paired_day_ci95_pp": [
+          3.9863569347710195,
+          10.86052704434958
+        ],
+        "slope_pp_per_month_difference": 1.220879453565789,
+        "late_minus_early_pp_difference": 10.70771383709534
+      }
+    },
+    "so512_unsup_conf_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.001953125,
+        "diff_pp": 1.4636157493300341,
+        "paired_day_ci95_pp": [
+          0.8673827137180491,
+          1.9944831089423156
+        ],
+        "slope_pp_per_month_difference": 0.03523168680086386,
+        "late_minus_early_pp_difference": -0.007240867455905686
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 7.4801431439294745,
+        "paired_day_ci95_pp": [
+          4.336687854014772,
+          11.231287608992174
+        ],
+        "slope_pp_per_month_difference": 1.261736444397496,
+        "late_minus_early_pp_difference": 11.25253019418841
+      }
+    },
+    "affine_frob_matched_corp_minus_ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 1.0,
+        "diff_pp": -1.7576814737417445e-15,
+        "paired_day_ci95_pp": [
+          -1.0141723737569277,
+          0.8074691009473668
+        ],
+        "slope_pp_per_month_difference": 0.15998493304629058,
+        "late_minus_early_pp_difference": 1.59661127403065
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.004638671875,
+        "diff_pp": 5.236973029588896,
+        "paired_day_ci95_pp": [
+          2.5257829518245054,
+          8.54540572241979
+        ],
+        "slope_pp_per_month_difference": 1.2177237783970614,
+        "late_minus_early_pp_difference": 10.516077537175661
+      }
+    },
+    "affine_frob_matched_corp_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.2001953125,
+        "diff_pp": 0.5153576582147995,
+        "paired_day_ci95_pp": [
+          -0.16390840930400266,
+          1.1826030407500971
+        ],
+        "slope_pp_per_month_difference": 0.009586493572804722,
+        "late_minus_early_pp_difference": 0.16110930089426745
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.001953125,
+        "diff_pp": 5.472636815920397,
+        "paired_day_ci95_pp": [
+          2.661588965321503,
+          9.087953067442816
+        ],
+        "slope_pp_per_month_difference": 1.2585807692287685,
+        "late_minus_early_pp_difference": 11.06089389426873
+      }
+    },
+    "ortho4x128_unsup_minus_ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.21240234375,
+        "diff_pp": 0.5153576582148013,
+        "paired_day_ci95_pp": [
+          -0.21747984476676452,
+          1.2352963885752846
+        ],
+        "slope_pp_per_month_difference": -0.15039843947348586,
+        "late_minus_early_pp_difference": -1.4355019731363825
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.467041015625,
+        "diff_pp": 0.23566378633150115,
+        "paired_day_ci95_pp": [
+          -0.33998618649060175,
+          0.903075668614532
+        ],
+        "slope_pp_per_month_difference": 0.04085699083170724,
+        "late_minus_early_pp_difference": 0.5448163570930689
+      }
+    },
+    "ortho4x128_k0_minus_affine_k0": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 1.0,
+        "diff_pp": 0.0,
+        "paired_day_ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "slope_pp_per_month_difference": 0.0,
+        "late_minus_early_pp_difference": 0.0
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 1.0,
+        "diff_pp": 0.0,
+        "paired_day_ci95_pp": [
+          0.0,
+          0.0
+        ],
+        "slope_pp_per_month_difference": 0.0,
+        "late_minus_early_pp_difference": 0.0
+      }
+    },
+    "ortho4x128_unsup_conf_minus_ortho4x128_k0": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0341796875,
+        "diff_pp": -1.1750154607297447,
+        "paired_day_ci95_pp": [
+          -2.067592067266102,
+          -0.2593889849242438
+        ],
+        "slope_pp_per_month_difference": 0.1099927364567817,
+        "late_minus_early_pp_difference": 0.7928749864233566
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.869873046875,
+        "diff_pp": -0.08728288382648113,
+        "paired_day_ci95_pp": [
+          -0.8829636699657771,
+          0.9714283952337003
+        ],
+        "slope_pp_per_month_difference": 0.15815133574415896,
+        "late_minus_early_pp_difference": 1.2253534186824027
+      }
+    },
+    "affine_corp_minus_affine_k0": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.155517578125,
+        "diff_pp": -0.9276437847866397,
+        "paired_day_ci95_pp": [
+          -1.9289193694863989,
+          0.1875491668454543
+        ],
+        "slope_pp_per_month_difference": 0.11944016022234666,
+        "late_minus_early_pp_difference": 0.9340719018138088
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.3212890625,
+        "diff_pp": 1.344156410927817,
+        "paired_day_ci95_pp": [
+          -0.8782936905146048,
+          4.29322305414802
+        ],
+        "slope_pp_per_month_difference": 0.7957203533097119,
+        "late_minus_early_pp_difference": 7.034180922775661
+      }
+    },
+    "affine_corp_conf_minus_affine_k0": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.05517578125,
+        "diff_pp": -1.5048443619872183,
+        "paired_day_ci95_pp": [
+          -2.6452419838286203,
+          -0.2681971475256448
+        ],
+        "slope_pp_per_month_difference": 0.1791776682082949,
+        "late_minus_early_pp_difference": 1.8464212012599006
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.19677734375,
+        "diff_pp": 1.9464083093305375,
+        "paired_day_ci95_pp": [
+          -0.6824953701679081,
+          5.186824025847429
+        ],
+        "slope_pp_per_month_difference": 0.9622506131524469,
+        "late_minus_early_pp_difference": 8.609740478074428
+      }
+    },
+    "ortho4x128_k5_minus_affine_k5": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.014892578125,
+        "diff_pp": 2.70047412904556,
+        "paired_day_ci95_pp": [
+          0.8640255109637822,
+          4.528932635592377
+        ],
+        "slope_pp_per_month_difference": 0.09180469776015521,
+        "late_minus_early_pp_difference": -0.18826255385394575
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.002685546875,
+        "diff_pp": 2.3959151610369194,
+        "paired_day_ci95_pp": [
+          1.1932673163399552,
+          3.509420122540859
+        ],
+        "slope_pp_per_month_difference": 0.18661669365715006,
+        "late_minus_early_pp_difference": 1.5626259453515274
+      }
+    },
+    "ortho4x128_unsup_conf_minus_ortho4x128_k5": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000732421875,
+        "diff_pp": 7.854050711193571,
+        "paired_day_ci95_pp": [
+          4.215117382073587,
+          11.17440848704101
+        ],
+        "slope_pp_per_month_difference": -0.6551085185992718,
+        "late_minus_early_pp_difference": -7.8907353100901645
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 8.689011084926246,
+        "paired_day_ci95_pp": [
+          5.889381375081652,
+          11.500585519690857
+        ],
+        "slope_pp_per_month_difference": -0.41875983313619913,
+        "late_minus_early_pp_difference": -5.563059470338359
+      }
+    },
+    "affine_corp_minus_affine_k5": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 10.801896516182236,
+        "paired_day_ci95_pp": [
+          6.515170195327194,
+          15.323307227591128
+        ],
+        "slope_pp_per_month_difference": -0.5538563970735516,
+        "late_minus_early_pp_difference": -7.937800948553658
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 12.516365540717466,
+        "paired_day_ci95_pp": [
+          9.754055582192715,
+          15.219979147917142
+        ],
+        "slope_pp_per_month_difference": 0.4054258780865039,
+        "late_minus_early_pp_difference": 1.8083939791064267
+      }
+    },
+    "affine_corp_conf_minus_affine_k5": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": 10.224695938981656,
+        "paired_day_ci95_pp": [
+          6.307885150070475,
+          14.411182932220695
+        ],
+        "slope_pp_per_month_difference": -0.4941188890876034,
+        "late_minus_early_pp_difference": -7.025451649107566
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 13.118617439120184,
+        "paired_day_ci95_pp": [
+          10.564231449669023,
+          15.780551578395034
+        ],
+        "slope_pp_per_month_difference": 0.5719561379292388,
+        "late_minus_early_pp_difference": 3.383953534405194
+      }
+    },
+    "ortho4x128_k10_minus_affine_k10": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.009521484375,
+        "diff_pp": 1.9789734075448355,
+        "paired_day_ci95_pp": [
+          0.7623703164778884,
+          3.09792543549725
+        ],
+        "slope_pp_per_month_difference": 0.059715098940530176,
+        "late_minus_early_pp_difference": 0.24256905977335919
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.0009765625,
+        "diff_pp": 1.7369293881469836,
+        "paired_day_ci95_pp": [
+          1.0303127774040814,
+          2.5274503287510797
+        ],
+        "slope_pp_per_month_difference": -0.047812329968206946,
+        "late_minus_early_pp_difference": -0.3915514842943182
+      }
+    },
+    "ortho4x128_unsup_conf_minus_ortho4x128_k10": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": 13.399299113584828,
+        "paired_day_ci95_pp": [
+          8.035890329856443,
+          19.149529996075604
+        ],
+        "slope_pp_per_month_difference": -0.7076843663462269,
+        "late_minus_early_pp_difference": -9.293653379674879
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 13.934712402897791,
+        "paired_day_ci95_pp": [
+          10.166547340231997,
+          18.070971249462946
+        ],
+        "slope_pp_per_month_difference": -0.3678354509228753,
+        "late_minus_early_pp_difference": -5.837229426904642
+      }
+    },
+    "affine_corp_minus_affine_k10": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 15.625644197072772,
+        "paired_day_ci95_pp": [
+          9.584063009865483,
+          22.13118148185861
+        ],
+        "slope_pp_per_month_difference": -0.6385218436401318,
+        "late_minus_early_pp_difference": -8.909887404511068
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 17.103081085799076,
+        "paired_day_ci95_pp": [
+          13.852574157425503,
+          20.45166401184512
+        ],
+        "slope_pp_per_month_difference": 0.22192123667447072,
+        "late_minus_early_pp_difference": -0.4199534071057016
+      }
+    },
+    "affine_corp_conf_minus_affine_k10": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 15.04844361987219,
+        "paired_day_ci95_pp": [
+          9.255577416579095,
+          21.25428312270829
+        ],
+        "slope_pp_per_month_difference": -0.5787843356541835,
+        "late_minus_early_pp_difference": -7.997538105064976
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 17.705332984201796,
+        "paired_day_ci95_pp": [
+          14.731974224455454,
+          20.851292383562782
+        ],
+        "slope_pp_per_month_difference": 0.3884514965172057,
+        "late_minus_early_pp_difference": 1.1556061481930655
+      }
+    },
+    "ortho4x128_k20_minus_affine_k20": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00341796875,
+        "diff_pp": 2.6386312100597826,
+        "paired_day_ci95_pp": [
+          1.2926561852531901,
+          4.036860629733616
+        ],
+        "slope_pp_per_month_difference": -0.04133259329585259,
+        "late_minus_early_pp_difference": -1.7758227435646745
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.002197265625,
+        "diff_pp": 2.221349393383957,
+        "paired_day_ci95_pp": [
+          1.2855911020497919,
+          3.108977736518132
+        ],
+        "slope_pp_per_month_difference": 0.10676973544051438,
+        "late_minus_early_pp_difference": 0.07759920595339054
+      }
+    },
+    "ortho4x128_unsup_conf_minus_ortho4x128_k20": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": 18.800247371675937,
+        "paired_day_ci95_pp": [
+          12.506071232732776,
+          24.729441002091555
+        ],
+        "slope_pp_per_month_difference": -1.0063802955102867,
+        "late_minus_early_pp_difference": -10.911987256073274
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 18.15483983590818,
+        "paired_day_ci95_pp": [
+          14.039527588736096,
+          22.280125221285505
+        ],
+        "slope_pp_per_month_difference": -0.5818783268609021,
+        "late_minus_early_pp_difference": -7.147194811401782
+      }
+    },
+    "affine_corp_minus_affine_k20": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 21.68625025767883,
+        "paired_day_ci95_pp": [
+          14.86402223613786,
+          28.523887250153102
+        ],
+        "slope_pp_per_month_difference": -1.0382654650405745,
+        "late_minus_early_pp_difference": -12.546613084247497
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 21.807628524046436,
+        "paired_day_ci95_pp": [
+          17.93327663284625,
+          25.630417973197176
+        ],
+        "slope_pp_per_month_difference": 0.1624604261451652,
+        "late_minus_early_pp_difference": -1.2607681013551328
+      }
+    },
+    "affine_corp_conf_minus_affine_k20": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 21.109049680478254,
+        "paired_day_ci95_pp": [
+          14.651200613405528,
+          27.599170173664167
+        ],
+        "slope_pp_per_month_difference": -0.9785279570546261,
+        "late_minus_early_pp_difference": -11.634263784801405
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 22.409880422449156,
+        "paired_day_ci95_pp": [
+          18.834616677463224,
+          25.952760405446963
+        ],
+        "slope_pp_per_month_difference": 0.32899068598790016,
+        "late_minus_early_pp_difference": 0.3147914539436343
+      }
+    },
+    "ortho4x128_k50_minus_affine_k50": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.016845703125,
+        "diff_pp": 2.9478458049886607,
+        "paired_day_ci95_pp": [
+          1.1373923778171666,
+          4.302407929640473
+        ],
+        "slope_pp_per_month_difference": -0.2520230094036384,
+        "late_minus_early_pp_difference": -2.175880670504327
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.00048828125,
+        "diff_pp": 2.4482848913328086,
+        "paired_day_ci95_pp": [
+          1.6279694762795502,
+          3.3744072416890694
+        ],
+        "slope_pp_per_month_difference": -0.11302724975883383,
+        "late_minus_early_pp_difference": -0.9942685042453121
+      }
+    },
+    "ortho4x128_unsup_conf_minus_ortho4x128_k50": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 24.304267161410017,
+        "paired_day_ci95_pp": [
+          16.287375727681635,
+          31.931030671345148
+        ],
+        "slope_pp_per_month_difference": -0.9811541498012235,
+        "late_minus_early_pp_difference": -11.628833134209486
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 22.44479357597975,
+        "paired_day_ci95_pp": [
+          17.41441218921242,
+          27.394830321815263
+        ],
+        "slope_pp_per_month_difference": -0.4932312777117952,
+        "late_minus_early_pp_difference": -6.393808964814809
+      }
+    },
+    "affine_corp_minus_affine_k50": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 27.499484642341788,
+        "paired_day_ci95_pp": [
+          18.882473119592987,
+          35.66187358623056
+        ],
+        "slope_pp_per_month_difference": -1.223729735439297,
+        "late_minus_early_pp_difference": -13.663516889323361
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 26.32451776206686,
+        "paired_day_ci95_pp": [
+          22.167745262530772,
+          30.326105652014583
+        ],
+        "slope_pp_per_month_difference": 0.031310490094923926,
+        "late_minus_early_pp_difference": -1.5792499649668628
+      }
+    },
+    "affine_corp_conf_minus_affine_k50": {
+      "lm_ctc_wer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 26.92228406514121,
+        "paired_day_ci95_pp": [
+          18.596604165836784,
+          34.782711277430366
+        ],
+        "slope_pp_per_month_difference": -1.1639922274533487,
+        "late_minus_early_pp_difference": -12.75116758987727
+      },
+      "greedy_cer": {
+        "n_days": 13,
+        "n_boot": 10000,
+        "sign_patterns": 8192,
+        "p_two_sided": 0.000244140625,
+        "diff_pp": 26.92676966046958,
+        "paired_day_ci95_pp": [
+          22.976570124161352,
+          30.664164294288653
+        ],
+        "slope_pp_per_month_difference": 0.19784074993765888,
+        "late_minus_early_pp_difference": -0.00369040966809564
+      }
+    }
+  },
+  "drift": {
+    "no_recal": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 96.72232529375387,
+        "early_pct": 95.60117302052785,
+        "late_pct": 98.65319865319866,
+        "late_minus_early_pp": 3.052025632670805,
+        "slope_pp_per_month": 0.3273484875415284,
+        "early_slope_pp_per_month": 1.5560412605761615,
+        "late_slope_pp_per_month": -0.5971106788488387
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 70.84315265776381,
+        "early_pct": 68.83170782319984,
+        "late_pct": 74.28166016317843,
+        "late_minus_early_pp": 5.449952339978594,
+        "slope_pp_per_month": 0.6722967502928616,
+        "early_slope_pp_per_month": 1.844156168735211,
+        "late_slope_pp_per_month": 0.2584782314862363
+      }
+    },
+    "affine_corp": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 95.79468150896724,
+        "early_pct": 94.3304007820137,
+        "late_pct": 98.31649831649831,
+        "late_minus_early_pp": 3.986097534484614,
+        "slope_pp_per_month": 0.44678864776387506,
+        "early_slope_pp_per_month": 1.4469753995463237,
+        "late_slope_pp_per_month": -0.11478697406698792
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 72.18730906869163,
+        "early_pct": 67.57971916718544,
+        "late_pct": 80.0638524299397,
+        "late_minus_early_pp": 12.484133262754256,
+        "slope_pp_per_month": 1.4680171036025735,
+        "early_slope_pp_per_month": 1.637165382994367,
+        "late_slope_pp_per_month": 1.6954086888914037
+      }
+    },
+    "affine_corp_conf": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 95.21748093176664,
+        "early_pct": 93.4180514825676,
+        "late_pct": 98.31649831649831,
+        "late_minus_early_pp": 4.898446833930706,
+        "slope_pp_per_month": 0.5065261557498233,
+        "early_slope_pp_per_month": 1.358792976093307,
+        "late_slope_pp_per_month": -0.42343998570890756
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 72.78956096709433,
+        "early_pct": 67.60047036037905,
+        "late_pct": 81.66016317843207,
+        "late_minus_early_pp": 14.059692818053023,
+        "slope_pp_per_month": 1.6345473634453085,
+        "early_slope_pp_per_month": 1.5258550267483515,
+        "late_slope_pp_per_month": 1.9849336225066803
+      }
+    },
+    "so512_unsup": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 97.01092558235415,
+        "early_pct": 95.66634082763116,
+        "late_pct": 99.32659932659932,
+        "late_minus_early_pp": 3.6602584989681617,
+        "slope_pp_per_month": 0.44510242676319106,
+        "early_slope_pp_per_month": 1.455731876144725,
+        "late_slope_pp_per_month": -0.006954239080459029
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 77.82578336388234,
+        "early_pct": 71.05208549491596,
+        "late_pct": 89.4052264396358,
+        "late_minus_early_pp": 18.35314094471984,
+        "slope_pp_per_month": 2.160068604188039,
+        "early_slope_pp_per_month": 2.8191413957204,
+        "late_slope_pp_per_month": 2.3846954191992253
+      }
+    },
+    "so512_unsup_conf": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 97.01092558235416,
+        "early_pct": 95.60117302052785,
+        "late_pct": 99.43883277216611,
+        "late_minus_early_pp": 3.837659751638256,
+        "slope_pp_per_month": 0.47257291079917396,
+        "early_slope_pp_per_month": 1.6963197053204437,
+        "late_slope_pp_per_month": -0.10354846025179229
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 78.23601291786682,
+        "early_pct": 71.61928477554127,
+        "late_pct": 89.54712072839068,
+        "late_minus_early_pp": 17.927835952849406,
+        "slope_pp_per_month": 2.092184530434517,
+        "early_slope_pp_per_month": 3.2769010153635665,
+        "late_slope_pp_per_month": 1.3626754536695866
+      }
+    },
+    "affine_frob_matched_corp": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 96.06266749123891,
+        "early_pct": 94.59107201042684,
+        "late_pct": 98.59708193041527,
+        "late_minus_early_pp": 4.006009919988429,
+        "slope_pp_per_month": 0.4469277175711148,
+        "early_slope_pp_per_month": 1.1632797891798459,
+        "late_slope_pp_per_month": -0.22607964599231128
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 76.22850658985773,
+        "early_pct": 69.6825067441378,
+        "late_pct": 87.41870639706752,
+        "late_minus_early_pp": 17.736199652929727,
+        "slope_pp_per_month": 2.089028855265789,
+        "early_slope_pp_per_month": 2.2808378927963253,
+        "late_slope_pp_per_month": 2.595314848270805
+      }
+    },
+    "ortho4x128_unsup": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 96.06266749123894,
+        "early_pct": 95.17758227435647,
+        "late_pct": 97.58698092031425,
+        "late_minus_early_pp": 2.409398645957779,
+        "slope_pp_per_month": 0.28694278452482425,
+        "early_slope_pp_per_month": 1.390881578027141,
+        "late_slope_pp_per_month": -0.12773656065132782
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 70.99153356026883,
+        "early_pct": 68.32676212215536,
+        "late_pct": 75.54688423790942,
+        "late_minus_early_pp": 7.220122115754066,
+        "slope_pp_per_month": 0.8713050768687278,
+        "early_slope_pp_per_month": 1.6123847279526666,
+        "late_slope_pp_per_month": 1.2785350931643615
+      }
+    },
+    "ortho4x128_unsup_conf": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 95.54730983302412,
+        "early_pct": 94.13489736070382,
+        "late_pct": 97.97979797979798,
+        "late_minus_early_pp": 3.8449006190941617,
+        "slope_pp_per_month": 0.4373412239983101,
+        "early_slope_pp_per_month": 1.5114196823894646,
+        "late_slope_pp_per_month": -0.7368836146135
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 70.75586977393732,
+        "early_pct": 68.29217680016602,
+        "late_pct": 74.96748255882702,
+        "late_minus_early_pp": 6.675305758660997,
+        "slope_pp_per_month": 0.8304480860370206,
+        "early_slope_pp_per_month": 1.9225342730510118,
+        "late_slope_pp_per_month": 0.9565715100753209
+      }
+    },
+    "ortho4x128_k0": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 96.72232529375387,
+        "early_pct": 95.60117302052785,
+        "late_pct": 98.65319865319866,
+        "late_minus_early_pp": 3.052025632670805,
+        "slope_pp_per_month": 0.3273484875415284,
+        "early_slope_pp_per_month": 1.5560412605761615,
+        "late_slope_pp_per_month": -0.5971106788488387
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 70.84315265776381,
+        "early_pct": 68.83170782319984,
+        "late_pct": 74.28166016317843,
+        "late_minus_early_pp": 5.449952339978594,
+        "slope_pp_per_month": 0.6722967502928616,
+        "early_slope_pp_per_month": 1.844156168735211,
+        "late_slope_pp_per_month": 0.2584782314862363
+      }
+    },
+    "affine_k0": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 96.72232529375387,
+        "early_pct": 95.60117302052785,
+        "late_pct": 98.65319865319866,
+        "late_minus_early_pp": 3.052025632670805,
+        "slope_pp_per_month": 0.3273484875415284,
+        "early_slope_pp_per_month": 1.5560412605761615,
+        "late_slope_pp_per_month": -0.5971106788488387
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 70.84315265776381,
+        "early_pct": 68.83170782319984,
+        "late_pct": 74.28166016317843,
+        "late_minus_early_pp": 5.449952339978594,
+        "slope_pp_per_month": 0.6722967502928616,
+        "early_slope_pp_per_month": 1.844156168735211,
+        "late_slope_pp_per_month": 0.2584782314862363
+      }
+    },
+    "ortho4x128_k5": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 87.69325912183055,
+        "early_pct": 83.3822091886608,
+        "late_pct": 95.11784511784512,
+        "late_minus_early_pp": 11.735635929184326,
+        "slope_pp_per_month": 1.0924497425975819,
+        "early_slope_pp_per_month": 0.46275955220529597,
+        "late_slope_pp_per_month": -0.9069196013367152
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 62.066858689011084,
+        "early_pct": 57.549975790274615,
+        "late_pct": 69.78834101927397,
+        "late_minus_early_pp": 12.238365228999356,
+        "slope_pp_per_month": 1.2492079191732197,
+        "early_slope_pp_per_month": 0.5424818372780404,
+        "late_slope_pp_per_month": -0.15205623614900518
+      }
+    },
+    "affine_k5": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 84.99278499278498,
+        "early_pct": 80.61257738677092,
+        "late_pct": 92.5364758698092,
+        "late_minus_early_pp": 11.923898483038272,
+        "slope_pp_per_month": 1.0006450448374267,
+        "early_slope_pp_per_month": -0.7813671962019267,
+        "late_slope_pp_per_month": -2.197524208200503
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 59.67094352797417,
+        "early_pct": 55.73078785363491,
+        "late_pct": 66.40652713728274,
+        "late_minus_early_pp": 10.675739283647829,
+        "slope_pp_per_month": 1.0625912255160697,
+        "early_slope_pp_per_month": -0.2948172434025826,
+        "late_slope_pp_per_month": -0.1922984979800451
+      }
+    },
+    "ortho4x128_k10": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 82.14801071943928,
+        "early_pct": 77.32160312805475,
+        "late_pct": 90.46015712682379,
+        "late_minus_early_pp": 13.13855399876904,
+        "slope_pp_per_month": 1.145025590344537,
+        "early_slope_pp_per_month": -1.7315384235595532,
+        "late_slope_pp_per_month": -1.5900027547355162
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 56.82115737103954,
+        "early_pct": 52.20308501072145,
+        "late_pct": 64.71562019628709,
+        "late_minus_early_pp": 12.512535185565639,
+        "slope_pp_per_month": 1.1982835369598959,
+        "early_slope_pp_per_month": -0.4981633052557139,
+        "late_slope_pp_per_month": -1.136292832495838
+      }
+    },
+    "affine_k10": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 80.16903731189446,
+        "early_pct": 75.43173672205931,
+        "late_pct": 88.327721661055,
+        "late_minus_early_pp": 12.895984938995682,
+        "slope_pp_per_month": 1.0853104914040068,
+        "early_slope_pp_per_month": -2.2857268165580344,
+        "late_slope_pp_per_month": -1.550649468526539
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 55.08422798289256,
+        "early_pct": 50.32164349450093,
+        "late_pct": 63.22573016436089,
+        "late_minus_early_pp": 12.904086669859957,
+        "slope_pp_per_month": 1.2460958669281028,
+        "early_slope_pp_per_month": -0.7782114157346203,
+        "late_slope_pp_per_month": -0.8323152543626642
+      }
+    },
+    "ortho4x128_k20": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 76.7470624613482,
+        "early_pct": 71.32616487455198,
+        "late_pct": 86.08305274971941,
+        "late_minus_early_pp": 14.756887875167436,
+        "slope_pp_per_month": 1.4437215195085968,
+        "early_slope_pp_per_month": -0.8137150741390616,
+        "late_slope_pp_per_month": -0.6705262907376862
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 52.60102993802916,
+        "early_pct": 47.49948122017016,
+        "late_pct": 61.32198179023294,
+        "late_minus_early_pp": 13.822500570062779,
+        "slope_pp_per_month": 1.4123264128979227,
+        "early_slope_pp_per_month": -0.26143104213687846,
+        "late_slope_pp_per_month": -1.216808642499485
+      }
+    },
+    "affine_k20": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 74.1084312512884,
+        "early_pct": 68.03519061583579,
+        "late_pct": 84.5679012345679,
+        "late_minus_early_pp": 16.53271061873211,
+        "slope_pp_per_month": 1.4850541128044494,
+        "early_slope_pp_per_month": -1.7514057969241257,
+        "late_slope_pp_per_month": -2.0651839597047754
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 50.379680544645204,
+        "early_pct": 45.30677180604552,
+        "late_pct": 59.051673170154906,
+        "late_minus_early_pp": 13.744901364109388,
+        "slope_pp_per_month": 1.3055566774574083,
+        "early_slope_pp_per_month": -1.0179069284563986,
+        "late_slope_pp_per_month": -1.8131394022550502
+      }
+    },
+    "ortho4x128_k50": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 71.24304267161412,
+        "early_pct": 65.55881394591073,
+        "late_pct": 81.03254769921438,
+        "late_minus_early_pp": 15.473733753303648,
+        "slope_pp_per_month": 1.4184953737995336,
+        "early_slope_pp_per_month": -1.568607008421431,
+        "late_slope_pp_per_month": -2.648234577331779
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 48.31107619795758,
+        "early_pct": 43.487583869405825,
+        "late_pct": 56.55669859288163,
+        "late_minus_early_pp": 13.069114723475806,
+        "slope_pp_per_month": 1.3236793637488158,
+        "early_slope_pp_per_month": -0.6938059789875193,
+        "late_slope_pp_per_month": -1.393135777764309
+      }
+    },
+    "affine_k50": {
+      "lm_ctc_wer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 68.29519686662543,
+        "early_pct": 61.811665037471485,
+        "late_pct": 79.46127946127946,
+        "late_minus_early_pp": 17.649614423807975,
+        "slope_pp_per_month": 1.670518383203172,
+        "early_slope_pp_per_month": -2.254165347554659,
+        "late_slope_pp_per_month": -0.7084434677993526
+      },
+      "greedy_cer": {
+        "early_days": [
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "late_days": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "corpus_pct": 45.862791306624764,
+        "early_pct": 40.67233865947292,
+        "late_pct": 54.73572188719404,
+        "late_minus_early_pp": 14.063383227721118,
+        "slope_pp_per_month": 1.4367066135076496,
+        "early_slope_pp_per_month": -1.1509365275550538,
+        "late_slope_pp_per_month": -0.5832937491566058
+      }
+    }
+  },
+  "estimand": "corpus percentage-point difference after averaging seed errors within day",
+  "inference": "two-sided exact within-day swaps and percentile bootstrap over paired physical days",
+  "drift_periods": "early before elapsed calendar month 15, late from month 15",
+  "schema_version": 1,
+  "elapsed_seconds": 1650.7664313900004,
+  "peak_allocated_mib": 2067.46630859375
+}
