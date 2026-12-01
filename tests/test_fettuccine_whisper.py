@@ -1,5 +1,6 @@
 """Offline CPU checks of the model, cache lock, and real CLI training/benchmark entry points."""
 import copy
+import csv
 import json
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ import analyze_stage2_predictions
 import eval_fettuccine_recal as bench
 import train_fettuccine_whisper as train_cli
 from bit_experiments import fettuccine_data as fd
-from bit_experiments.fettuccine_whisper import AdamWTwoStage, CONDITIONS, Decode, FettuccineWhisper, NeuralAdapter
+from bit_experiments.fettuccine_whisper import AdamWTwoStage, CONDITIONS, Decode, FettuccineWhisper, InputRecalibration, NeuralAdapter
 from bit_experiments.paper_metrics import load_predictions_csv
 
 
@@ -72,15 +73,25 @@ def test_trainable_parameters_and_updates(condition):
     model = small()
     model.configure(condition)
     trainable = {n for n, p in model.named_parameters() if p.requires_grad}
-    if condition == "fettuccine_finetune":
-        lora = {f"whisper.model.encoder.layers.0.self_attn.{proj}.{ab}.weight"
-                for proj in ("q_proj", "k_proj", "v_proj", "out_proj") for ab in ("a", "b")}
+    x = torch.randn(3, 512)
+    with torch.autocast("cpu", dtype=torch.bfloat16):
+        y = model.pre_adapter(x)
+    assert torch.equal(x, y) and y.dtype == torch.float32
+    lora = {f"whisper.model.encoder.layers.0.self_attn.{proj}.{ab}.weight"
+            for proj in ("q_proj", "k_proj", "v_proj", "out_proj") for ab in ("a", "b")}
+    if condition in ("fettuccine_finetune", "fettuccine_seq_finetune", "prev_session_zero_shot"):
         assert trainable == lora | {"adapter." + n for n, _ in model.adapter.named_parameters()}
+    elif condition == "lora_only":
+        assert trainable == lora
+    elif condition in ("zero_shot", "closed_form_shift_scale"):
+        assert not trainable
+        return
     else:
         assert trainable == {"pre_adapter." + n for n, _ in model.pre_adapter.named_parameters()}
         count = sum(p.numel() for p in model.pre_adapter.parameters())
         assert count == {"shift_scale": 1024, "affine": 262656, "ortho4x128": 65536,
-                         "shift_scale_ortho4x128": 66560}[condition]
+                         "shift_scale_ortho4x128": 66560, "so512": 262144, "shift_scale_so512": 263168,
+                         "lowrank_affine": 33280, "block_affine4x128": 66048}[condition.removesuffix("_shuffled")]
     before = {n: p.detach().clone() for n, p in model.named_parameters()}
     optimizer = bench.optimizer_for(model, 8e-4)
     fd.train_batch(model, optimizer, [torch.randn(31, 512)], [[1, 3]], [4, 5], 1, torch.device("cpu"))
@@ -156,7 +167,7 @@ def test_unsup_reference_isolation_and_gate(tmp_path, monkeypatch):
             assert earlier == [3, 4] and score == [2]
             used = bench.adapt_online(model, bench.optimizer_for(model, .001), tr.spikes, earlier,
                                       tokenizer, args, torch.device("cpu"))
-            assert used == [3]
+            assert used.accepted == {3: [1]} and used.training_pairs == [(3, 3)]
         return model.pre_adapter.skew_raw.detach().clone()
     first = adapt()
     with h5py.File(path, "r+") as f:
@@ -233,16 +244,41 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
     destination = tmp_path / "results"
     opts = bench.parser().parse_args(["--cache", str(path), "--checkpoint", str(out / "BEST.pt"),
             "--out", str(destination), "--device", "cpu", "--seeds", "42", "--budgets", "0", "1",
-            "--adapt-epochs", "1", "--max-tokens", "2", "--n-boot", "100"])
+            "--conditions", "fettuccine_finetune", "ortho4x128", "affine", "zero_shot", "closed_form_shift_scale",
+            "--lr-map", '{"affine": 0.003, "ortho4x128": 0.001}', "--regimes", "supervised",
+            "--adapt-epochs", "5", "--max-tokens", "2", "--n-boot", "100"])
+    effective_rates = {}
+    real_fit = bench.fit_supervised
+    def record_rate(model, tokenizer, train, ids, args, *rest):
+        effective_rates[model.condition] = args.lr
+        return real_fit(model, tokenizer, train, ids, args, *rest)
+    monkeypatch.setattr(bench, "fit_supervised", record_rate)
     pooled = bench.run(opts)
-    assert len(pooled) == 15 and all(r["trials"] == 2 for r in pooled)
+    assert effective_rates == {"fettuccine_finetune": .0008, "affine": .003, "ortho4x128": .001}
+    assert len(pooled) == 10 and all(r["trials"] == 2 for r in pooled)
     comparisons = json.loads((destination / "paired_comparisons.json").read_text())
-    assert len(comparisons) == 22 and all(r["days"] == 2 for r in comparisons)
+    assert comparisons and all(r["days"] == 2 for r in comparisons)
     for row in comparisons:
         if row["regime"] == "supervised" and row["k"] == "0":
             assert row["wer"]["ci95"] == [0., 0.] and row["wer"]["sign_flip_p"] == 1.
     pred = load_predictions_csv(destination / "ortho4x128/k1/s42/val_greedy_real.csv")
     assert pred.trial_ids == (2, 0)
+    curves = json.loads((destination / "finetune_curves.json").read_text())
+    assert [(r["day"], r["epoch"]) for r in curves["epochs"]] == [(1, 5), (2, 5)]
+    assert curves["oracle_best"] == curves["epochs"]
+    import eval_polar_and_raw_drift as polar
+    polar_out = tmp_path / "polar"
+    polar.run(polar.parser().parse_args(["--parts", "polar", "--val-only", "--out", str(polar_out),
+              "--checkpoint", str(out / "BEST.pt"), "--t15-cache", str(path), "--max-tokens", "2",
+              "--affine", str(destination / "affine/k1/s42/day1.pt")]))
+    result, = json.loads((polar_out / "polar_wer.json").read_text())
+    assert set(result["scores"]) == {"zero_shot", "affine", "orthogonal", "symmetric", "block_so"}
+    with (destination / "per_session.csv").open() as f:
+        session_rows = list(csv.DictReader(f))
+    for name, k in (("zero_shot", "0"), ("affine", "1")):
+        expected = next(r for r in session_rows if r["method"] == name and r["k"] == k and r["day"] == "1")
+        assert result["scores"][name]["wer"] == float(expected["wer"])
+
 
 def test_base_architecture_counts_and_positions():
     cfg = WhisperConfig(vocab_size=51864, d_model=512, encoder_layers=6, decoder_layers=6,
@@ -283,7 +319,8 @@ def test_real_session_mapping_agrees_with_paper2_cohort():
 
 
 @pytest.mark.parametrize("condition", ["fettuccine_finetune", "ortho4x128"])
-def test_online_session_carry_with_real_greedy_tokens(tmp_path, condition, monkeypatch):
+@pytest.mark.parametrize("regime", ["unsup_reset", "unsup_carry"])
+def test_online_session_carry_with_real_greedy_tokens(tmp_path, condition, regime, monkeypatch):
     path = tmp_path / "cache.h5"
     make_cache(path)
     model = small()
@@ -315,9 +352,10 @@ def test_online_session_carry_with_real_greedy_tokens(tmp_path, condition, monke
             train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")
             days = {d: fd.calibration_pool(train, val, d) for d in (1, 2)}
             _, sessions = bench.score_sessions(model, state, tokenizer, train, val, days, condition,
-                                               "unsup", "0", 42, opts)
+                                               regime, "0", 42, opts)
         assert [r["n_adaptation_trials"] for r in sessions] == [2, 1]
-        assert torch.equal(snapshots[0][1], snapshots[1][0])
+        assert all(r["pseudo_label_wer"] is not None for r in sessions)
+        assert torch.equal(snapshots[0][1] if regime == "unsup_carry" else snapshots[0][0], snapshots[1][0])
         return {n: p.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
 
     first = run("first")
@@ -330,3 +368,194 @@ def test_online_session_carry_with_real_greedy_tokens(tmp_path, condition, monke
         assert any(not torch.equal(w, state[k]) for k, w in first.items())
     else:
         assert first["pre_adapter.skew_raw"].count_nonzero()
+
+
+def test_load_actual_legacy_serialization(tmp_path):
+    # Exported with git show 0b58363:{fettuccine_data.py,fettuccine_whisper.py}, four two-channel widths.
+    state = torch.load(ROOT / "tests/fixtures/fettuccine_0b58363_tiny.pt", weights_only=True)
+    model = FettuccineWhisper(backbone(), widths=(2, 2, 2, 2))
+    path = tmp_path / "cache.h5"
+    make_cache(path)
+    with h5py.File(path) as cache:
+        fd.verify_manifest(fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val"), state["manifest"])
+    for arm in CONDITIONS:
+        model.configure(arm)
+        fd.restore(model, state["model"])
+        actual = fd.learned_state(model)
+        assert actual.keys() == state["model"].keys()
+        assert all(torch.equal(actual[k], v) for k, v in state["model"].items())
+
+
+@pytest.mark.parametrize("condition", CONDITIONS)
+def test_adaptation_augment_toggle(condition):
+    model = small()
+    for mode in ("off", "on", "auto"):
+        model.configure(condition, adapt_augment=mode)
+        model.train()
+        assert model.augment.training == (mode == "on" or mode == "auto" and condition in
+                                          ("lora_only", "fettuccine_seq_finetune", "fettuccine_finetune"))
+        x = torch.randn(2, 10, 512)
+        if not model.augment.training:
+            assert torch.equal(model.augment(x), model.augment(x))
+        model.eval()
+        assert not model.augment.training
+
+
+def test_wire_shuffle_and_full_rotation():
+    layer = InputRecalibration("ortho4x128_shuffled", shuffle_seed=23)
+    order = layer.order.reshape(4, 128)
+    assert torch.equal(order[:, :64] + 256, order[:, 64:])
+    assert len(order.flatten().unique()) == 512
+    assert torch.equal(layer.order, InputRecalibration("shift_scale_ortho4x128_shuffled", 23).order)
+    assert not torch.equal(layer.order, InputRecalibration("ortho4x128_shuffled", 24).order)
+    with torch.no_grad():
+        for layer in (layer, InputRecalibration("so512")):
+            layer.skew_raw.normal_(0, .04)
+            a = layer(torch.eye(512))
+            assert torch.linalg.norm(a.double().T @ a.double() - torch.eye(512)) < 1e-5
+            assert torch.linalg.slogdet(a).sign == 1
+            if hasattr(layer, "order"):
+                groups = layer.inverse // 128
+                assert not a[groups[:, None] != groups].count_nonzero()
+
+
+def test_closed_form_moments_and_shrinkage(tmp_path):
+    layer = InputRecalibration("closed_form_shift_scale")
+    source = torch.tensor([-1., 0., 1.]).reshape(3, 1).repeat(1, 512)
+    source = source * torch.linspace(1., 2., 512) + 2
+    stats = source.mean(0), source.std(0, unbiased=False)
+    target = torch.zeros(512), torch.ones(512)
+    layer.match_moments(stats, target, 3, 0.)
+    y = layer(source)
+    torch.testing.assert_close(y.mean(0), target[0], atol=1e-6, rtol=0)
+    torch.testing.assert_close(y.std(0, unbiased=False), target[1])
+    layer.match_moments((stats[0], torch.zeros(512)), target, 1)
+    assert layer.delta_gain.abs().max() < .1
+    layer.match_moments(stats, target, 0)
+    torch.testing.assert_close(layer(source), source)
+    path = tmp_path / "cache.h5"
+    make_cache(path)
+    with h5py.File(path) as f:
+        train = fd.CacheSplit(f, "train")
+        historical = torch.cat([train.spikes(i) for i in [1, 2]])
+        mu, sd = fd.channel_moments(train, [1, 2])
+        torch.testing.assert_close(mu, historical.mean(0))
+        torch.testing.assert_close(sd, historical.std(0, unbiased=False))
+
+
+def test_prefix_uses_physical_trial_order_and_random_subsets(tmp_path):
+    path = tmp_path / "cache.h5"
+    make_cache(path)
+    with h5py.File(path, "r+") as f:
+        f["train/block"][2:5] = [0, 0, 0]
+        f["train/trial_num"] = [1, 2, 9, 5, 2, 1, 2]
+        pool, _ = fd.calibration_pool(fd.CacheSplit(f, "train"), fd.CacheSplit(f, "val"), 1)
+        assert pool == [4, 3, 2]
+        for seed in (42, 43):
+            assert fd.select_budget(pool, "2", seed, 1) == [4, 3]
+        pool = list(range(40))
+        five = fd.select_budget(pool, "5", 42, 1, "random")
+        assert five != pool[:5] and set(five) <= set(fd.select_budget(pool, "10", 42, 1, "random"))
+
+
+def test_cohorts_and_common_budget_sign_flips():
+    with (ROOT / "tests/fixtures/fettuccine_t15_sessions.csv").open() as f:
+        fixture = list(csv.DictReader(f))
+    split = dict(past=list(range(34)), dates={r["day_idx"]: r["date"] for r in fixture})
+    cohorts = {c: set(fd.cohort_days(split, c)) for c in ("all_future", "fettuccine5", "tail2025")}
+    assert [len(c) for c in cohorts.values()] == [11, 5, 6]
+    common = {int(r["day_idx"]) for r in fixture[34:] if int(r["train_trials_before_first_val_block"]) >= 20}
+    assert common == cohorts["all_future"] - {41}
+    ref = [dict(day=d, trial_id=d, ref="a", hyp="a") for d in sorted(cohorts["all_future"])]
+    arms = {c: {42: ref} for c in CONDITIONS}
+    arms["shift_scale_ortho4x128"] = {42: [r | {"hyp": "b"} for r in ref]}
+    comparisons = []
+    bench.report_runs(arms, cohorts, common, "supervised", "5", SimpleNamespace(n_boot=10), [], comparisons)
+    anchor = [r for r in comparisons if r["candidate"] == "shift_scale_ortho4x128" and r["cohort"] == "all_future"]
+    assert {r["baseline"] for r in anchor} == set(CONDITIONS) - {"shift_scale_ortho4x128"}
+    for row in anchor:
+        n = 10 if row["day_scope"] == "common_budgets" else 11
+        assert row["days"] == n and row["sign_flip_patterns"] == 2**n
+        assert row["wer"]["sign_flip_p"] == 2 / 2**n
+
+
+def test_prev_and_sequential_use_earlier_sessions(tmp_path, monkeypatch):
+    path = tmp_path / "cache.h5"
+    make_cache(path)
+    model = small()
+    state = fd.learned_state(model)
+    logs = []
+    def fit(m, tokenizer, train, ids, args, seed, day, device, on_epoch):
+        p = m.adapter.project.weight
+        logs.append((day, list(ids), torch.equal(p, state["adapter.project.weight"])))
+        with torch.no_grad():
+            p.add_(1)
+    monkeypatch.setattr(bench, "fit_supervised", fit)
+    opts = SimpleNamespace(out=tmp_path, split="val", selection_mode="prefix", micro_batch_size=1, max_tokens=2)
+    tok = SimpleNamespace(prefix_tokens=[4, 5], decode=lambda ids: "a")
+    with h5py.File(path) as f:
+        tr, val = fd.CacheSplit(f, "train"), fd.CacheSplit(f, "val")
+        pools = {d: fd.calibration_pool(tr, val, d) for d in (1, 2)}
+        for arm in ("prev_session_zero_shot", "fettuccine_seq_finetune"):
+            bench.score_sessions(model, state, tok, tr, val, pools, arm, "supervised", "1", 42, opts)
+    assert logs == [(0, [0, 1], True), (1, [3, 4], True), (1, [3], True), (2, [5], False)]
+
+
+def test_unsup_shuffle_pairs_are_causal_and_deranged(monkeypatch):
+    model = small()
+    opts = SimpleNamespace(batch_size=3, micro_batch_size=2, shuffle=True, shuffle_seed=73, max_tokens=2,
+                           confidence=-1.)
+    monkeypatch.setattr(model, "greedy", lambda xs, *args: [Decode([int(x.item())], 0., True) for x in xs])
+    actual = []
+    monkeypatch.setattr(fd, "train_batch", lambda m, opt, xs, ys, *a: actual.extend(
+        (int(x.item()), y[0]) for x, y in zip(xs, ys)))
+    result = bench.adapt_online(model, None, torch.tensor, list(range(7)),
+                                SimpleNamespace(prefix_tokens=[], eos_token_id=9), opts, torch.device("cpu"))
+    assert result.training_pairs == actual
+    assert all(x != label and x <= (label // 3 + 1) * 3 - 1 for x, label in actual)
+    assert list(result.accepted) == list(range(7))
+
+
+def test_lr_tuning_only_uses_historical_days(tmp_path, monkeypatch):
+    past = list(range(5))
+    def pool(train, val, day):
+        assert day in past
+        return list(range(6)), [day]
+    monkeypatch.setattr(fd, "calibration_pool", pool)
+    calls = []
+    def score(model, state, tok, train, val, pools, arm, regime, k, seed, args):
+        calls.append((args.lr, arm, list(pools), k, args.split))
+        hyp = "correct" if args.lr == .003 else "wrong"
+        return [dict(ref="correct", hyp=hyp)], []
+    monkeypatch.setattr(bench, "score_sessions", score)
+    opts = SimpleNamespace(conditions=["affine", "zero_shot", "lora_only"], out=tmp_path, seeds=[42])
+    assert bench.tune_rates(None, None, None, None, None, past, opts) == {"affine": .003, "lora_only": .003}
+    assert len(calls) == 10 and all(c[2:] == ([2, 3, 4], "5", "val") for c in calls)
+    assert {c[0] for c in calls} == set(bench.LR_GRID)
+
+
+@pytest.mark.parametrize("regime", ["unsup_reset", "unsup_carry"])
+def test_calibration_reference_reads_follow_last_online_update(tmp_path, monkeypatch, regime):
+    path = tmp_path / "cache.h5"
+    make_cache(path)
+    model = small()
+    state = fd.learned_state(model)
+    token = SimpleNamespace(prefix_tokens=[4, 5], eos_token_id=3, decode=lambda ids: "a")
+    opts = SimpleNamespace(out=tmp_path, split="val", lr=.001, batch_size=2, micro_batch_size=1,
+                           max_tokens=2, confidence=-1.)
+    monkeypatch.setattr(model, "greedy", lambda xs, *a: [Decode([1], 0., True) for _ in xs])
+    updates = []
+    def step(*args):
+        updates.append(len(args[2]))
+    monkeypatch.setattr(fd, "train_batch", step)
+    with h5py.File(path) as f:
+        tr, val = fd.CacheSplit(f, "train"), fd.CacheSplit(f, "val")
+        def reference(i):
+            assert updates == [2, 1]
+            return "a"
+        monkeypatch.setattr(tr, "reference", reference)
+        pools = {d: fd.calibration_pool(tr, val, d) for d in (1, 2)}
+        _, sessions = bench.score_sessions(model, state, token, tr, val, pools, "shift_scale", regime, "0", 42, opts)
+    assert [r["pseudo_label_wer"] for r in sessions] == [0., 0.]
+    assert [r["n_accepted"] for r in sessions] == [2, 1]
+    assert [r["calibration_minutes"] for r in sessions] == pytest.approx([34/3000, 17/3000])

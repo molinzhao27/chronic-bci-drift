@@ -38,6 +38,10 @@ class CacheSplit:
         self.group = cache[split]
         self.days = self.group["day_idx"][:]
         self.blocks = self.group["block"][:]
+        # The v1 train cache retains native zero-padded trial-group order within blocks.
+        # Prefer explicit physical IDs whenever a cache supplies them.
+        self.trials = next((self.group[key][:] for key in ("trial_num", "trial") if key in self.group),
+                           np.arange(len(self.days)))
         self.offsets = self.group["offsets"][:]
         self.dates = {}
         raw_dates = self.group["day"].asstr()[:]
@@ -93,17 +97,58 @@ def calibration_pool(train, evaluation, day):
         return [], []
     first = min(evaluation.blocks[score])
     earlier = [i for i in train.indices([day]) if train.blocks[i] < first]
-    return sorted(earlier, key=lambda i: (train.blocks[i], i)), score
+    return sorted(earlier, key=lambda i: (train.blocks[i], train.trials[i], i)), score
 
 
-def select_budget(pool, budget, seed, day):
+def select_budget(pool, budget, seed, day, selection_mode="prefix"):
+    if selection_mode not in ("prefix", "random"):
+        raise ValueError("Unknown selection mode")
     if budget == "all":
         return list(pool)
     k = int(budget)
+    if k < 0:
+        raise ValueError("Negative trial budget")
     if k > len(pool):
         return None  # insufficient labeled sentences; never report an underfilled budget
+    if selection_mode == "prefix":
+        return list(pool[:k])
     order = np.random.default_rng([seed, day]).permutation(len(pool))[:k]
     return [pool[i] for i in sorted(order)]
+
+
+def verify_manifest(train, val, split):
+    expected = manifest(train, val, heldout_dates=[split["dates"][str(i)] for i in split["future"]])
+    if expected != split:
+        raise ValueError("Cache does not match checkpoint chronological manifest")
+
+
+def cohort_days(split, name):
+    if name == "checkpoint":
+        return split["future"]
+    paper, tail = list(range(34, 39)), list(range(39, 45))
+    days = {"fettuccine5": paper, "tail2025": tail, "all_future": paper + tail}[name]
+    dates = split["dates"]
+    if (any(d <= max(split["past"]) or str(d) not in dates for d in days)
+            or any(d in days and dates[str(d)] != date for d, date in zip(paper, PAPER_DATES))
+            or any(d in days and not dates[str(d)].startswith("2025.") for d in tail)):
+        raise ValueError(f"{name} requires the corresponding post-pretraining T15 sessions")
+    return days
+
+
+def channel_moments(train, ids):
+    """Population moments, weighted by the number of actual 20 ms frames."""
+    total = torch.zeros(512, dtype=torch.float64)
+    squared = torch.zeros_like(total)
+    frames = 0
+    for i in ids:
+        x = train.spikes(i).double()
+        total += x.sum(0)
+        squared += x.square().sum(0)
+        frames += len(x)
+    if not frames:
+        raise ValueError("No calibration frames")
+    mean = total / frames
+    return mean.float(), (squared / frames - mean.square()).clamp_min(0).sqrt().float()
 
 
 def autocast(device):
@@ -165,6 +210,16 @@ def write_json(path, data):
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     tmp.replace(path)
+
+
+def load_checkpoint(path):
+    """Read and fingerprint one inode even if the pretrainer atomically replaces BEST."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+        stream.seek(0)
+        return torch.load(stream, map_location="cpu", weights_only=True), digest.hexdigest()
 
 
 def save_checkpoint(path, data):

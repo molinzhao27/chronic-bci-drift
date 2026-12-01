@@ -9,9 +9,13 @@ from torch import nn
 from torch.nn import functional as F
 from transformers import WhisperForConditionalGeneration
 
-from .encoder_augment import NeuralAugment, augment_entry
 
-CONDITIONS = ("fettuccine_finetune", "shift_scale", "affine", "ortho4x128", "shift_scale_ortho4x128")
+FINETUNES = ("fettuccine_finetune", "fettuccine_seq_finetune", "prev_session_zero_shot")
+AUTO_AUGMENT = ("fettuccine_finetune", "fettuccine_seq_finetune", "lora_only")
+CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", "closed_form_shift_scale", "shift_scale",
+              "ortho4x128", "shift_scale_ortho4x128", "ortho4x128_shuffled",
+              "shift_scale_ortho4x128_shuffled", "so512", "shift_scale_so512",
+              "block_affine4x128", "lowrank_affine", "affine")
 WIDTHS = (512, 256, 128, 64)
 
 
@@ -80,42 +84,89 @@ class InputRecalibration(nn.Module):
     every arm symmetrically toward identity, and all run in fp32 for parity.
     """
 
-    def __init__(self, condition):
+    def __init__(self, condition, shuffle_seed=42):
         super().__init__()
         if condition not in CONDITIONS:
             raise ValueError(f"Unknown recalibration condition {condition}")
         if condition.startswith("shift_scale"):
             self.delta_gain = nn.Parameter(torch.zeros(512))
             self.bias = nn.Parameter(torch.zeros(512))
+        if condition == "closed_form_shift_scale":
+            self.register_buffer("delta_gain", torch.zeros(512))
+            self.register_buffer("bias", torch.zeros(512))
+        if "4x128" in condition:
+            electrodes = torch.arange(256)
+            if condition.endswith("_shuffled"):
+                electrodes = torch.randperm(256, generator=torch.Generator().manual_seed(shuffle_seed))
+            groups = electrodes.reshape(4, 64)
+            order = torch.cat((groups, groups + 256), dim=1).flatten()
+            self.register_buffer("order", order)
+            self.register_buffer("inverse", order.argsort())
+        if "ortho4x128" in condition or condition.endswith("so512"):
+            shape = (4, 128, 128) if "4x128" in condition else (512, 512)
+            self.skew_raw = nn.Parameter(torch.zeros(shape))
+        if condition == "block_affine4x128":
+            self.block_delta = nn.Parameter(torch.zeros(4, 128, 128))
+            self.bias = nn.Parameter(torch.zeros(512))
         if condition == "affine":
             self.delta_weight = nn.Parameter(torch.zeros(512, 512))
             self.bias = nn.Parameter(torch.zeros(512))
-        if condition.endswith("ortho4x128"):
-            self.skew_raw = nn.Parameter(torch.zeros(4, 128, 128))
-            order = torch.arange(512).reshape(2, 4, 64).transpose(0, 1).reshape(-1)
-            self.register_buffer("order", order)
-            self.register_buffer("inverse", order.argsort())
+        if condition == "lowrank_affine":
+            # A nonzero initial right factor gives the zero left factor a gradient.
+            # AdamW acts only on deviations from this identity initialization.
+            self.register_buffer("v0", torch.randn(512, 32) / math.sqrt(512))
+            self.u = nn.Parameter(torch.zeros(512, 32))
+            self.delta_v = nn.Parameter(torch.zeros(512, 32))
+            self.bias = nn.Parameter(torch.zeros(512))
+
+    @torch.no_grad()
+    def match_moments(self, source, target, k, shrinkage=5.):
+        """Blend source moments with historical moments before fitting a diagonal map."""
+        if k < 0 or not math.isfinite(shrinkage) or shrinkage < 0:
+            raise ValueError("Invalid shrinkage or trial count")
+        if k == 0:
+            self.delta_gain.zero_()
+            self.bias.zero_()
+            return
+        alpha = k / (k + shrinkage)
+        mean, std = source
+        ref_mean, ref_std = target
+        # Shrink the variance before dividing, keeping low-variance channels stable.
+        var = alpha * std.square() + (1 - alpha) * ref_std.square()
+        gain = torch.where(var > 1e-12, ref_std / var.clamp_min(1e-12).sqrt(), 1.)
+        self.delta_gain.copy_(gain - 1)
+        self.bias.copy_(ref_mean - gain * (alpha * mean + (1 - alpha) * ref_mean))
 
     def rotations(self):
-        # Double precision also keeps the Frobenius error below 1e-5 for large generators.
-        a = self.skew_raw.double()
-        return torch.linalg.matrix_exp(a - a.mT).to(self.skew_raw.dtype)
+        a = self.skew_raw.float()
+        q = torch.linalg.matrix_exp(a - a.mT)
+        # Correct fp32 scaling-and-squaring roundoff on the orthogonal manifold.
+        identity = torch.eye(q.shape[-1], device=q.device, dtype=q.dtype)
+        for _ in range(2):
+            q = q - .5 * (q @ (q.mT @ q - identity))
+        return q
 
     def forward(self, x):
-        orig_dtype = x.dtype
         with torch.autocast(x.device.type, enabled=False):
             y = x.float()
-            if hasattr(self, "delta_weight"):
-                eye = torch.eye(512, device=y.device, dtype=y.dtype)
-                y = F.linear(y, eye + self.delta_weight.float(), self.bias.float())
-            else:
-                if hasattr(self, "delta_gain"):
-                    y = (1.0 + self.delta_gain.float()) * y + self.bias.float()
-                if hasattr(self, "skew_raw"):
-                    groups = y.index_select(-1, self.order).unflatten(-1, (4, 128))
-                    y = torch.einsum("...bi,bji->...bj", groups, self.rotations().float()).flatten(-2)
-                    y = y.index_select(-1, self.inverse)
-        return y.to(orig_dtype)
+            if hasattr(self, "delta_gain"):
+                y = (1 + self.delta_gain.float()) * y + self.bias.float()
+            if hasattr(self, "order"):
+                groups = y.index_select(-1, self.order).unflatten(-1, (4, 128))
+                if hasattr(self, "block_delta"):
+                    groups = groups + torch.einsum("...bi,bji->...bj", groups, self.block_delta.float())
+                else:
+                    groups = torch.einsum("...bi,bji->...bj", groups, self.rotations())
+                y = groups.flatten(-2).index_select(-1, self.inverse)
+                if hasattr(self, "block_delta"):
+                    y = y + self.bias.float()
+            elif hasattr(self, "skew_raw"):
+                y = F.linear(y, self.rotations())
+            elif hasattr(self, "delta_weight"):
+                y = y + F.linear(y, self.delta_weight.float(), self.bias.float())
+            elif hasattr(self, "u"):
+                y = y + F.linear(y @ (self.v0.float() + self.delta_v.float()), self.u.float(), self.bias.float())
+            return y
 
 
 class FettuccineTable11Augment(nn.Module):
@@ -220,7 +271,7 @@ class Decode:
 
 
 class FettuccineWhisper(nn.Module):
-    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS):
+    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS, *, adapt_augment="auto"):
         super().__init__()
         self.whisper = backbone.requires_grad_(False)
         encoder = self.whisper.model.encoder
@@ -235,7 +286,8 @@ class FettuccineWhisper(nn.Module):
                 setattr(layer.self_attn, name, LoRAProjection(getattr(layer.self_attn, name)))
         self.adapter = NeuralAdapter(backbone.config.d_model, widths)
         self.augment = FettuccineTable11Augment()
-        self.configure(CONDITIONS[0])
+        self.adapt_augment = "auto"
+        self.configure("fettuccine_finetune", adapt_augment)
 
     def set_lora(self, enabled):
         for layer in self.whisper.model.encoder.layers:
@@ -244,21 +296,28 @@ class FettuccineWhisper(nn.Module):
                     projection.a.requires_grad_(enabled)
                     projection.b.requires_grad_(enabled)
 
-    def configure(self, condition):
+    def configure(self, condition, adapt_augment=None, shuffle_seed=42):
+        if adapt_augment is None:
+            adapt_augment = self.adapt_augment
+        if adapt_augment not in ("auto", "on", "off"):
+            raise ValueError("adapt_augment must be auto, on or off")
+        self.adapt_augment = adapt_augment
         self.condition = condition
-        self.pre_adapter = InputRecalibration(condition).to(self.adapter.project.weight.device)
-        finetune = condition == CONDITIONS[0]
+        self.pre_adapter = InputRecalibration(condition, shuffle_seed).to(self.adapter.project.weight.device)
+        finetune = condition in FINETUNES
         self.adapter.requires_grad_(finetune)
-        self.set_lora(finetune)
+        self.set_lora(finetune or condition == "lora_only")
         self.train(self.training)
 
     def train(self, mode=True):
         super().train(mode)
         self.whisper.eval()
-        if self.condition == CONDITIONS[0]:
+        if self.condition in FINETUNES or self.condition == "lora_only":
             self.whisper.model.encoder.train(mode)
-        else:
+        if self.condition not in FINETUNES:
             self.adapter.eval()
+        augment = self.condition in AUTO_AUGMENT if self.adapt_augment == "auto" else self.adapt_augment == "on"
+        self.augment.train(mode and augment)
         return self
 
     def encode(self, trials):
@@ -271,8 +330,11 @@ class FettuccineWhisper(nn.Module):
                 raise ValueError(f"Expected nonempty T15 bins by 512, got {x.shape}")
         raw = nn.utils.rnn.pad_sequence(trials, batch_first=True, padding_value=-100.)
         pad = raw.eq(-100).all(-1, keepdim=True)
+        if self.condition == "closed_form_shift_scale":
+            raw = self.pre_adapter(raw).masked_fill(pad, -100.)
         raw = self.augment(raw).masked_fill(pad, 0)
-        raw = self.pre_adapter(raw).masked_fill(pad, 0)
+        if self.condition != "closed_form_shift_scale":
+            raw = self.pre_adapter(raw).masked_fill(pad, 0)
         windows = []
         for row, trial in zip(raw, trials, strict=True):
             h = row[:len(trial)].T

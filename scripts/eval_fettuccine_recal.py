@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import json
 import math
 import sys
 from collections import defaultdict
+from copy import copy
+from dataclasses import dataclass
 from pathlib import Path
 
 import h5py
@@ -27,11 +30,23 @@ def parser():
     p.add_argument("--out", type=Path, required=True)
     fd.split_arguments(p)
     p.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
-    p.add_argument("--regimes", nargs="+", choices=("supervised", "unsup"), default=["supervised", "unsup"])
+    p.add_argument("--regimes", nargs="+", choices=("supervised", "unsup_reset", "unsup_carry", "unsup"),
+                   default=["supervised", "unsup_reset", "unsup_carry"])
     p.add_argument("--budgets", nargs="+", default=["0", "5", "10", "20", "50", "all"])
     p.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44])
     p.add_argument("--adapt-epochs", type=int, default=100, help="Fixed supervised epochs, Appendix K")
     p.add_argument("--lr", type=float, default=8e-4)
+    opt = p.add_mutually_exclusive_group()
+    opt.add_argument("--lr-map", type=json.loads, help='JSON object, e.g. {"shift_scale":0.003}')
+    opt.add_argument("--tune-lr-on-past", action="store_true",
+                     help="Choose per-arm LR by pooled historical validation WER on the last three eligible past days")
+    p.add_argument("--selection-mode", choices=("prefix", "random"), default="prefix")
+    p.add_argument("--eval-cohort", choices=("checkpoint", "fettuccine5", "tail2025", "all_future"),
+                   default="checkpoint")
+    p.add_argument("--adapt-augment", choices=("auto", "on", "off"), default="auto")
+    p.add_argument("--shrinkage", type=float, default=5., help="Closed-form moment prior in trials")
+    p.add_argument("--unsup-shuffle-control", action="store_true",
+                   help="Also run a causal control with mismatched neural trials and accepted pseudo-labels")
     p.add_argument("--batch-size", type=int, default=16, help="Supervised effective batch or online chunk size")
     p.add_argument("--micro-batch-size", type=int, default=2)
     p.add_argument("--confidence", type=float, default=-1., help="Minimum mean lexical-token log probability (nats)")
@@ -45,7 +60,7 @@ def optimizer_for(model, lr):
     return torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=lr, weight_decay=0.1)
 
 
-def fit_supervised(model, tokenizer, train, ids, args, seed, day, device):
+def fit_supervised(model, tokenizer, train, ids, args, seed, day, device, on_epoch=None):
     if not ids:
         return
     xs = [train.spikes(i) for i in ids]
@@ -58,27 +73,45 @@ def fit_supervised(model, tokenizer, train, ids, args, seed, day, device):
             batch = order[start:start + args.batch_size]
             fd.train_batch(model, optimizer, [xs[i] for i in batch], [ys[i] for i in batch],
                            tokenizer.prefix_tokens, args.micro_batch_size, device)
+        if on_epoch and epoch + 1 in (5, 10, 20, 40, 60, 80, 100):
+            on_epoch(epoch + 1)
+
+
+@dataclass
+class OnlineUpdate:
+    accepted: dict[int, list[int]]
+    training_pairs: list[tuple[int, int]]
 
 
 def adapt_online(model, optimizer, read_spikes, ids, tokenizer, args, device):
     """One causal pass, in block/trial order. This interface cannot access a reference."""
-    accepted = []
+    accepted, training_pairs = {}, []
+    previous = None
     for start in range(0, len(ids), args.batch_size):
         chunk = ids[start:start + args.batch_size]
         xs = [read_spikes(i) for i in chunk]
         features, pseudo = [], []
+        partners = dict(zip(chunk, chunk))
+        if getattr(args, "shuffle", False):
+            # Derange within the observed chunk. A singleton can borrow only from the past.
+            order = np.random.default_rng([args.shuffle_seed, start]).permutation(chunk).tolist()
+            partners = dict(zip(order, order[1:] + order[:1])) if len(order) > 1 else {order[0]: previous}
         for lo in range(0, len(xs), args.micro_batch_size):
             batch = xs[lo:lo + args.micro_batch_size]
             with fd.autocast(device):
                 results = model.greedy([x.to(device) for x in batch], tokenizer.prefix_tokens, args.max_tokens)
-            for j, (x, result) in enumerate(zip(batch, results, strict=True)):
+            for i, result in zip(chunk[lo:lo + len(batch)], results, strict=True):
                 if result.complete and result.tokens and result.mean_logprob >= args.confidence:
-                    features.append(x)
-                    pseudo.append(result.tokens + [tokenizer.eos_token_id])
-                    accepted.append(chunk[lo + j])
+                    accepted[i] = result.tokens
+                    partner = partners[i]
+                    if partner is not None:
+                        features.append(read_spikes(partner) if partner == previous else xs[chunk.index(partner)])
+                        pseudo.append(result.tokens + [tokenizer.eos_token_id])
+                        training_pairs.append((partner, i))
         if pseudo:
             fd.train_batch(model, optimizer, features, pseudo, tokenizer.prefix_tokens, args.micro_batch_size, device)
-    return accepted
+        previous = chunk[-1]
+    return OnlineUpdate(accepted, training_pairs)
 
 
 def paired_stats(candidate, baseline, n_boot):
@@ -113,7 +146,7 @@ def paired_stats(candidate, baseline, n_boot):
         signs = np.array(list(itertools.product((-1, 1), repeat=n)))
     else:
         signs = rng.choice([-1, 1], size=(n_boot, n))
-    result = dict(days=n, trials=len(keys), seeds=len(counts), bootstrap_draws=n_boot)
+    result = dict(day_ids=sorted(totals), sign_flip_patterns=len(signs), exact_sign_flip=n <= 16, days=n, trials=len(keys), seeds=len(counts), bootstrap_draws=n_boot)
     for j, metric in enumerate(("wer", "cer")):
         delta, denom = sessions[:, j].T
         rate = delta / np.maximum(denom, 1)
@@ -126,50 +159,160 @@ def paired_stats(candidate, baseline, n_boot):
     return result
 
 
-def score_sessions(model, state, tokenizer, train, evaluation, pools, condition, regime, budget, seed, args):
-    """One seed and condition. Online state persists; every supervised day starts from BEST."""
+def previous_pool(train, evaluation, day):
+    prev = max((d for d in train.dates if d < day), default=None)
+    if prev is None:
+        raise ValueError(f"Day {day} has no preceding session")
+    earlier, scored = fd.calibration_pool(train, evaluation, prev)
+    # With no scoring block on the previous day, all of its train blocks are earlier.
+    return prev, earlier if scored else sorted(train.indices([prev]), key=lambda i: (train.blocks[i], train.trials[i]))
+
+
+def method_name(condition, regime, shuffle=False):
+    if regime == "supervised":
+        return condition
+    return f"{condition}_{regime}" + ("_shuffled" if shuffle else "")
+
+
+def score_sessions(model, state, tokenizer, train, evaluation, pools, condition, regime, budget, seed, args,
+                   *, target_moments=None, curves=None, shuffle=False):
     device = next(model.parameters()).device
-    method = condition if regime == "supervised" else condition + "_unsup"
+    args = copy(args)
+    args.shuffle = shuffle
+    online = regime in ("unsup", "unsup_carry", "unsup_reset")
+    method = method_name(condition, regime, shuffle)
     directory = args.out / method / f"k{budget}" / f"s{seed}"
-    selections, rows, sessions = {}, [], []
-    fd.restore(model, state)
-    model.configure(condition)
-    online = optimizer_for(model, args.lr) if regime == "unsup" else None
-    for day, (earlier, scoring) in pools.items():
-        if not scoring:
-            if online is not None and earlier:
-                torch.manual_seed(seed + day)
-                used = adapt_online(model, online, train.spikes, earlier, tokenizer, args, device)
-                selections[day] = dict(status="no_scoring_trials_updated", updated_from_train_ids=used)
-            else:
-                selections[day] = dict(status="no_scoring_trials")
-            continue
+    directory.mkdir(parents=True, exist_ok=True)
+    selections, rows, sessions, diagnostics = {}, [], [], []
+    carry = regime in ("unsup", "unsup_carry") or condition == "fettuccine_seq_finetune"
+    optimizer = None
+    for index, day in enumerate(sorted(pools)):
+        earlier, scoring = pools[day]
         torch.manual_seed(seed + day)
-        if online is not None:
-            used = adapt_online(model, online, train.spikes, earlier, tokenizer, args, device)
+        if index == 0 or not carry:
+            fd.restore(model, state)
+            model.configure(condition, getattr(args, "adapt_augment", "auto"), shuffle_seed=seed)
+            if online and condition != "zero_shot":
+                optimizer = optimizer_for(model, args.lr)
+        if not scoring:
+            selections[day] = dict(status="no_scoring_trials")
+            continue
+        source_day = day
+        if condition == "prev_session_zero_shot":
+            source_day, observed = previous_pool(train, evaluation, day)
+        elif condition == "zero_shot":
+            observed = []
+        elif online:
             observed = earlier
         else:
-            used = fd.select_budget(earlier, budget, seed, day)
-            if used is None:
+            observed = fd.select_budget(earlier, budget, seed, day, args.selection_mode)
+            if observed is None:
                 selections[day] = dict(status="insufficient_budget", available=len(earlier))
                 continue
-            fd.restore(model, state)
-            model.configure(condition)
-            fit_supervised(model, tokenizer, train, used, args, seed, day, device)
-            observed = used
-        selections[day] = dict(status="scored", updated_from_train_ids=used)
-        day_rows = fd.predictions(model, tokenizer, evaluation, scoring, args.micro_batch_size,
-                                  device, args.max_tokens)
+        used = observed
+        accepted = None
+        selection = dict(status="scored", calibration_day=source_day, observed_train_ids=observed)
+        if online and condition != "zero_shot":
+            args.shuffle_seed = seed + day
+            update = adapt_online(model, optimizer, train.spikes, observed, tokenizer, args, device)
+            accepted = len(update.accepted)
+            used = [feature for feature, _ in update.training_pairs]
+            selection.update(accepted_train_ids=list(update.accepted), neural_and_pseudo_ids=update.training_pairs)
+            diagnostics.append((len(sessions), update.accepted))
+        elif condition == "closed_form_shift_scale" and observed:
+            model.pre_adapter.match_moments(fd.channel_moments(train, observed), target_moments,
+                                            len(observed), args.shrinkage)
+        elif observed:
+            def record_curve(epoch):
+                result = fd.predictions(model, tokenizer, evaluation, scoring, args.micro_batch_size,
+                                        device, args.max_tokens)
+                curves.append(dict(day=day, k=budget, seed=seed, epoch=epoch, **fd.metrics(result)))
+            oracle = condition == "fettuccine_finetune" and args.split == "val" and curves is not None
+            fit_supervised(model, tokenizer, train, observed, args, seed, source_day, device,
+                           record_curve if oracle else None)
+        if condition == "affine" and not getattr(args, "lr_pilot", False):
+            fd.save_checkpoint(directory / f"day{day}.pt", dict(
+                day=day, seed=seed, budget=budget, method=method, split=args.split,
+                base_epoch=args.checkpoint_epoch, train_index_sha256=train.signature(),
+                base_sha256=args.base_sha256, scoring_ids=scoring,
+                delta_weight=model.pre_adapter.delta_weight.detach().cpu(), bias=model.pre_adapter.bias.detach().cpu()))
+        selections[day] = selection | dict(updated_from_train_ids=used)
+        day_rows = fd.predictions(model, tokenizer, evaluation, scoring, args.micro_batch_size, device, args.max_tokens)
         rows.extend(day_rows)
         sessions.append(dict(method=method, k=budget, seed=seed, day=day, date=train.dates[day],
-                             n_observed=len(observed), n_adaptation_trials=len(used),
+                             calibration_day=source_day, n_observed=len(observed), n_accepted=accepted,
+                             n_adaptation_trials=len(used), pseudo_label_wer=None,
                              calibration_minutes=float(np.diff(train.offsets)[observed].sum() / 3000),
                              **fd.metrics(day_rows)))
-    directory.mkdir(parents=True, exist_ok=True)
+    # Only now, after the final optimizer update in this trajectory, read diagnostic labels.
+    for index, hypotheses in diagnostics:
+        if hypotheses:
+            sessions[index]["pseudo_label_wer"] = fd.wer([train.reference(i) for i in hypotheses],
+                                                         [tokenizer.decode(ids) for ids in hypotheses.values()])
     fd.write_json(directory / "selections.json", selections)
     if rows:
         fd.write_rows(directory / f"{args.split}_greedy_real.csv", rows)
     return rows, sessions
+
+
+LR_GRID = (3e-4, 1e-3, 3e-3, 1e-2, 3e-2)
+NO_OPTIMIZER = ("zero_shot", "closed_form_shift_scale")
+SUPERVISED_ONLY = ("closed_form_shift_scale", "prev_session_zero_shot", "fettuccine_seq_finetune")
+
+
+def tune_rates(model, state, tokenizer, train, val, past, args):
+    """Supervised LR pilot, five prefix trials per historical day, same seed across candidates."""
+    pools = {d: fd.calibration_pool(train, val, d) for d in past}
+    days = [d for d in sorted(past) if len(pools[d][0]) >= 5 and d > min(past)][-3:]
+    if not days:
+        raise ValueError("LR tuning needs a past validation day with five earlier trials")
+    grid, rates = {}, {}
+    for condition in args.conditions:
+        if condition in NO_OPTIMIZER:
+            continue
+        grid[condition] = []
+        for lr in LR_GRID:
+            pilot = copy(args)
+            pilot.lr, pilot.split, pilot.selection_mode, pilot.lr_pilot = lr, "val", "prefix", True
+            pilot.out = args.out / "past_lr_pilot" / str(lr)
+            rows, _ = score_sessions(model, state, tokenizer, train, val, {d: pools[d] for d in days},
+                                     condition, "supervised", "5", args.seeds[0], pilot)
+            grid[condition].append(dict(lr=lr, wer=fd.metrics(rows)["wer"]))
+        rates[condition] = min(grid[condition], key=lambda r: r["wer"])["lr"]
+    fd.write_json(args.out / "past_lr.json", dict(days=days, scores=grid, selected=rates))
+    return rates
+
+
+def contrast_pairs(runs):
+    pairs = []
+    for candidate, baseline in itertools.combinations(runs, 2):
+        anchor = "shift_scale_ortho4x128"
+        if baseline == anchor or candidate in ("zero_shot", "fettuccine_finetune") and baseline != "zero_shot":
+            candidate, baseline = baseline, candidate
+        if (candidate == anchor or baseline in ("zero_shot", "fettuccine_finetune")
+                or candidate.removesuffix("_shuffled_control") == baseline.removesuffix("_shuffled_control")):
+            pairs.append((candidate, baseline))
+    return pairs
+
+
+def report_runs(runs, cohorts, common, regime, budget, args, pooled, comparisons):
+    for cohort, days in cohorts.items():
+        for key, by_seed in runs.items():
+            name = method_name(key.removesuffix("_shuffled_control"), regime, key.endswith("_shuffled_control"))
+            for seed, rows in by_seed.items():
+                available = [r for r in rows if r["day"] in days]
+                if available:
+                    pooled.append(dict(cohort=cohort, method=name, k=budget, seed=seed,
+                                       days=len({r["day"] for r in available}), **fd.metrics(available)))
+        for candidate, baseline in contrast_pairs(runs):
+            arms = (runs[candidate], runs[baseline])
+            shared = days.intersection(*({r["day"] for r in rows} for arm in arms for rows in arm.values()))
+            # Keep the available-day estimate distinct from the cohort locked across budgets.
+            for scope, allowed in (("common_budgets", common & shared), ("available", shared)):
+                if allowed:
+                    paired = [{s: [r for r in rows if r["day"] in allowed] for s, rows in arm.items()} for arm in arms]
+                    comparisons.append(dict(regime=regime, cohort=cohort, day_scope=scope, k=budget,
+                                            candidate=candidate, baseline=baseline, **paired_stats(*paired, args.n_boot)))
 
 
 def run(args):
@@ -178,65 +321,83 @@ def run(args):
     if min(args.adapt_epochs, args.batch_size, args.micro_batch_size, args.max_tokens, args.n_boot) < 1:
         raise ValueError("Batch sizes, epochs, token limit and bootstrap draws must be positive")
     if (not math.isfinite(args.confidence) or args.confidence > 0 or not math.isfinite(args.lr) or args.lr <= 0
+            or not math.isfinite(args.shrinkage) or args.shrinkage < 0
             or any(k != "all" and (not k.isdigit() or str(int(k)) != k) for k in args.budgets)
             or min(args.seeds) < 0):
-        raise ValueError("Invalid confidence, learning rate, seed or budget")
+        raise ValueError("Invalid confidence, learning rate, shrinkage, seed or budget")
+    args.regimes = ["unsup_carry" if r == "unsup" else r for r in args.regimes]
     if any(len(set(v)) != len(v) for v in (args.regimes, args.conditions, args.budgets, args.seeds)):
         raise ValueError("Expected unique regimes, conditions, seeds and budgets")
-    device = torch.device(args.device)
-    checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
+    rates = {} if args.lr_map is None else args.lr_map
+    if (not isinstance(rates, dict) or set(rates) - set(CONDITIONS)
+            or any(type(v) not in (float, int) or not math.isfinite(v) or v <= 0 for v in rates.values())):
+        raise ValueError("--lr-map requires known conditions and positive numeric rates")
+    checkpoint, args.base_sha256 = fd.load_checkpoint(args.checkpoint)
     split = checkpoint["manifest"]
     model, tokenizer = fd.load_model(args.checkpoint.parent)
-    model.to(device)
+    model.to(args.device)
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         raise ValueError("Benchmark requires a fresh output directory")
-    session_table, pooled, comparisons = [], [], []
+    args.checkpoint_epoch = checkpoint["epoch"]
+    session_table, pooled, comparisons, curves = [], [], [], []
     with h5py.File(args.cache, "r") as cache:
         train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")
-        expected = fd.manifest(train, val, heldout_dates=[split["dates"][str(i)] for i in split["future"]])
-        if expected != split:
-            raise ValueError("Cache does not match checkpoint chronological manifest")
+        fd.verify_manifest(train, val, split)
+        if args.tune_lr_on_past:
+            rates = tune_rates(model, checkpoint["model"], tokenizer, train, val, split["past"], args)
+        target = None
+        if "closed_form_shift_scale" in args.conditions and "supervised" in args.regimes:
+            target = fd.channel_moments(train, train.indices(split["past"]))
         evaluation = val if args.split == "val" else fd.CacheSplit(cache, "test", allow_test=args.allow_test)
-        pools = {day: fd.calibration_pool(train, evaluation, day) for day in split["future"]}
-        audit = {day: dict(date=split["dates"][str(day)], earlier_train_ids=ids, scoring_ids=score)
-                 for day, (ids, score) in pools.items()}
+        days = fd.cohort_days(split, args.eval_cohort)
+        pools = {d: fd.calibration_pool(train, evaluation, d) for d in days}
+        cohorts = {args.eval_cohort: set(days)}
+        if args.eval_cohort == "all_future":
+            cohorts.update({c: set(fd.cohort_days(split, c)) for c in ("fettuccine5", "tail2025")})
+        required = max((int(k) for k in args.budgets if k != "all"), default=0) if "supervised" in args.regimes else 0
+        common = {d for d, (ids, score) in pools.items() if score and len(ids) >= required}
+        audit = {d: dict(date=train.dates[d], earlier_train_ids=ids, available=len(ids), scoring_ids=score,
+                         common_budget_day=d in common) for d, (ids, score) in pools.items()}
         fd.write_json(out / "run.json", dict(settings={k: str(v) if isinstance(v, Path) else v
-                                                       for k, v in vars(args).items()}, manifest=split, cohort=audit,
-                                             checkpoint_epoch=checkpoint["epoch"]))
-        zero_shot_runs = None
+                                                       for k, v in vars(args).items()}, manifest=split,
+                                             cohort=audit, common_budget_days=sorted(common), lr_map=rates))
         for regime in args.regimes:
-            for budget in (args.budgets if regime == "supervised" else ["0"]):
+            online = regime != "supervised"
+            for budget in (["0"] if online else args.budgets):
                 runs = {}
                 for condition in args.conditions:
-                    method = condition if regime == "supervised" else condition + "_unsup"
-                    by_seed = {}
-                    for seed in args.seeds:
-                        rows, sessions = score_sessions(model, checkpoint["model"], tokenizer, train, evaluation,
-                                                        pools, condition, regime, budget, seed, args)
-                        session_table.extend(sessions)
-                        if rows:
-                            pooled.append(dict(method=method, k=budget, seed=seed, **fd.metrics(rows)))
-                            by_seed[seed] = rows
-                    if by_seed:
-                        runs[condition] = by_seed
-                if regime == "supervised" and budget == "0" and CONDITIONS[0] in runs:
-                    zero_shot_runs = runs[CONDITIONS[0]]
-                if CONDITIONS[0] in runs:
-                    for condition in (name for name in runs if name != CONDITIONS[0]):
-                        comparisons.append(dict(regime=regime, k=budget, candidate=condition, baseline=CONDITIONS[0],
-                                                **paired_stats(runs[condition], runs[CONDITIONS[0]], args.n_boot)))
-                if zero_shot_runs is not None and not (regime == "supervised" and budget == "0"):
-                    for condition, cand_runs in runs.items():
-                        if all(len(cand_runs[s]) == len(zero_shot_runs[s]) for s in cand_runs if s in zero_shot_runs):
-                            comparisons.append(dict(regime=regime, k=budget, candidate=condition, baseline="zero_shot",
-                                                    **paired_stats(cand_runs, zero_shot_runs, args.n_boot)))
+                    if online and condition in SUPERVISED_ONLY:
+                        continue
+                    opts = copy(args)
+                    opts.lr = rates.get(condition, args.lr)
+                    control = online and condition != "zero_shot" and args.unsup_shuffle_control
+                    for shuffle in ((False, True) if control else (False,)):
+                        key = condition + ("_shuffled_control" if shuffle else "")
+                        by_seed = {}
+                        for seed in args.seeds:
+                            rows, sessions = score_sessions(model, checkpoint["model"], tokenizer, train, evaluation,
+                                                            pools, condition, regime, budget, seed, opts,
+                                                            target_moments=target, curves=curves, shuffle=shuffle)
+                            session_table.extend(sessions)
+                            if rows:
+                                by_seed[seed] = rows
+                        if by_seed:
+                            runs[key] = by_seed
+                report_runs(runs, cohorts, common, regime, budget, args, pooled, comparisons)
         if not pooled:
-            raise ValueError("No scorable sessions for requested budgets")
+            raise ValueError("No scorable sessions for requested regimes and budgets")
         fd.write_rows(out / "per_session.csv", session_table)
         fd.write_rows(out / "pooled.csv", pooled)
         fd.write_json(out / "paired_comparisons.json", comparisons)
+        best = {}
+        for row in curves:
+            key = row["day"], row["k"], row["seed"]
+            if key not in best or row["wer"] < best[key]["wer"]:
+                best[key] = row
+        fd.write_json(out / "finetune_curves.json", dict(role="validation oracle bound", primary="fixed final epoch",
+                                                        epochs=curves, oracle_best=list(best.values())))
     return pooled
 
 
