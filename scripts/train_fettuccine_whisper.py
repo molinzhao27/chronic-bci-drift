@@ -77,7 +77,9 @@ def run(args):
                         versions=dict(torch=torch.__version__, transformers=transformers.__version__))
         out.mkdir(parents=True, exist_ok=True)
         if args.resume:
-            if fd.read_run_info(out) != run_info:
+            saved_info = {k: v for k, v in fd.read_run_info(out).items() if k != "versions"}
+            curr_info = {k: v for k, v in run_info.items() if k != "versions"}
+            if saved_info != curr_info:
                 raise ValueError("Resume settings or cache split differ from the original run")
         else:
             if any(out.iterdir()):
