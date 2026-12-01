@@ -344,6 +344,9 @@ def run(args):
         raise ValueError("--lr-map requires known conditions and positive numeric rates")
     checkpoint, args.base_sha256 = fd.load_checkpoint(args.checkpoint)
     split = checkpoint["manifest"]
+    if args.device == "cuda":
+        torch.set_float32_matmul_precision("high")
+        torch.backends.cudnn.benchmark = True
     model, tokenizer = fd.load_model(args.checkpoint.parent)
     model.to(args.device)
     out = args.out
@@ -357,12 +360,18 @@ def run(args):
         if (model.dataset, model.in_channels) != (train.dataset, train.in_channels):
             raise ValueError("Cache dataset or channel count differs from checkpoint")
         fd.verify_manifest(train, val, split)
+        if args.device == "cuda":
+            train.preload()
+            val.preload()
         if args.tune_lr_on_past:
             rates = tune_rates(model, checkpoint["model"], tokenizer, train, val, split["past"], args)
+            print(f"[eval] tuned past LR map: {json.dumps(rates)}", flush=True)
         target = None
         if "closed_form_shift_scale" in args.conditions and "supervised" in args.regimes:
             target = fd.channel_moments(train, train.indices(split["past"]))
         evaluation = val if args.split == "val" else fd.CacheSplit(cache, "test", allow_test=args.allow_test)
+        if args.device == "cuda" and evaluation is not val:
+            evaluation.preload()
         days = fd.cohort_days(split, args.eval_cohort)
         pools = {d: fd.calibration_pool(train, evaluation, d) for d in days}
         cohorts = {args.eval_cohort: set(days)}
@@ -399,6 +408,8 @@ def run(args):
                                 by_seed[seed] = rows
                         if by_seed:
                             runs[key] = by_seed
+                            mean_wer = float(np.mean([fd.metrics(r)["wer"] for r in by_seed.values()]))
+                            print(f"[eval] done regime={regime} k={budget} cond={key} mean_wer={mean_wer:.4f}", flush=True)
                 report_runs(runs, cohorts, common, regime, budget, args, pooled, comparisons)
         if not pooled:
             raise ValueError("No scorable sessions for requested regimes and budgets")
