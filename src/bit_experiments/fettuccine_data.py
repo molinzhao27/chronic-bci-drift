@@ -47,10 +47,17 @@ class CacheSplit:
                 raise ValueError(f"Conflicting cache dates for day {day_idx}")
         if len(self.offsets) != len(self.days) + 1 or np.any(np.diff(self.offsets) <= 0):
             raise ValueError("Invalid neural frame offsets")
+        self._spikes = None
+
+    def preload(self):
+        if self._spikes is None:
+            self._spikes = self.group["spikes"][:]
+        return self
 
     def spikes(self, i):
         lo, hi = self.offsets[i:i + 2]
-        return torch.from_numpy(self.group["spikes"][lo:hi])
+        src = self._spikes if self._spikes is not None else self.group["spikes"]
+        return torch.from_numpy(src[lo:hi])
 
     def reference(self, i):
         return self.group["sentence"].asstr()[i]

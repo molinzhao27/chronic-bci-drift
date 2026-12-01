@@ -60,6 +60,11 @@ def run(args):
     out, device = args.out, torch.device(args.device)
     with h5py.File(args.cache, "r") as cache:
         train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")
+        if device.type == "cuda":
+            torch.set_float32_matmul_precision("high")
+            torch.backends.cudnn.benchmark = True
+            train.preload()
+            val.preload()
         split = fd.manifest(train, val, args.pretrain_max_day,
                             args.heldout_dates.split(",") if args.heldout_dates is not None else None)
         train_ids, val_ids = train.indices(split["past"]), val.indices(split["past"])

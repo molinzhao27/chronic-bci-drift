@@ -178,37 +178,36 @@ class FettuccineTable11Augment(nn.Module):
             y = y + offset
         if self.white_noise_sd > 0:
             y = y + torch.randn_like(y) * self.white_noise_sd
-        sd = float(torch.empty((), device=device).uniform_(*self.smooth_sd_range).item())
+        sd = float(torch.empty(()).uniform_(*self.smooth_sd_range).item())
         y = self._smooth(y.masked_fill(pad, -100), pad, sd).masked_fill(pad, 0)
+        # Compute valid lengths once without GPU-blocking loops; build masks on CPU/vectorized.
+        lengths_t = (~pad.squeeze(-1)).sum(dim=1)
         if self.jitter_steps > 0 and t > 1:
-            shifts = torch.randint(-self.jitter_steps, self.jitter_steps + 1, (b,), device=device).tolist()
-            lengths = (~pad.squeeze(-1)).sum(dim=1).tolist()
-            for i, (sh, ln) in enumerate(zip(shifts, lengths, strict=True)):
-                if sh != 0 and ln > 1:
-                    s = max(-ln + 1, min(ln - 1, sh))
-                    row = y[i, :ln].clone()
-                    y[i, :ln].zero_()
-                    if s > 0:
-                        y[i, s:ln] = row[: ln - s]
-                    else:
-                        y[i, : ln + s] = row[-s:]
+            shifts = torch.randint(-self.jitter_steps, self.jitter_steps + 1, (b,), device=device)
+            max_shift = (lengths_t - 1).clamp_min(0)
+            shifts = shifts.clamp(-max_shift, max_shift)
+            pos = torch.arange(t, device=device)[None, :]
+            src = pos - shifts[:, None]
+            in_bounds = (pos < lengths_t[:, None]) & (src >= 0) & (src < lengths_t[:, None])
+            src_clamped = src.clamp(0, t - 1).unsqueeze(-1).expand(-1, -1, c)
+            y = torch.where(in_bounds.unsqueeze(-1), y.gather(1, src_clamped), torch.zeros_like(y))
         if self.mask_channel_prob > 0 and self.max_channel_masks > 0:
-            for i in range(b):
-                for _ in range(self.max_channel_masks):
-                    if torch.rand((), device=device).item() < self.mask_channel_prob:
-                        width = int(torch.randint(1, self.max_masked_channels + 1, (1,), device=device).item())
-                        start = int(torch.randint(0, max(1, c - width + 1), (1,), device=device).item())
-                        y[i, :, start : start + width] = 0
+            m = self.max_channel_masks
+            active = torch.rand((b, m), device=device) < self.mask_channel_prob
+            widths = torch.randint(1, self.max_masked_channels + 1, (b, m), device=device)
+            starts = (torch.rand((b, m), device=device) * (c - widths + 1).clamp_min(1)).long()
+            c_idx = torch.arange(c, device=device)[None, None, :]
+            cmask = (active.unsqueeze(-1) & (c_idx >= starts.unsqueeze(-1)) & (c_idx < (starts + widths).unsqueeze(-1))).any(dim=1)
+            y = y.masked_fill(cmask.unsqueeze(1), 0)
         if self.mask_time_prob > 0 and self.max_time_masks > 0 and t > 1:
-            lengths = (~pad.squeeze(-1)).sum(dim=1).tolist()
-            for i, ln in enumerate(lengths):
-                if ln <= 1:
-                    continue
-                for _ in range(self.max_time_masks):
-                    if torch.rand((), device=device).item() < self.mask_time_prob:
-                        width = int(torch.randint(1, min(self.max_masked_timesteps, ln) + 1, (1,), device=device).item())
-                        start = int(torch.randint(0, max(1, ln - width + 1), (1,), device=device).item())
-                        y[i, start : start + width, :] = 0
+            m = self.max_time_masks
+            active = (torch.rand((b, m), device=device) < self.mask_time_prob) & (lengths_t[:, None] > 1)
+            max_w = lengths_t[:, None].clamp_max(self.max_masked_timesteps).clamp_min(1)
+            widths = (torch.rand((b, m), device=device) * max_w).long() + 1
+            starts = (torch.rand((b, m), device=device) * (lengths_t[:, None] - widths + 1).clamp_min(1)).long()
+            t_idx = torch.arange(t, device=device)[None, None, :]
+            tmask = (active.unsqueeze(-1) & (t_idx >= starts.unsqueeze(-1)) & (t_idx < (starts + widths).unsqueeze(-1))).any(dim=1)
+            y = y.masked_fill(tmask.unsqueeze(-1), 0)
         return y.masked_fill(pad, -100)
 
 
