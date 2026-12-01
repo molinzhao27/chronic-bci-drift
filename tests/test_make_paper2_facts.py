@@ -112,6 +112,8 @@ def test_committed_drift_and_offline_counts_with_pending_runs(tmp_path):
         assert trainable["so512"] == n*n
         assert trainable["ortho4x128_shuffled"] == trainable["ortho4x128"] == n*128
         assert trainable["shift_scale_ortho4x128"] == trainable["shift_scale_ortho4x128_shuffled"] == n*130
+        assert trainable["ortho4x128_seq"] == n * 128
+        assert trainable["shift_scale_ortho4x128_seq"] == n * 130
         assert counts["fraction_of_fettuccine_finetune"]["affine"] == (n*n+n)/trainable["fettuccine_finetune"]
     tex = generated["facts.tex"].decode()
     assert "raw.t15.pca_angle_l2_rad.excluding_hiatus.partial_spearman" in tex
@@ -139,7 +141,7 @@ def test_ingest_evaluator_formats_for_both_participants(tmp_path):
             ("shift_scale_ortho4x128", "supervised", False), ("ortho4x128", "unsup_reset", False),
             ("ortho4x128_shuffled", "supervised", False), ("ortho4x128_shuffled", "unsup_carry", True)}
         assert all(r["days"] == 2 and r["mean_daily_calibration_minutes"] == 6 for r in run["calibration_minutes"])
-        assert len(run["key_contrasts"]) == 7
+        assert len(run["key_contrasts"]) == 10
         for c in run["key_contrasts"]:
             assert c["exact_sign_flip"] and c["sign_flip_patterns"] == 4
             for metric in ("wer", "cer"):

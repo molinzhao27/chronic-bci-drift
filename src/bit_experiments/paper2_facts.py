@@ -21,6 +21,9 @@ CHANNELS = {"t15": 512, "t12": 256}
 RUNS = ("t15_base", "t12_base", "t15_small")
 FILES = ("pooled.csv", "per_session.csv", "paired_comparisons.json", "past_lr.json", "polar_wer.json")
 CONTRASTS = {
+    ("ortho4x128_seq", "ortho4x128"),
+    ("shift_scale_ortho4x128_seq", "shift_scale_ortho4x128"),
+    ("shift_scale_ortho4x128_seq", "fettuccine_seq_finetune"),
     ("ortho4x128", "ortho4x128_shuffled"),
     ("shift_scale_ortho4x128", "shift_scale_ortho4x128_shuffled"),
     ("shift_scale_ortho4x128", "fettuccine_finetune"),

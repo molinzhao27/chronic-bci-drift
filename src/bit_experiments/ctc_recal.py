@@ -10,8 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from . import stage1
-from .fettuccine_whisper import CONDITIONS as WHISPER_CONDITIONS
-from .fettuccine_whisper import FettuccineTable11Augment, InputRecalibration
+from .fettuccine_whisper import INPUT_ARMS, FettuccineTable11Augment, InputRecalibration
 from .phoneme_frames import N_VOCAB
 from .subword_ctc import PhonemeTokenizer
 
@@ -19,7 +18,7 @@ BIT_DIR = stage1.BIT_DIR
 BACKBONES = ("bit_phoneme_ctc", "gru_phoneme_ctc")
 DATASETS = {"brandman_2024_text": (512, 33), "willett_2023_text": (256, 15)}
 FINETUNES = ("full_finetune", "seq_finetune", "prev_session_zero_shot")
-CONDITIONS = (*FINETUNES, *(c for c in WHISPER_CONDITIONS[3:] if c != "lora_only"))
+CONDITIONS = (*FINETUNES, "zero_shot", *INPUT_ARMS)
 
 
 def enable_bit_imports():

@@ -12,10 +12,11 @@ from transformers import WhisperForConditionalGeneration
 
 FINETUNES = ("fettuccine_finetune", "fettuccine_seq_finetune", "prev_session_zero_shot")
 AUTO_AUGMENT = ("fettuccine_finetune", "fettuccine_seq_finetune", "lora_only")
-CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", "closed_form_shift_scale", "shift_scale",
-              "ortho4x128", "shift_scale_ortho4x128", "ortho4x128_shuffled",
-              "shift_scale_ortho4x128_shuffled", "so512", "shift_scale_so512",
-              "block_affine4x128", "lowrank_affine", "affine")
+SEQUENTIAL_INPUT_ARMS = ("ortho4x128_seq", "shift_scale_ortho4x128_seq")
+INPUT_ARMS = ("closed_form_shift_scale", "shift_scale", "ortho4x128", "shift_scale_ortho4x128",
+              "ortho4x128_shuffled", "shift_scale_ortho4x128_shuffled", "so512", "shift_scale_so512",
+              "block_affine4x128", "lowrank_affine", "affine", *SEQUENTIAL_INPUT_ARMS)
+CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", *INPUT_ARMS)
 WIDTHS = (512, 256, 128, 64)
 
 
@@ -115,6 +116,8 @@ class InputRecalibration(nn.Module):
             raise ValueError(f"Unknown recalibration condition {condition}")
         if in_channels <= 0 or in_channels % 2:
             raise ValueError("in_channels must be positive and even (paired TX and SBP)")
+        # Sequential arms use the same map and initialization as their daily-reset controls.
+        condition = condition.removesuffix("_seq")
         self.in_channels = in_channels
         self.block_dim = 128
         if condition.startswith("shift_scale"):

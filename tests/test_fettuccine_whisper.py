@@ -104,7 +104,7 @@ def test_trainable_parameters_and_updates(condition, channels):
                   "ortho4x128": block_weights, "shift_scale_ortho4x128": block_weights + shift_scale,
                   "so512": channels**2, "shift_scale_so512": channels**2 + shift_scale,
                   "lowrank_affine": 2 * channels * 32 + channels, "block_affine4x128": block_weights + channels}
-        assert count == counts[condition.removesuffix("_shuffled")]
+        assert count == counts[condition.removesuffix("_shuffled").removesuffix("_seq")]
         layer = model.pre_adapter
         if condition == "block_affine4x128":
             assert layer.block_delta.shape == (channels // 128, 128, 128)
@@ -550,7 +550,7 @@ def test_cohorts_and_common_budget_sign_flips():
     comparisons = []
     bench.report_runs(arms, cohorts, common, "supervised", "5", SimpleNamespace(n_boot=10), [], comparisons)
     anchor = [r for r in comparisons if r["candidate"] == "shift_scale_ortho4x128" and r["cohort"] == "all_future"]
-    assert {r["baseline"] for r in anchor} == set(CONDITIONS) - {"shift_scale_ortho4x128"}
+    assert {r["baseline"] for r in anchor} == set(CONDITIONS) - {"shift_scale_ortho4x128", "shift_scale_ortho4x128_seq"}
     for row in anchor:
         n = 10 if row["day_scope"] == "common_budgets" else 11
         assert row["days"] == n and row["sign_flip_patterns"] == 2**n
@@ -637,3 +637,36 @@ def test_calibration_reference_reads_follow_last_online_update(tmp_path, monkeyp
     assert [r["pseudo_label_wer"] for r in sessions] == [0., 0.]
     assert [r["n_accepted"] for r in sessions] == [2, 1]
     assert [r["calibration_minutes"] for r in sessions] == pytest.approx([34/3000, 17/3000])
+
+
+@pytest.mark.parametrize("condition", bench.SEQUENTIAL_INPUT_ARMS)
+def test_only_fitted_input_carries_to_next_whisper_session(tmp_path, monkeypatch, condition):
+    path = tmp_path / "cache.h5"
+    make_cache(path)
+    model = small()
+    base = fd.learned_state(model)
+    backbone = {k: v.clone() for k, v in model.state_dict().items()}
+    snapshots = []
+
+    def fit(m, tokenizer, train, ids, args, seed, day, device, on_epoch):
+        assert len(ids) == 1 and train.days[ids[0]] == day
+        params = dict(m.pre_adapter.named_parameters())
+        assert {id(p) for p in params.values()} == {id(p) for p in m.parameters() if p.requires_grad}
+        snapshots.append({k: p.detach().clone() for k, p in params.items()})
+        with torch.no_grad():
+            for p in params.values():
+                p.flatten()[1].add_(1)
+
+    monkeypatch.setattr(bench, "fit_supervised", fit)
+    opts = SimpleNamespace(out=tmp_path, split="val", selection_mode="prefix", micro_batch_size=1, max_tokens=2)
+    tok = SimpleNamespace(prefix_tokens=[4, 5], decode=lambda ids: "a")
+    with h5py.File(path) as h5:
+        train, val = fd.CacheSplit(h5, "train"), fd.CacheSplit(h5, "val")
+        pools = {d: fd.calibration_pool(train, val, d) for d in (1, 2)}
+        for seed in (5, 6):
+            bench.score_sessions(model, base, tok, train, val, pools, condition, "supervised", "1", seed, opts)
+    for first, second in (snapshots[:2], snapshots[2:]):
+        for name, initial in first.items():
+            assert not initial.count_nonzero()
+            assert second[name].count_nonzero() == 1 and second[name].flatten()[1] == 1
+    assert all(torch.equal(model.state_dict()[k], v) for k, v in backbone.items())

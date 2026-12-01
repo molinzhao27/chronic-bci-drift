@@ -19,7 +19,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bit_experiments import fettuccine_data as fd
-from bit_experiments.fettuccine_whisper import CONDITIONS, cosine_lr
+from bit_experiments.fettuccine_whisper import CONDITIONS, SEQUENTIAL_INPUT_ARMS, cosine_lr
 from bit_experiments.textmetrics import char_errors, word_errors
 
 
@@ -184,7 +184,7 @@ def score_sessions(model, state, tokenizer, train, evaluation, pools, condition,
     directory = args.out / method / f"k{budget}" / f"s{seed}"
     directory.mkdir(parents=True, exist_ok=True)
     selections, rows, sessions, diagnostics = {}, [], [], []
-    carry = regime in ("unsup", "unsup_carry") or condition == "fettuccine_seq_finetune"
+    carry = regime in ("unsup", "unsup_carry") or condition in ("fettuccine_seq_finetune", *SEQUENTIAL_INPUT_ARMS)
     optimizer = None
     for index, day in enumerate(sorted(pools)):
         earlier, scoring = pools[day]
@@ -243,6 +243,7 @@ def score_sessions(model, state, tokenizer, train, evaluation, pools, condition,
                              calibration_day=source_day, n_observed=len(observed), n_accepted=accepted,
                              n_adaptation_trials=len(used), pseudo_label_wer=None,
                              calibration_minutes=float(np.diff(train.offsets)[observed].sum() / 3000),
+                             trainable_parameters=sum(p.numel() for p in model.parameters() if p.requires_grad),
                              **fd.metrics(day_rows)))
     # Only now, after the final optimizer update in this trajectory, read diagnostic labels.
     for index, hypotheses in diagnostics:
@@ -257,7 +258,7 @@ def score_sessions(model, state, tokenizer, train, evaluation, pools, condition,
 
 LR_GRID = (3e-4, 1e-3, 3e-3, 1e-2, 3e-2)
 NO_OPTIMIZER = ("zero_shot", "closed_form_shift_scale")
-SUPERVISED_ONLY = ("closed_form_shift_scale", "prev_session_zero_shot", "fettuccine_seq_finetune")
+SUPERVISED_ONLY = ("closed_form_shift_scale", "prev_session_zero_shot", "fettuccine_seq_finetune", *SEQUENTIAL_INPUT_ARMS)
 
 
 def tune_rates(model, state, tokenizer, train, val, past, args):
@@ -284,7 +285,11 @@ def tune_rates(model, state, tokenizer, train, val, past, args):
 
 
 def contrast_pairs(runs, full_finetune="fettuccine_finetune"):
+    sequential_baseline = "seq_finetune" if full_finetune == "full_finetune" else "fettuccine_seq_finetune"
     explicit = {
+        ("ortho4x128_seq", "ortho4x128"),
+        ("shift_scale_ortho4x128_seq", "shift_scale_ortho4x128"),
+        ("shift_scale_ortho4x128_seq", sequential_baseline),
         ("ortho4x128", "ortho4x128_shuffled"),
         ("shift_scale_ortho4x128", "shift_scale_ortho4x128_shuffled"),
         ("block_affine4x128", "affine"),
@@ -296,7 +301,8 @@ def contrast_pairs(runs, full_finetune="fettuccine_finetune"):
         if (baseline, candidate) in explicit:
             candidate, baseline = baseline, candidate
         anchor = "shift_scale_ortho4x128"
-        if baseline == anchor or candidate in ("zero_shot", full_finetune) and baseline != "zero_shot":
+        if ((baseline == anchor and candidate != "shift_scale_ortho4x128_seq")
+                or candidate in ("zero_shot", full_finetune) and baseline != "zero_shot"):
             candidate, baseline = baseline, candidate
         if (candidate == anchor or baseline in ("zero_shot", full_finetune)
                 or (candidate, baseline) in explicit

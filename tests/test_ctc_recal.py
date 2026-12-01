@@ -158,7 +158,7 @@ def test_production_parameter_counts_and_gradients(dataset, full_bit, full_gru, 
     expected = {key: full_bit if backbone == "bit_phoneme_ctc" else full_gru for key in ctc.FINETUNES}
     expected.update(zero_shot=0, closed_form_shift_scale=0, shift_scale=2*c, affine=c*c+c,
                     lowrank_affine=65*c, block_affine4x128=129*c, so512=c*c, shift_scale_so512=c*c+2*c)
-    for suffix in ("", "_shuffled"):
+    for suffix in ("", "_shuffled", "_seq"):
         expected["ortho4x128" + suffix] = 128*c
         expected["shift_scale_ortho4x128" + suffix] = 130*c
     assert set(expected) == set(ctc.CONDITIONS)
@@ -292,3 +292,36 @@ def test_budget_availability_and_random_selection(tmp_path, miniature):
                 else:
                     assert audit[str(day)]["observed_train_ids"] == selected
     assert json.loads((out / "past_lr.json").read_text())["selected"] == {"shift_scale": 0.003}
+
+
+@pytest.mark.parametrize("condition", bench.shared.SEQUENTIAL_INPUT_ARMS)
+def test_only_fitted_input_carries_to_next_ctc_session(tmp_path, miniature, monkeypatch, condition):
+    path = tmp_path / "cache.h5"
+    dataset = "willett_2023_text"
+    make_cache(path, dataset)
+    model = ctc.CTCRecal("gru_phoneme_ctc", dataset)
+    base = {k: v.clone() for k, v in model.decoder.state_dict().items()}
+    snapshots = []
+    original = bench.fit_supervised
+
+    def capture(m, train, targets, ids, lr, seed, day, args):
+        def weights():
+            return {k: v.detach().clone() for k, v in m.pre_adapter.named_parameters()}
+        before = weights()
+        steps = original(m, train, targets, ids, lr, seed, day, args)
+        snapshots.append((before, weights()))
+        return steps
+
+    monkeypatch.setattr(bench, "fit_supervised", capture)
+    opts = SimpleNamespace(out=tmp_path, split="val", selection_mode="prefix", adapt_epochs=1, batch_size=2)
+    with h5py.File(path) as h5:
+        train, val = fd.CacheSplit(h5, "train"), fd.CacheSplit(h5, "val")
+        pools = {d: fd.calibration_pool(train, val, d) for d in (2, 3)}
+        for seed in (5, 6):
+            bench.trajectory(model, {"model": base}, train, val, ctc.PhonemeTargets(), pools,
+                             condition, "supervised", "2", seed, .003, opts)
+    for first, second in (snapshots[:2], snapshots[2:]):
+        for name, start in first[0].items():
+            assert not start.count_nonzero() and first[1][name].count_nonzero()
+            assert torch.equal(first[1][name], second[0][name])
+    assert all(torch.equal(v, base[k]) for k, v in model.decoder.state_dict().items())

@@ -19,10 +19,10 @@ import eval_fettuccine_recal as shared
 from eval_polar_and_raw_drift import polar_factors
 from bit_experiments import ctc_recal as ctc
 from bit_experiments import fettuccine_data as fd
-from bit_experiments.fettuccine_whisper import array_channel_groups, cosine_lr
+from bit_experiments.fettuccine_whisper import SEQUENTIAL_INPUT_ARMS, array_channel_groups, cosine_lr
 
 NO_OPTIMIZER = ("zero_shot", "closed_form_shift_scale")
-SUPERVISED_ONLY = ("seq_finetune", "prev_session_zero_shot", "closed_form_shift_scale")
+SUPERVISED_ONLY = ("seq_finetune", "prev_session_zero_shot", "closed_form_shift_scale", *SEQUENTIAL_INPUT_ARMS)
 
 
 def parser():
@@ -103,7 +103,7 @@ def adapt_online(model, optimizer, read_spikes, ids, args, shuffle, seed):
 def trajectory(model, base, train, evaluation, targets, pools, condition, regime, budget, seed, lr,
                args, *, shuffle=False, target_moments=None, pilot=False):
     online = regime != "supervised"
-    carry = regime == "unsup_carry" or condition == "seq_finetune"
+    carry = regime == "unsup_carry" or condition in ("seq_finetune", *SEQUENTIAL_INPUT_ARMS)
     method = shared.method_name(condition, regime, shuffle)
     directory = args.out / method / f"k{budget}" / f"s{seed}"
     if not pilot:
