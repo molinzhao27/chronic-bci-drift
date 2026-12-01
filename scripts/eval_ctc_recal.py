@@ -290,6 +290,7 @@ def run(args):
             array_channel_groups=array_channel_groups(train.in_channels).tolist(), lr_map=pilot["selected"],
             cohort={d: dict(earlier_train_ids=ids, scoring_ids=score) for d, (ids, score) in pools.items()}))
         online_runs = {}
+        reusable = {}
         for regime in args.regimes:
             online = regime != "supervised"
             for budget in (["0"] if online else args.budgets):
@@ -300,11 +301,31 @@ def run(args):
                     control = online and args.unsup_shuffle_control and condition != "zero_shot"
                     for shuffle in ((False, True) if control else (False,)):
                         key = condition + ("_shuffled_control" if shuffle else "")
+                        method = shared.method_name(condition, regime, shuffle)
                         by_seed = {}
                         for seed in args.seeds:
-                            rows, sessions, factors = trajectory(
-                                model, base, train, evaluation, targets, pools, condition, regime, budget, seed,
-                                pilot["selected"].get(condition, args.lr), args, shuffle=shuffle, target_moments=target)
+                            cache_key = None
+                            if condition == "prev_session_zero_shot" and not online:
+                                cache_key = ("prev_session_zero_shot", seed)
+                            elif condition == "zero_shot":
+                                cache_key = ("zero_shot",)
+                            if cache_key is not None and cache_key in reusable:
+                                src_dir, c_rows, c_sessions = reusable[cache_key]
+                                directory = args.out / method / f"k{budget}" / f"s{seed}"
+                                directory.mkdir(parents=True, exist_ok=True)
+                                (directory / "selections.json").write_text((src_dir / "selections.json").read_text())
+                                if c_rows:
+                                    fd.write_rows(directory / f"{args.split}_greedy_real.csv", c_rows)
+                                rows = [dict(r) for r in c_rows]
+                                sessions = [dict(s, method=method, k=budget, seed=seed) for s in c_sessions]
+                                factors = []
+                            else:
+                                rows, sessions, factors = trajectory(
+                                    model, base, train, evaluation, targets, pools, condition, regime, budget, seed,
+                                    pilot["selected"].get(condition, args.lr), args, shuffle=shuffle, target_moments=target)
+                                if cache_key is not None:
+                                    src_dir = args.out / method / f"k{budget}" / f"s{seed}"
+                                    reusable[cache_key] = (src_dir, [dict(r) for r in rows], [dict(s) for s in sessions])
                             if rows:
                                 by_seed[seed] = rows
                             session_table.extend(sessions)
