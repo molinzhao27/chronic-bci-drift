@@ -1,0 +1,347 @@
+[
+  {
+    "source": "results/mechinterp/phase2/raw_drift_check/pair_resolved_w2/w2_t15_r0.json",
+    "rank": 0,
+    "archived_beta": 0.20286679871033192,
+    "archived_ci95": [
+      0.06722577280229286,
+      0.2843806877032109
+    ],
+    "resampling": {
+      "n_boot": 2000,
+      "n_perm": 1000,
+      "seed": 42
+    },
+    "all_pairs": {
+      "beta": 0.20286679871033192,
+      "ci95": [
+        0.06722577280229279,
+        0.2843806877032109
+      ],
+      "permutation_p": 0.000999000999000999,
+      "n_pairs": 990,
+      "bins": [
+        {
+          "lo": 1,
+          "hi": 15,
+          "n_pairs": 85,
+          "mean_days": 8.270588235294118,
+          "mean_response": 28.007668230418233
+        },
+        {
+          "lo": 15,
+          "hi": 45,
+          "n_pairs": 121,
+          "mean_days": 30.925619834710744,
+          "mean_response": 27.04456119097083
+        },
+        {
+          "lo": 45,
+          "hi": 100,
+          "n_pairs": 196,
+          "mean_days": 70.26530612244898,
+          "mean_response": 35.115701826568944
+        },
+        {
+          "lo": 100,
+          "hi": 200,
+          "n_pairs": 196,
+          "mean_days": 146.01530612244898,
+          "mean_response": 43.10549589750894
+        },
+        {
+          "lo": 200,
+          "hi": 360,
+          "n_pairs": 210,
+          "mean_days": 264.3809523809524,
+          "mean_response": 50.34555552437293
+        },
+        {
+          "lo": 360,
+          "hi": 612,
+          "n_pairs": 182,
+          "mean_days": 491.4175824175824,
+          "mean_response": 59.9949651432621
+        }
+      ],
+      "bootstrap_valid": 2000
+    },
+    "excluding_hiatus": {
+      "beta": 0.15545740779591857,
+      "ci95": [
+        -0.02294159968409514,
+        0.25717609240010714
+      ],
+      "permutation_p": 0.000999000999000999,
+      "n_pairs": 756,
+      "bins": [
+        {
+          "lo": 1,
+          "hi": 15,
+          "n_pairs": 85,
+          "mean_days": 8.270588235294118,
+          "mean_response": 28.007668230418233
+        },
+        {
+          "lo": 15,
+          "hi": 45,
+          "n_pairs": 121,
+          "mean_days": 30.925619834710744,
+          "mean_response": 27.04456119097083
+        },
+        {
+          "lo": 45,
+          "hi": 100,
+          "n_pairs": 196,
+          "mean_days": 70.26530612244898,
+          "mean_response": 35.115701826568944
+        },
+        {
+          "lo": 100,
+          "hi": 200,
+          "n_pairs": 190,
+          "mean_days": 145.18421052631578,
+          "mean_response": 42.173565662792036
+        },
+        {
+          "lo": 200,
+          "hi": 360,
+          "n_pairs": 164,
+          "mean_days": 258.7317073170732,
+          "mean_response": 44.742187248223345
+        }
+      ],
+      "bootstrap_valid": 2000
+    }
+  },
+  {
+    "source": "results/mechinterp/phase2/raw_drift_check/pair_resolved_w2/w2_t15_r4.json",
+    "rank": 4,
+    "archived_beta": 0.38824983690985326,
+    "archived_ci95": [
+      0.27887289476784044,
+      0.7279598547227111
+    ],
+    "resampling": {
+      "n_boot": 2000,
+      "n_perm": 1000,
+      "seed": 42
+    },
+    "all_pairs": {
+      "beta": 0.38824983690985326,
+      "ci95": [
+        0.2788728947678404,
+        0.7279598547227112
+      ],
+      "permutation_p": 0.000999000999000999,
+      "n_pairs": 990,
+      "bins": [
+        {
+          "lo": 1,
+          "hi": 15,
+          "n_pairs": 85,
+          "mean_days": 8.270588235294118,
+          "mean_response": 44.157138455760744
+        },
+        {
+          "lo": 15,
+          "hi": 45,
+          "n_pairs": 121,
+          "mean_days": 30.925619834710744,
+          "mean_response": 121.5155262742633
+        },
+        {
+          "lo": 45,
+          "hi": 100,
+          "n_pairs": 196,
+          "mean_days": 70.26530612244898,
+          "mean_response": 213.60600132347864
+        },
+        {
+          "lo": 100,
+          "hi": 200,
+          "n_pairs": 196,
+          "mean_days": 146.01530612244898,
+          "mean_response": 260.8789867882627
+        },
+        {
+          "lo": 200,
+          "hi": 360,
+          "n_pairs": 210,
+          "mean_days": 264.3809523809524,
+          "mean_response": 184.1096189723873
+        },
+        {
+          "lo": 360,
+          "hi": 612,
+          "n_pairs": 182,
+          "mean_days": 491.4175824175824,
+          "mean_response": 236.35551563346067
+        }
+      ],
+      "bootstrap_valid": 2000
+    },
+    "excluding_hiatus": {
+      "beta": 0.5072174748889856,
+      "ci95": [
+        0.37980129485316527,
+        0.8635985392316353
+      ],
+      "permutation_p": 0.000999000999000999,
+      "n_pairs": 756,
+      "bins": [
+        {
+          "lo": 1,
+          "hi": 15,
+          "n_pairs": 85,
+          "mean_days": 8.270588235294118,
+          "mean_response": 44.157138455760744
+        },
+        {
+          "lo": 15,
+          "hi": 45,
+          "n_pairs": 121,
+          "mean_days": 30.925619834710744,
+          "mean_response": 121.5155262742633
+        },
+        {
+          "lo": 45,
+          "hi": 100,
+          "n_pairs": 196,
+          "mean_days": 70.26530612244898,
+          "mean_response": 213.60600132347864
+        },
+        {
+          "lo": 100,
+          "hi": 200,
+          "n_pairs": 190,
+          "mean_days": 145.18421052631578,
+          "mean_response": 267.9176908649171
+        },
+        {
+          "lo": 200,
+          "hi": 360,
+          "n_pairs": 164,
+          "mean_days": 258.7317073170732,
+          "mean_response": 222.51172889475595
+        }
+      ],
+      "bootstrap_valid": 2000
+    }
+  },
+  {
+    "source": "results/mechinterp/phase2/raw_drift_check/pair_resolved_w2/w2_t15_r8.json",
+    "rank": 8,
+    "archived_beta": 0.2817479447520544,
+    "archived_ci95": [
+      0.16932146788668653,
+      0.6494581132979278
+    ],
+    "resampling": {
+      "n_boot": 2000,
+      "n_perm": 1000,
+      "seed": 42
+    },
+    "all_pairs": {
+      "beta": 0.2817479447520544,
+      "ci95": [
+        0.16932146788668664,
+        0.6494581132979279
+      ],
+      "permutation_p": 0.000999000999000999,
+      "n_pairs": 990,
+      "bins": [
+        {
+          "lo": 1,
+          "hi": 15,
+          "n_pairs": 85,
+          "mean_days": 8.270588235294118,
+          "mean_response": 74.72211173698233
+        },
+        {
+          "lo": 15,
+          "hi": 45,
+          "n_pairs": 121,
+          "mean_days": 30.925619834710744,
+          "mean_response": 154.81457077299123
+        },
+        {
+          "lo": 45,
+          "hi": 100,
+          "n_pairs": 196,
+          "mean_days": 70.26530612244898,
+          "mean_response": 216.69462269314346
+        },
+        {
+          "lo": 100,
+          "hi": 200,
+          "n_pairs": 196,
+          "mean_days": 146.01530612244898,
+          "mean_response": 258.88927295486786
+        },
+        {
+          "lo": 200,
+          "hi": 360,
+          "n_pairs": 210,
+          "mean_days": 264.3809523809524,
+          "mean_response": 210.2067937354226
+        },
+        {
+          "lo": 360,
+          "hi": 612,
+          "n_pairs": 182,
+          "mean_days": 491.4175824175824,
+          "mean_response": 253.59784860925896
+        }
+      ],
+      "bootstrap_valid": 2000
+    },
+    "excluding_hiatus": {
+      "beta": 0.3599320078414742,
+      "ci95": [
+        0.23074791634754335,
+        0.7570110613718324
+      ],
+      "permutation_p": 0.000999000999000999,
+      "n_pairs": 756,
+      "bins": [
+        {
+          "lo": 1,
+          "hi": 15,
+          "n_pairs": 85,
+          "mean_days": 8.270588235294118,
+          "mean_response": 74.72211173698233
+        },
+        {
+          "lo": 15,
+          "hi": 45,
+          "n_pairs": 121,
+          "mean_days": 30.925619834710744,
+          "mean_response": 154.81457077299123
+        },
+        {
+          "lo": 45,
+          "hi": 100,
+          "n_pairs": 196,
+          "mean_days": 70.26530612244898,
+          "mean_response": 216.69462269314346
+        },
+        {
+          "lo": 100,
+          "hi": 200,
+          "n_pairs": 190,
+          "mean_days": 145.18421052631578,
+          "mean_response": 264.9269263267984
+        },
+        {
+          "lo": 200,
+          "hi": 360,
+          "n_pairs": 164,
+          "mean_days": 258.7317073170732,
+          "mean_response": 240.04689926793245
+        }
+      ],
+      "bootstrap_valid": 2000
+    }
+  }
+]
