@@ -271,6 +271,11 @@ def tune_rates(model, state, tokenizer, train, val, past, args):
     for condition in args.conditions:
         if condition in NO_OPTIMIZER:
             continue
+        if condition == "prev_session_zero_shot" and "fettuccine_finetune" in rates:
+            rates[condition] = rates["fettuccine_finetune"]
+            grid[condition] = grid["fettuccine_finetune"]
+            print(f"[tune] cond={condition} reused_lr={rates[condition]}", flush=True)
+            continue
         grid[condition] = []
         for lr in LR_GRID:
             pilot = copy(args)
@@ -280,6 +285,7 @@ def tune_rates(model, state, tokenizer, train, val, past, args):
                                      condition, "supervised", "5", args.seeds[0], pilot)
             grid[condition].append(dict(lr=lr, wer=fd.metrics(rows)["wer"]))
         rates[condition] = min(grid[condition], key=lambda r: r["wer"])["lr"]
+        print(f"[tune] cond={condition} selected_lr={rates[condition]}", flush=True)
     fd.write_json(args.out / "past_lr.json", dict(days=days, scores=grid, selected=rates))
     return rates
 

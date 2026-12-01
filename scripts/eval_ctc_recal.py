@@ -186,6 +186,11 @@ def tune_rates(model, base, train, val, targets, args):
     for condition in args.conditions:
         if condition in NO_OPTIMIZER:
             continue
+        if condition == "prev_session_zero_shot" and "full_finetune" in selected:
+            selected[condition] = selected["full_finetune"]
+            scores[condition] = scores["full_finetune"]
+            print(f"[tune] cond={condition} reused_lr={selected[condition]}", flush=True)
+            continue
         grid = []
         for lr in shared.LR_GRID:
             rows, _, _ = trajectory(model, base, train, val, targets, {d: pools[d] for d in days},
@@ -193,6 +198,7 @@ def tune_rates(model, base, train, val, targets, args):
             grid.append(dict(lr=lr, per=ctc.metrics(rows)["per"]))
         selected[condition] = min(grid, key=lambda entry: entry["per"])["lr"]
         scores[condition] = grid
+        print(f"[tune] cond={condition} selected_lr={selected[condition]}", flush=True)
     return dict(days=days, scores=scores, selected=selected)
 
 
