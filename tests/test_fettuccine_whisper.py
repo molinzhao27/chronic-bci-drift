@@ -129,11 +129,18 @@ def test_trainable_parameters_and_updates(condition, channels):
                 layer.delta_gain.zero_()
                 layer.bias.zero_()
             mat = layer(torch.eye(channels))
-            half = channels // 2
-            anatomical_id = (torch.arange(channels) % half) // 64
+            from bit_experiments.fettuccine_whisper import array_channel_groups
+            groups = array_channel_groups(channels)
+            anatomical_id = torch.empty(channels, dtype=torch.long)
+            for idx, grp in enumerate(groups):
+                anatomical_id[grp] = idx
             assert not mat[anatomical_id[:, None] != anatomical_id].count_nonzero()
-            ix = torch.cat((torch.arange(64), torch.arange(64) + half))
+            ix = groups[0]
             torch.testing.assert_close(mat[ix][:, ix], rotations[0].T)
+            if channels == 256:
+                # Verify T12 physical area-6v layout (superior 32..95, inferior 0..31 + 96..127).
+                assert groups[0][:64].tolist() == list(range(32, 96))
+                assert groups[1][:64].tolist() == list(range(0, 32)) + list(range(96, 128))
 
 
 def test_stages_and_padding_invariance():

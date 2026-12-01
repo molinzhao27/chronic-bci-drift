@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import date
 from pathlib import Path
@@ -150,6 +151,8 @@ def refit_w2(path, resampling):
 
 
 def polar_components(matrix):
+    from bit_experiments.fettuccine_whisper import array_channel_groups
+
     a = np.asarray(matrix, dtype=np.float64)
     if (a.ndim != 2 or a.shape[0] != a.shape[1] or not a.shape[0] or a.shape[0] % 128
             or not np.isfinite(a).all()):
@@ -157,21 +160,33 @@ def polar_components(matrix):
     channels = a.shape[0]
     n_blocks = channels // 128
     u, p = linalg.polar(a, side="right")
+    det_u = float(np.linalg.slogdet(u)[0])
     eigenvalues = linalg.eigvalsh(p)
     rank = int((eigenvalues > np.finfo(float).eps * channels * eigenvalues[-1]).sum())
     blocks = np.zeros_like(u)
     cross = u.copy()
-    for indices in np.arange(channels).reshape(2, n_blocks, 64).transpose(1, 0, 2).reshape(n_blocks, 128):
+    delta_u = u - np.eye(channels)
+    delta_cross = delta_u.copy()
+    for indices in array_channel_groups(channels).numpy():
         ix = np.ix_(indices, indices)
         left, _, right = linalg.svd(u[ix])
         left[:, -1] *= np.linalg.slogdet(left @ right)[0]
         blocks[ix] = left @ right
         cross[ix] = 0
+        delta_cross[ix] = 0
     energy = float(np.square(cross).sum())
     fraction = energy / float(np.square(u).sum())
+    delta_total = float(np.square(delta_u).sum())
+    delta_cross_energy = float(np.square(delta_cross).sum())
+    delta_cross_frac = delta_cross_energy / delta_total if delta_total > 0 else 0.0
     return dict(affine=a, orthogonal=u, symmetric=p, block_so=blocks), dict(
-        rank=rank, positive_definite=rank == channels, cross_array_energy=energy,
+        rank=rank, positive_definite=rank == channels, det_u=det_u,
+        cross_array_energy=energy,
         cross_array_energy_fraction=fraction, block_diagonal_energy_fraction=1. - fraction,
+        delta_u_fro=float(math.sqrt(delta_total)),
+        delta_cross_array_energy_fraction=delta_cross_frac,
+        delta_block_diagonal_energy_fraction=1. - delta_cross_frac,
+        chance_block_diagonal_fraction=1. / n_blocks,
         reconstruction_fro=float(linalg.norm(u @ p - a)),
         orthogonality_fro=float(linalg.norm(u.T @ u - np.eye(channels))))
 

@@ -284,12 +284,22 @@ def tune_rates(model, state, tokenizer, train, val, past, args):
 
 
 def contrast_pairs(runs):
+    explicit = {
+        ("ortho4x128", "ortho4x128_shuffled"),
+        ("shift_scale_ortho4x128", "shift_scale_ortho4x128_shuffled"),
+        ("block_affine4x128", "affine"),
+        ("so512", "ortho4x128"),
+        ("shift_scale_so512", "shift_scale_ortho4x128"),
+    }
     pairs = []
     for candidate, baseline in itertools.combinations(runs, 2):
+        if (baseline, candidate) in explicit:
+            candidate, baseline = baseline, candidate
         anchor = "shift_scale_ortho4x128"
         if baseline == anchor or candidate in ("zero_shot", "fettuccine_finetune") and baseline != "zero_shot":
             candidate, baseline = baseline, candidate
         if (candidate == anchor or baseline in ("zero_shot", "fettuccine_finetune")
+                or (candidate, baseline) in explicit
                 or candidate.removesuffix("_shuffled_control") == baseline.removesuffix("_shuffled_control")):
             pairs.append((candidate, baseline))
     return pairs

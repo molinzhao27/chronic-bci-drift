@@ -19,6 +19,29 @@ CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", "closed_form_shift_scale", "
 WIDTHS = (512, 256, 128, 64)
 
 
+def array_electrode_groups(in_channels: int) -> torch.Tensor:
+    """Return physical 64-electrode Utah-array groupings in native electrode order.
+
+    - T15 (512 ch = 256 electrodes x 2): four contiguous 64-electrode arrays (0..63, 64..127, 128..191, 192..255).
+    - T12 (256 ch = 128 electrodes x 2, Willett et al. 2023 tuningTasks_readme.txt):
+      6v superior = electrodes 32..95; 6v inferior = electrodes 0..31 + 96..127.
+    """
+    if in_channels <= 0 or in_channels % 128:
+        raise ValueError("Array block conditions require a positive multiple of 128 channels")
+    half = in_channels // 2
+    if in_channels == 256:
+        superior = torch.arange(32, 96)
+        inferior = torch.cat((torch.arange(0, 32), torch.arange(96, 128)))
+        return torch.stack((superior, inferior), dim=0)
+    return torch.arange(half).reshape(in_channels // 128, 64)
+
+
+def array_channel_groups(in_channels: int) -> torch.Tensor:
+    """Pair each physical 64-electrode array's TX channels with its matching SBP channels."""
+    groups = array_electrode_groups(in_channels)
+    return torch.cat((groups, groups + in_channels // 2), dim=1)
+
+
 def conv_pair(inputs, width, dropout):
     layers = []
     for channels in (inputs, width):
@@ -106,10 +129,11 @@ class InputRecalibration(nn.Module):
             self.n_blocks = in_channels // self.block_dim
             matrix_shape = (self.n_blocks, self.block_dim, self.block_dim)
             half = in_channels // 2
-            electrodes = torch.arange(half)
             if condition.endswith("_shuffled"):
                 electrodes = torch.randperm(half, generator=torch.Generator().manual_seed(shuffle_seed))
-            groups = electrodes.reshape(self.n_blocks, 64)
+                groups = electrodes.reshape(self.n_blocks, 64)
+            else:
+                groups = array_electrode_groups(in_channels)
             order = torch.cat((groups, groups + half), dim=1).flatten()
             self.register_buffer("order", order)
             self.register_buffer("inverse", order.argsort())

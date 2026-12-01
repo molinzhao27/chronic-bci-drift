@@ -35,8 +35,14 @@ def test_polar_reconstructs_including_reflections_and_cross_array_energy(channel
     fraction = audit["cross_array_energy"] / channels
     assert audit["cross_array_energy_fraction"] == pytest.approx(fraction)
     assert audit["block_diagonal_energy_fraction"] == pytest.approx(1. - fraction)
+    assert audit["det_u"] == pytest.approx(-1.)
+    assert audit["chance_block_diagonal_fraction"] == pytest.approx(128. / channels)
+    assert 0. <= audit["delta_block_diagonal_energy_fraction"] <= 1.
     blocks = maps["block_so"]
-    group = (np.arange(channels) % (channels // 2)) // 64
+    from bit_experiments.fettuccine_whisper import array_channel_groups
+    group = np.empty(channels, dtype=int)
+    for d, grp in enumerate(array_channel_groups(channels).numpy()):
+        group[grp] = d
     assert not np.any(blocks[group[:, None] != group])
     for d in range(channels // 128):
         block = blocks[np.ix_(group == d, group == d)]
