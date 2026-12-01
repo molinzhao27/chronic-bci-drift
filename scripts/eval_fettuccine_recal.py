@@ -344,6 +344,8 @@ def run(args):
     session_table, pooled, comparisons, curves = [], [], [], []
     with h5py.File(args.cache, "r") as cache:
         train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")
+        if (model.dataset, model.in_channels) != (train.dataset, train.in_channels):
+            raise ValueError("Cache dataset or channel count differs from checkpoint")
         fd.verify_manifest(train, val, split)
         if args.tune_lr_on_past:
             rates = tune_rates(model, checkpoint["model"], tokenizer, train, val, split["past"], args)
@@ -362,7 +364,9 @@ def run(args):
                          common_budget_day=d in common) for d, (ids, score) in pools.items()}
         fd.write_json(out / "run.json", dict(settings={k: str(v) if isinstance(v, Path) else v
                                                        for k, v in vars(args).items()}, manifest=split,
-                                             cohort=audit, common_budget_days=sorted(common), lr_map=rates))
+                                             dataset=train.dataset, in_channels=train.in_channels,
+                                             array_blocks=train.in_channels // 128, cohort=audit,
+                                             common_budget_days=sorted(common), lr_map=rates))
         for regime in args.regimes:
             online = regime != "supervised"
             for budget in (["0"] if online else args.budgets):

@@ -15,27 +15,30 @@ import eval_polar_and_raw_drift as analysis
 from bit_experiments.drift_statistics import pair_statistics
 
 
-def test_polar_reconstructs_including_reflections_and_cross_array_energy():
+@pytest.mark.parametrize("channels", [512, 256])
+def test_polar_reconstructs_including_reflections_and_cross_array_energy(channels):
     rng = np.random.default_rng(120)
-    u = np.eye(512)
-    # Cross from array 0 to array 1. Mix TX and SBP within array 2.
-    for i, j, angle in [(0, 64, .6), (128, 384, .8)]:
+    u = np.eye(channels)
+    # Cross from array 0 to array 1. Mix paired TX and SBP within array 0.
+    for i, j, angle in [(0, 64, .6), (1, 1 + channels // 2, .8)]:
         c, s = np.cos(angle), np.sin(angle)
         u[np.ix_([i, j], [i, j])] = [[c, -s], [s, c]]
     u[:, -1] *= -1
-    x = rng.normal(size=(512, 4)) / 512
-    p = np.diag(np.linspace(.2, 2, 512)) + x @ x.T
+    x = rng.normal(size=(channels, 4)) / channels
+    p = np.diag(np.linspace(.2, 2, channels)) + x @ x.T
     a = u @ p
     maps, audit = analysis.polar_components(a)
     assert linalg.norm(maps["orthogonal"] @ maps["symmetric"] - a) < 1e-5
-    assert linalg.norm(maps["orthogonal"].T @ maps["orthogonal"] - np.eye(512)) < 1e-5
+    assert linalg.norm(maps["orthogonal"].T @ maps["orthogonal"] - np.eye(channels)) < 1e-5
     assert linalg.norm(maps["symmetric"] - p) < 1e-9
     assert audit["cross_array_energy"] == pytest.approx(2 * np.sin(.6)**2)
-    assert audit["cross_array_energy_fraction"] == pytest.approx(audit["cross_array_energy"] / 512)
+    fraction = audit["cross_array_energy"] / channels
+    assert audit["cross_array_energy_fraction"] == pytest.approx(fraction)
+    assert audit["block_diagonal_energy_fraction"] == pytest.approx(1. - fraction)
     blocks = maps["block_so"]
-    group = (np.arange(512) % 256) // 64
+    group = (np.arange(channels) % (channels // 2)) // 64
     assert not np.any(blocks[group[:, None] != group])
-    for d in range(4):
+    for d in range(channels // 128):
         block = blocks[np.ix_(group == d, group == d)]
         assert linalg.norm(block.T @ block - np.eye(128)) < 1e-5
         assert np.linalg.det(block) == pytest.approx(1.)

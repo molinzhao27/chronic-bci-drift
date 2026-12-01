@@ -43,14 +43,16 @@ def backbone():
     return WhisperForConditionalGeneration(cfg)
 
 
-def small():
-    return FettuccineWhisper(backbone(), widths=(16, 12, 8, 4))
+def small(in_channels=512):
+    return FettuccineWhisper(backbone(), widths=(16, 12, 8, 4), in_channels=in_channels)
 
 
-def make_cache(path):
+def make_cache(path, dataset="brandman_2024_text", in_channels=512):
     rng = np.random.default_rng(12)
     with h5py.File(path, "w") as f:
-        f.attrs["dataset"] = "brandman_2024_text"
+        f.attrs["dataset"] = dataset
+        if dataset == "willett_2023_text":
+            f.attrs["meta_json"] = json.dumps({"zscore_day": True})
         for name, days, blocks in (("train", [0, 0, 1, 1, 1, 2, 2], [0, 0, 2, 0, 1, 0, 5]),
                                   ("val", [2, 0, 1], [4, 1, 2])):
             g = f.create_group(name)
@@ -58,7 +60,13 @@ def make_cache(path):
             g["day"] = [json.dumps([2024, 1, d + 1]) for d in days]
             g["sentence"] = ["ab"] * len(days)
             g["offsets"] = np.arange(len(days) + 1) * 17
-            g["spikes"] = rng.normal(size=(17 * len(days), 512)).astype("f4")
+            spikes = rng.normal(size=(17 * len(days), in_channels)).astype("f4")
+            if dataset == "willett_2023_text":
+                for day in set(days):
+                    rows = np.repeat(np.asarray(days) == day, 17)
+                    spikes[rows] = (spikes[rows] - spikes[rows].mean(0)) / spikes[rows].std(0)
+                spikes[:, 0] = 0  # Silent channel after z-scoring.
+            g["spikes"] = spikes
 
 
 @pytest.mark.parametrize("length", [97, 150, 301])
@@ -69,11 +77,12 @@ def test_unet_shapes_and_size(length):
 
 
 @pytest.mark.parametrize("condition", CONDITIONS)
-def test_trainable_parameters_and_updates(condition):
-    model = small()
+@pytest.mark.parametrize("channels", [512, 256])
+def test_trainable_parameters_and_updates(condition, channels):
+    model = small(channels)
     model.configure(condition)
     trainable = {n for n, p in model.named_parameters() if p.requires_grad}
-    x = torch.randn(3, 512)
+    x = torch.randn(3, channels)
     with torch.autocast("cpu", dtype=torch.bfloat16):
         y = model.pre_adapter(x)
     assert torch.equal(x, y) and y.dtype == torch.float32
@@ -89,12 +98,23 @@ def test_trainable_parameters_and_updates(condition):
     else:
         assert trainable == {"pre_adapter." + n for n, _ in model.pre_adapter.named_parameters()}
         count = sum(p.numel() for p in model.pre_adapter.parameters())
-        assert count == {"shift_scale": 1024, "affine": 262656, "ortho4x128": 65536,
-                         "shift_scale_ortho4x128": 66560, "so512": 262144, "shift_scale_so512": 263168,
-                         "lowrank_affine": 33280, "block_affine4x128": 66048}[condition.removesuffix("_shuffled")]
+        shift_scale = 2 * channels
+        block_weights = (channels // 128) * 128**2
+        counts = {"shift_scale": shift_scale, "affine": channels**2 + channels,
+                  "ortho4x128": block_weights, "shift_scale_ortho4x128": block_weights + shift_scale,
+                  "so512": channels**2, "shift_scale_so512": channels**2 + shift_scale,
+                  "lowrank_affine": 2 * channels * 32 + channels, "block_affine4x128": block_weights + channels}
+        assert count == counts[condition.removesuffix("_shuffled")]
+        layer = model.pre_adapter
+        if condition == "block_affine4x128":
+            assert layer.block_delta.shape == (channels // 128, 128, 128)
+        if condition == "lowrank_affine":
+            assert layer.u.shape == layer.v0.shape == layer.delta_v.shape == (channels, 32)
+        if condition == "affine":
+            assert layer.delta_weight.shape == (channels, channels)
     before = {n: p.detach().clone() for n, p in model.named_parameters()}
     optimizer = bench.optimizer_for(model, 8e-4)
-    fd.train_batch(model, optimizer, [torch.randn(31, 512)], [[1, 3]], [4, 5], 1, torch.device("cpu"))
+    fd.train_batch(model, optimizer, [torch.randn(31, channels)], [[1, 3]], [4, 5], 1, torch.device("cpu"))
     changed = {n for n, p in model.named_parameters() if not torch.equal(before[n], p)}
     assert changed and changed <= trainable
     if condition.endswith("ortho4x128"):
@@ -103,15 +123,16 @@ def test_trainable_parameters_and_updates(condition):
             layer.skew_raw.normal_(0, .08)
             rotations = layer.rotations()
             assert (rotations.mT @ rotations - torch.eye(128)).norm() < 1e-5
-            torch.testing.assert_close(torch.linalg.det(rotations), torch.ones(4))
+            torch.testing.assert_close(torch.linalg.det(rotations), torch.ones(channels // 128))
             # Inspect the actual native-order input/output map with gain/offset neutralized.
             if hasattr(layer, "delta_gain"):
                 layer.delta_gain.zero_()
                 layer.bias.zero_()
-            mat = layer(torch.eye(512))
-            anatomical_id = (torch.arange(512) % 256) // 64
+            mat = layer(torch.eye(channels))
+            half = channels // 2
+            anatomical_id = (torch.arange(channels) % half) // 64
             assert not mat[anatomical_id[:, None] != anatomical_id].count_nonzero()
-            ix = torch.cat((torch.arange(64), torch.arange(256, 320)))
+            ix = torch.cat((torch.arange(64), torch.arange(64) + half))
             torch.testing.assert_close(mat[ix][:, ix], rotations[0].T)
 
 
@@ -201,7 +222,41 @@ def test_split_lock_and_budgets(tmp_path):
     assert fd.select_budget(pool, "50", 43, 1) is None
 
 
-def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
+def test_t12_manifest_and_silent_channel_moments(tmp_path):
+    path = tmp_path / "t12.h5"
+    make_cache(path, "willett_2023_text", 256)
+    with h5py.File(path) as cache:
+        train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")
+        with pytest.raises(ValueError, match="--pretrain-max-day or --heldout-dates"):
+            fd.manifest(train, val)
+        split = fd.manifest(train, val, pretrain_max_day=0)
+        assert split == fd.manifest(train, val, heldout_dates=["2024.01.02", "2024.01.03"])
+        layer = InputRecalibration("closed_form_shift_scale", in_channels=256)
+        layer.match_moments(fd.channel_moments(train, [3]), fd.channel_moments(train, [0, 1]), 1, shrinkage=0)
+        assert layer.bias.shape == layer.delta_gain.shape == (256,)
+        assert layer.bias[0] == layer.delta_gain[0] == 0
+        assert torch.isfinite(layer(train.spikes(3))).all()
+
+
+@pytest.mark.parametrize(("condition", "channels"), [("affine", 0), ("so512", -2), ("shift_scale", 255),
+                                                     ("ortho4x128", 254), ("block_affine4x128", 64)])
+def test_invalid_channel_count(condition, channels):
+    with pytest.raises(ValueError, match="channels"):
+        InputRecalibration(condition, in_channels=channels)
+
+
+def test_t12_encode_and_oversized_channel_masks():
+    model = small(256)
+    model.augment.max_masked_channels = 512
+    model.augment.mask_channel_prob = 1
+    assert model.encode([torch.randn(17, 256)]).last_hidden_state.shape == (1, 32, 16)
+    with pytest.raises(ValueError, match="bins by 256"):
+        model.encode([torch.randn(17, 512)])
+
+
+@pytest.mark.parametrize(("subject", "dataset", "channels"), [
+    ("t15", "brandman_2024_text", 512), ("t12", "willett_2023_text", 256)])
+def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch, subject, dataset, channels):
     source = tmp_path / "hf"
     backbone().save_pretrained(source)
     vocab = {"a": 0, "b": 1, " ": 2, "<|endoftext|>": 3, "<|startoftranscript|>": 4,
@@ -210,17 +265,19 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
                                additional_special_tokens=list(vocab)[4:])
     tok.save_pretrained(source)
     path = tmp_path / "cache.h5"
-    make_cache(path)
+    make_cache(path, dataset, channels)
     out = tmp_path / "run"
     args = train_cli.parser().parse_args(["--cache", str(path), "--out", str(out), "--hf-model", str(source),
             "--pretrain-max-day", "0", "--epochs", "2", "--lora-start-epoch", "1", "--max-tokens", "2",
             "--device", "cpu", "--batch-size", "2", "--micro-batch-size", "1"])
     summary = train_cli.run(args)
+    for info in (json.loads((out / "run.json").read_text()), json.loads((out / "summary.json").read_text())):
+        assert (info["dataset"], info["in_channels"]) == (dataset, channels)
     assert summary["epochs"] == 2 and summary["val"]["trials"] == 1
     assert [json.loads(r)["steps"] for r in (out / "log.jsonl").read_text().splitlines()] == [1, 1]
     assert load_predictions_csv(out / "decodes/val_greedy_real.csv").trial_ids == (1,)
     report = tmp_path / "metrics.json"
-    analyze_stage2_predictions.main(["--dataset", "t15", "--cache", str(path), "--pred-csv",
+    analyze_stage2_predictions.main(["--dataset", subject, "--cache", str(path), "--pred-csv",
                                      str(out / "decodes/val_greedy_real.csv"), "--out-json", str(report)])
     assert json.loads(report.read_text())["overall"]["wer"] == summary["val"]["wer"]
     # Interrupt immediately after the first durable epoch, before the derived log/BEST
@@ -235,6 +292,11 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
         patch.setattr(train_cli, "export_best", interrupt)
         with pytest.raises(InterruptedError):
             train_cli.run(args)
+    if subject == "t15":
+        run_file = args.out / "run.json"
+        legacy = json.loads(run_file.read_text())
+        del legacy["dataset"], legacy["in_channels"]
+        fd.write_json(run_file, legacy)
     args.resume = True
     assert train_cli.run(args) == summary
     resumed = torch.load(args.out / "LAST.pt", weights_only=True)
@@ -242,7 +304,11 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
     assert all(torch.equal(w, resumed["model"][k]) for k, w in uninterrupted["model"].items())
     assert (args.out / "log.jsonl").read_bytes() == (out / "log.jsonl").read_bytes()
     destination = tmp_path / "results"
-    opts = bench.parser().parse_args(["--cache", str(path), "--checkpoint", str(out / "BEST.pt"),
+    best_file = args.out / "BEST.pt"
+    best = torch.load(best_file, weights_only=True)
+    assert best["model"]["adapter.down.0.0.weight"].shape == (512, channels, 3)
+    opts = bench.parser().parse_args(["--cache", str(path), "--checkpoint", str(best_file),
+            "--eval-cohort", "checkpoint", "--val-only",
             "--out", str(destination), "--device", "cpu", "--seeds", "42", "--budgets", "0", "1",
             "--conditions", "fettuccine_finetune", "ortho4x128", "affine", "zero_shot", "closed_form_shift_scale",
             "--lr-map", '{"affine": 0.003, "ortho4x128": 0.001}', "--regimes", "supervised",
@@ -254,6 +320,8 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
         return real_fit(model, tokenizer, train, ids, args, *rest)
     monkeypatch.setattr(bench, "fit_supervised", record_rate)
     pooled = bench.run(opts)
+    info = json.loads((destination / "run.json").read_text())
+    assert (info["dataset"], info["in_channels"], info["array_blocks"]) == (dataset, channels, channels // 128)
     assert effective_rates == {"fettuccine_finetune": .0008, "affine": .003, "ortho4x128": .001}
     assert len(pooled) == 10 and all(r["trials"] == 2 for r in pooled)
     comparisons = json.loads((destination / "paired_comparisons.json").read_text())
@@ -269,9 +337,11 @@ def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch):
     import eval_polar_and_raw_drift as polar
     polar_out = tmp_path / "polar"
     polar.run(polar.parser().parse_args(["--parts", "polar", "--val-only", "--out", str(polar_out),
-              "--checkpoint", str(out / "BEST.pt"), "--t15-cache", str(path), "--max-tokens", "2",
+              "--checkpoint", str(best_file), f"--{subject}-cache", str(path), "--max-tokens", "2",
               "--affine", str(destination / "affine/k1/s42/day1.pt")]))
     result, = json.loads((polar_out / "polar_wer.json").read_text())
+    assert (result["dataset"], result["in_channels"], result["array_blocks"]) == (dataset, channels, channels // 128)
+    assert result["geometry"]["rank"] == channels and result["geometry"]["reconstruction_fro"] < 1e-9
     assert set(result["scores"]) == {"zero_shot", "affine", "orthogonal", "symmetric", "block_so"}
     with (destination / "per_session.csv").open() as f:
         session_rows = list(csv.DictReader(f))
@@ -401,18 +471,19 @@ def test_adaptation_augment_toggle(condition):
         assert not model.augment.training
 
 
-def test_wire_shuffle_and_full_rotation():
-    layer = InputRecalibration("ortho4x128_shuffled", shuffle_seed=23)
-    order = layer.order.reshape(4, 128)
-    assert torch.equal(order[:, :64] + 256, order[:, 64:])
-    assert len(order.flatten().unique()) == 512
-    assert torch.equal(layer.order, InputRecalibration("shift_scale_ortho4x128_shuffled", 23).order)
-    assert not torch.equal(layer.order, InputRecalibration("ortho4x128_shuffled", 24).order)
+@pytest.mark.parametrize("channels", [512, 256])
+def test_wire_shuffle_and_full_rotation(channels):
+    layer = InputRecalibration("ortho4x128_shuffled", 23, channels)
+    order = layer.order.reshape(channels // 128, 128)
+    assert torch.equal(order[:, :64] + channels // 2, order[:, 64:])
+    assert len(order.flatten().unique()) == channels
+    assert torch.equal(layer.order, InputRecalibration("shift_scale_ortho4x128_shuffled", 23, channels).order)
+    assert not torch.equal(layer.order, InputRecalibration("ortho4x128_shuffled", 24, channels).order)
     with torch.no_grad():
-        for layer in (layer, InputRecalibration("so512")):
+        for layer in (layer, InputRecalibration("so512", in_channels=channels)):
             layer.skew_raw.normal_(0, .04)
-            a = layer(torch.eye(512))
-            assert torch.linalg.norm(a.double().T @ a.double() - torch.eye(512)) < 1e-5
+            a = layer(torch.eye(channels))
+            assert torch.linalg.norm(a.double().T @ a.double() - torch.eye(channels)) < 1e-5
             assert torch.linalg.slogdet(a).sign == 1
             if hasattr(layer, "order"):
                 groups = layer.inverse // 128

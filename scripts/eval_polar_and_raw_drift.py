@@ -151,23 +151,29 @@ def refit_w2(path, resampling):
 
 def polar_components(matrix):
     a = np.asarray(matrix, dtype=np.float64)
-    if a.shape != (512, 512) or not np.isfinite(a).all():
-        raise ValueError("Expected a finite 512 by 512 affine weight in output-by-input order")
+    if (a.ndim != 2 or a.shape[0] != a.shape[1] or not a.shape[0] or a.shape[0] % 128
+            or not np.isfinite(a).all()):
+        raise ValueError("Expected a finite square affine weight with 128 channels per physical array")
+    channels = a.shape[0]
+    n_blocks = channels // 128
     u, p = linalg.polar(a, side="right")
     eigenvalues = linalg.eigvalsh(p)
-    rank = int((eigenvalues > np.finfo(float).eps * 512 * eigenvalues[-1]).sum())
+    rank = int((eigenvalues > np.finfo(float).eps * channels * eigenvalues[-1]).sum())
     blocks = np.zeros_like(u)
     cross = u.copy()
-    for indices in np.arange(512).reshape(2, 4, 64).transpose(1, 0, 2).reshape(4, 128):
+    for indices in np.arange(channels).reshape(2, n_blocks, 64).transpose(1, 0, 2).reshape(n_blocks, 128):
         ix = np.ix_(indices, indices)
         left, _, right = linalg.svd(u[ix])
         left[:, -1] *= np.linalg.slogdet(left @ right)[0]
         blocks[ix] = left @ right
         cross[ix] = 0
     energy = float(np.square(cross).sum())
+    fraction = energy / float(np.square(u).sum())
     return dict(affine=a, orthogonal=u, symmetric=p, block_so=blocks), dict(
-        rank=rank, positive_definite=rank == 512, cross_array_energy=energy, cross_array_energy_fraction=energy / float(np.square(u).sum()),
-        reconstruction_fro=float(linalg.norm(u @ p - a)), orthogonality_fro=float(linalg.norm(u.T @ u - np.eye(512))))
+        rank=rank, positive_definite=rank == channels, cross_array_energy=energy,
+        cross_array_energy_fraction=fraction, block_diagonal_energy_fraction=1. - fraction,
+        reconstruction_fro=float(linalg.norm(u @ p - a)),
+        orthogonality_fro=float(linalg.norm(u.T @ u - np.eye(channels))))
 
 
 def score_polar(args):
@@ -181,8 +187,13 @@ def score_polar(args):
     fd.restore(model, base["model"])
     model.to(args.device)
     results = []
-    with h5py.File(args.t15_cache, "r") as cache:
+    cache_paths = {DATASETS["t12"]: args.t12_cache, DATASETS["t15"]: args.t15_cache}
+    channels = model.in_channels
+    identity = np.eye(channels)
+    with h5py.File(cache_paths[model.dataset], "r") as cache:
         train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")
+        if (model.dataset, channels) != (train.dataset, train.in_channels):
+            raise ValueError("Cache dataset or channel count differs from checkpoint")
         fd.verify_manifest(train, val, base["manifest"])
         for path in args.affine:
             state = torch.load(path, map_location="cpu", weights_only=True)
@@ -195,23 +206,29 @@ def score_polar(args):
             ids = val.indices([day])
             if not ids or state.get("scoring_ids", ids) != ids:
                 raise ValueError("Affine validation trial IDs differ from cache")
-            a = state["weight"] if "weight" in state else torch.eye(512, dtype=torch.float64) + state["delta_weight"]
+            key = "weight" if "weight" in state else "delta_weight"
+            weight = state[key]
+            if weight.shape != (channels, channels):
+                raise ValueError(f"Expected a {channels} by {channels} affine {key}")
+            a = weight if key == "weight" else torch.from_numpy(identity) + weight
             transforms, geometry = polar_components(a)
             bias = state["bias"]
-            if bias.shape != (512,) or not torch.isfinite(bias).all():
+            if bias.shape != (channels,) or not torch.isfinite(bias).all():
                 raise ValueError("Invalid affine bias")
             scores = {}
             for name in ("zero_shot", *transforms):
                 model.configure("zero_shot" if name == "zero_shot" else "affine")
                 if name != "zero_shot":
                     with torch.no_grad():
-                        model.pre_adapter.delta_weight.copy_(torch.from_numpy(transforms[name] - np.eye(512)))
+                        model.pre_adapter.delta_weight.copy_(torch.from_numpy(transforms[name] - identity))
                         model.pre_adapter.bias.copy_(bias)
                 model.requires_grad_(False).eval()
                 rows = fd.predictions(model, tokenizer, val, ids, args.micro_batch_size,
                                       torch.device(args.device), args.max_tokens)
                 scores[name] = fd.metrics(rows)
-            results.append(dict(file=str(path), day=day, split="val", trial_ids=ids, geometry=geometry, scores=scores))
+            results.append(dict(file=str(path), dataset=train.dataset, in_channels=channels,
+                                array_blocks=channels // 128, day=day, split="val", trial_ids=ids,
+                                geometry=geometry, scores=scores))
     return results
 
 

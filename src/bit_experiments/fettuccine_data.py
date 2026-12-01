@@ -1,4 +1,4 @@
-"""Split-locked T15 cache access, chronological manifests, and Whisper training batches."""
+"""Split-locked neural cache access, chronological manifests, and Whisper training batches."""
 from __future__ import annotations
 
 import csv
@@ -33,9 +33,11 @@ class CacheSplit:
     def __init__(self, cache, split, *, allow_test=False):
         if split not in ("train", "val", "test") or (split == "test" and not allow_test):
             raise ValueError("Test scoring requires explicit --allow-test")
-        if cache.attrs.get("dataset") != "brandman_2024_text":
-            raise ValueError("Expected T15 brandman_2024_text cache")
+        self.dataset = str(cache.attrs.get("dataset"))
+        if self.dataset not in ("brandman_2024_text", "willett_2023_text"):
+            raise ValueError(f"Expected a T15 or T12 text cache, got {self.dataset}")
         self.group = cache[split]
+        self.in_channels = int(self.group["spikes"].shape[1])
         self.days = self.group["day_idx"][:]
         self.blocks = self.group["block"][:]
         # The v1 train cache retains native zero-padded trial-group order within blocks.
@@ -77,16 +79,20 @@ class CacheSplit:
 
 
 def manifest(train, val, pretrain_max_day=None, heldout_dates=None):
+    if (train.dataset, train.in_channels) != (val.dataset, val.in_channels):
+        raise ValueError("Train/val dataset or channel count mismatch")
     dates = dict(sorted(train.dates.items()))
     if any(dates.get(i) != d for i, d in val.dates.items()):
         raise ValueError("Train/val session mapping mismatch")
     if list(dates.values()) != sorted(set(dates.values())):
-        raise ValueError("T15 day indices must follow unique chronological dates")
+        raise ValueError("Day indices must follow unique chronological dates")
     if pretrain_max_day is not None:
         if heldout_dates or pretrain_max_day not in dates:
             raise ValueError("Expected one valid chronological cutoff")
         future = [i for i in dates if i > pretrain_max_day]
     else:
+        if train.dataset == "willett_2023_text" and heldout_dates is None:
+            raise ValueError("T12 requires an explicit --pretrain-max-day or --heldout-dates")
         targets = tuple(heldout_dates if heldout_dates is not None else PAPER_DATES)
         if not targets or len(set(targets)) != len(targets) or set(targets) - set(dates.values()):
             raise ValueError(f"Held-out dates must be unique dates present in cache: {targets}")
@@ -144,7 +150,7 @@ def cohort_days(split, name):
 
 def channel_moments(train, ids):
     """Population moments, weighted by the number of actual 20 ms frames."""
-    total = torch.zeros(512, dtype=torch.float64)
+    total = torch.zeros(train.in_channels, dtype=torch.float64)
     squared = torch.zeros_like(total)
     frames = 0
     for i in ids:
@@ -247,7 +253,19 @@ def restore(model, state):
     model.load_state_dict(state, strict=False)
 
 
+def read_run_info(directory: Path):
+    """Pre-channel-metadata runs used the 512-channel T15 model exclusively."""
+    path = directory / "run.json"
+    info = json.loads(path.read_text()) if path.exists() else {}
+    info.setdefault("dataset", "brandman_2024_text")
+    info.setdefault("in_channels", 512)
+    return info
+
+
 def load_model(directory: Path):
+    info = read_run_info(directory)
     backbone = WhisperForConditionalGeneration.from_pretrained(directory / "backbone", local_files_only=True)
     tokenizer = WhisperTokenizerFast.from_pretrained(directory / "backbone", local_files_only=True)
-    return FettuccineWhisper(backbone), tokenizer
+    model = FettuccineWhisper(backbone, in_channels=int(info["in_channels"]))
+    model.dataset = info["dataset"]
+    return model, tokenizer

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Train FETTUCCINE on historical T15 sessions. BEST uses historical greedy validation WER."""
+"""Train FETTUCCINE on historical T15 or T12 sessions. BEST uses historical greedy validation WER."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,7 @@ def parser():
     p.add_argument("--out", type=Path, required=True)
     split = p.add_mutually_exclusive_group()
     split.add_argument("--pretrain-max-day", type=int, help="Inclusive last historical day, e.g. 29 for Paper 2")
-    split.add_argument("--heldout-dates", help="Comma-separated future YYYY.MM.DD dates; defaults to the five paper dates")
+    split.add_argument("--heldout-dates", help="Comma-separated future YYYY.MM.DD dates (T15 default: five paper dates)")
     fd.split_arguments(p)
     p.add_argument("--hf-model", default="openai/whisper-base.en")
     p.add_argument("--epochs", type=int, default=300)
@@ -71,12 +71,13 @@ def run(args):
         settings = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()
                     if k not in ("resume", "out", "cache", "device")}
         import transformers
-        run_info = dict(settings=settings, manifest=split, n_train=len(train_ids), n_val=len(val_ids),
+        run_info = dict(dataset=train.dataset, in_channels=train.in_channels, settings=settings,
+                        manifest=split, n_train=len(train_ids), n_val=len(val_ids),
                         augmentations="fettuccine_table11_no_word",
                         versions=dict(torch=torch.__version__, transformers=transformers.__version__))
         out.mkdir(parents=True, exist_ok=True)
         if args.resume:
-            if json.loads((out / "run.json").read_text()) != run_info:
+            if fd.read_run_info(out) != run_info:
                 raise ValueError("Resume settings or cache split differ from the original run")
         else:
             if any(out.iterdir()):
@@ -127,7 +128,8 @@ def run(args):
             write_log(out, history)
             print(json.dumps(record), flush=True)
         capacity = model.whisper.model.encoder.embed_positions.num_embeddings
-        summary = dict(encoder_positions=capacity, nominal_frame_hz=50,
+        summary = dict(dataset=train.dataset, in_channels=train.in_channels,
+                       encoder_positions=capacity, nominal_frame_hz=50,
                        time_compressed_train=int((np.diff(train.offsets)[train_ids] > capacity).sum()),
                        time_compressed_val=int((np.diff(val.offsets)[val_ids] > capacity).sum()),
                        parameters=dict(backbone=sum(p.numel() for n, p in model.whisper.named_parameters()

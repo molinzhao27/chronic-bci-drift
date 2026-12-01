@@ -30,12 +30,12 @@ def conv_pair(inputs, width, dropout):
 class NeuralAdapter(nn.Module):
     """Four max-pool levels, concatenated skips, and a length-preserving 50 Hz projection."""
 
-    def __init__(self, d_model, widths=WIDTHS):
+    def __init__(self, d_model, widths=WIDTHS, in_channels=512):
         super().__init__()
         self.down = nn.ModuleList()
         self.up = nn.ModuleList()
         self.refine = nn.ModuleList()
-        channels = 512
+        channels = in_channels
         for width in widths:
             self.down.append(conv_pair(channels, width, 0.1))
             channels = width
@@ -78,46 +78,58 @@ class LoRAProjection(nn.Module):
 
 
 class InputRecalibration(nn.Module):
-    """Identity-initialized in native T15 order (all TX, then all SBP).
+    """Identity-initialized in native channel order (all TX, then all SBP).
 
     All adapters parameterize deviations from identity so weight decay pulls
     every arm symmetrically toward identity, and all run in fp32 for parity.
+    The original arm names are stable: 4x128 uses one TX/SBP block per array
+    and so512 operates on the full channel space for either participant.
     """
 
-    def __init__(self, condition, shuffle_seed=42):
+    def __init__(self, condition, shuffle_seed=42, in_channels=512):
         super().__init__()
         if condition not in CONDITIONS:
             raise ValueError(f"Unknown recalibration condition {condition}")
+        if in_channels <= 0 or in_channels % 2:
+            raise ValueError("in_channels must be positive and even (paired TX and SBP)")
+        self.in_channels = in_channels
+        self.block_dim = 128
         if condition.startswith("shift_scale"):
-            self.delta_gain = nn.Parameter(torch.zeros(512))
-            self.bias = nn.Parameter(torch.zeros(512))
+            self.delta_gain = nn.Parameter(torch.zeros(in_channels))
+            self.bias = nn.Parameter(torch.zeros(in_channels))
         if condition == "closed_form_shift_scale":
-            self.register_buffer("delta_gain", torch.zeros(512))
-            self.register_buffer("bias", torch.zeros(512))
+            self.register_buffer("delta_gain", torch.zeros(in_channels))
+            self.register_buffer("bias", torch.zeros(in_channels))
         if "4x128" in condition:
-            electrodes = torch.arange(256)
+            if in_channels % self.block_dim:
+                raise ValueError("Array block conditions require a multiple of 128 channels")
+            self.n_blocks = in_channels // self.block_dim
+            matrix_shape = (self.n_blocks, self.block_dim, self.block_dim)
+            half = in_channels // 2
+            electrodes = torch.arange(half)
             if condition.endswith("_shuffled"):
-                electrodes = torch.randperm(256, generator=torch.Generator().manual_seed(shuffle_seed))
-            groups = electrodes.reshape(4, 64)
-            order = torch.cat((groups, groups + 256), dim=1).flatten()
+                electrodes = torch.randperm(half, generator=torch.Generator().manual_seed(shuffle_seed))
+            groups = electrodes.reshape(self.n_blocks, 64)
+            order = torch.cat((groups, groups + half), dim=1).flatten()
             self.register_buffer("order", order)
             self.register_buffer("inverse", order.argsort())
+        else:
+            matrix_shape = (in_channels, in_channels)
         if "ortho4x128" in condition or condition.endswith("so512"):
-            shape = (4, 128, 128) if "4x128" in condition else (512, 512)
-            self.skew_raw = nn.Parameter(torch.zeros(shape))
+            self.skew_raw = nn.Parameter(torch.zeros(matrix_shape))
         if condition == "block_affine4x128":
-            self.block_delta = nn.Parameter(torch.zeros(4, 128, 128))
-            self.bias = nn.Parameter(torch.zeros(512))
+            self.block_delta = nn.Parameter(torch.zeros(matrix_shape))
+            self.bias = nn.Parameter(torch.zeros(in_channels))
         if condition == "affine":
-            self.delta_weight = nn.Parameter(torch.zeros(512, 512))
-            self.bias = nn.Parameter(torch.zeros(512))
+            self.delta_weight = nn.Parameter(torch.zeros(matrix_shape))
+            self.bias = nn.Parameter(torch.zeros(in_channels))
         if condition == "lowrank_affine":
             # A nonzero initial right factor gives the zero left factor a gradient.
             # AdamW acts only on deviations from this identity initialization.
-            self.register_buffer("v0", torch.randn(512, 32) / math.sqrt(512))
-            self.u = nn.Parameter(torch.zeros(512, 32))
-            self.delta_v = nn.Parameter(torch.zeros(512, 32))
-            self.bias = nn.Parameter(torch.zeros(512))
+            self.register_buffer("v0", torch.randn(in_channels, 32) / math.sqrt(in_channels))
+            self.u = nn.Parameter(torch.zeros(in_channels, 32))
+            self.delta_v = nn.Parameter(torch.zeros(in_channels, 32))
+            self.bias = nn.Parameter(torch.zeros(in_channels))
 
     @torch.no_grad()
     def match_moments(self, source, target, k, shrinkage=5.):
@@ -152,7 +164,7 @@ class InputRecalibration(nn.Module):
             if hasattr(self, "delta_gain"):
                 y = (1 + self.delta_gain.float()) * y + self.bias.float()
             if hasattr(self, "order"):
-                groups = y.index_select(-1, self.order).unflatten(-1, (4, 128))
+                groups = y.index_select(-1, self.order).unflatten(-1, (self.n_blocks, self.block_dim))
                 if hasattr(self, "block_delta"):
                     groups = groups + torch.einsum("...bi,bji->...bj", groups, self.block_delta.float())
                 else:
@@ -245,7 +257,7 @@ class FettuccineTable11Augment(nn.Module):
         if self.mask_channel_prob > 0 and self.max_channel_masks > 0:
             m = self.max_channel_masks
             active = torch.rand((b, m), device=device) < self.mask_channel_prob
-            widths = torch.randint(1, self.max_masked_channels + 1, (b, m), device=device)
+            widths = torch.randint(1, min(self.max_masked_channels, c) + 1, (b, m), device=device)
             starts = (torch.rand((b, m), device=device) * (c - widths + 1).clamp_min(1)).long()
             c_idx = torch.arange(c, device=device)[None, None, :]
             cmask = (active.unsqueeze(-1) & (c_idx >= starts.unsqueeze(-1)) & (c_idx < (starts + widths).unsqueeze(-1))).any(dim=1)
@@ -270,8 +282,9 @@ class Decode:
 
 
 class FettuccineWhisper(nn.Module):
-    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS, *, adapt_augment="auto"):
+    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS, *, adapt_augment="auto", in_channels=512):
         super().__init__()
+        self.in_channels = in_channels
         self.whisper = backbone.requires_grad_(False)
         encoder = self.whisper.model.encoder
         # The authors' exported Whisper encoder replaces both mel convolutions with
@@ -283,7 +296,7 @@ class FettuccineWhisper(nn.Module):
         for layer in encoder.layers:
             for name in ("q_proj", "k_proj", "v_proj", "out_proj"):
                 setattr(layer.self_attn, name, LoRAProjection(getattr(layer.self_attn, name)))
-        self.adapter = NeuralAdapter(backbone.config.d_model, widths)
+        self.adapter = NeuralAdapter(backbone.config.d_model, widths, in_channels)
         self.augment = FettuccineTable11Augment()
         self.adapt_augment = "auto"
         self.configure("fettuccine_finetune", adapt_augment)
@@ -302,7 +315,7 @@ class FettuccineWhisper(nn.Module):
             raise ValueError("adapt_augment must be auto, on or off")
         self.adapt_augment = adapt_augment
         self.condition = condition
-        self.pre_adapter = InputRecalibration(condition, shuffle_seed).to(self.adapter.project.weight.device)
+        self.pre_adapter = InputRecalibration(condition, shuffle_seed, self.in_channels).to(self.adapter.project.weight.device)
         finetune = condition in FINETUNES
         self.adapter.requires_grad_(finetune)
         self.set_lora(finetune or condition == "lora_only")
@@ -325,8 +338,9 @@ class FettuccineWhisper(nn.Module):
         # The released model zero-pads at the neural input, before GroupNorm. This
         # makes the embedding of a trial independent of other members of its batch.
         for x in trials:
-            if x.ndim != 2 or x.shape[1] != 512 or not len(x):
-                raise ValueError(f"Expected nonempty T15 bins by 512, got {x.shape}")
+            if x.ndim != 2 or x.shape[1] != self.in_channels or not len(x):
+                layout = "T15 bins by 512" if self.in_channels == 512 else f"bins by {self.in_channels}"
+                raise ValueError(f"Expected nonempty {layout}, got {x.shape}")
         raw = nn.utils.rnn.pad_sequence(trials, batch_first=True, padding_value=-100.)
         pad = raw.eq(-100).all(-1, keepdim=True)
         if self.condition == "closed_form_shift_scale":
