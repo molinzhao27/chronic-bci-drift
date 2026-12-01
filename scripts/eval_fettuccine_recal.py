@@ -114,7 +114,7 @@ def adapt_online(model, optimizer, read_spikes, ids, tokenizer, args, device):
     return OnlineUpdate(accepted, training_pairs)
 
 
-def paired_stats(candidate, baseline, n_boot):
+def paired_stats(candidate, baseline, n_boot, measures=(("wer", word_errors), ("cer", char_errors))):
     """Average paired trial edit counts over seeds, then resample whole physical sessions."""
     if candidate.keys() != baseline.keys() or not candidate:
         raise ValueError("Paired conditions must have matching seeds")
@@ -131,9 +131,9 @@ def paired_stats(candidate, baseline, n_boot):
             refs = [left[k]["ref"] for k in keys]
         if sorted(left) != keys or any([rows[k]["ref"] for k in keys] != refs for rows in (left, right)):
             raise ValueError("Mismatched paired trials/references across seeds")
-        totals = defaultdict(lambda: np.zeros((2, 2)))
+        totals = defaultdict(lambda: np.zeros((len(measures), 2)))
         for key in keys:
-            for j, measure in enumerate((word_errors, char_errors)):
+            for j, (_, measure) in enumerate(measures):
                 a, denom = measure(left[key]["ref"], left[key]["hyp"])
                 b, _ = measure(right[key]["ref"], right[key]["hyp"])
                 totals[key[0]][j] += (a - b, denom)
@@ -147,7 +147,7 @@ def paired_stats(candidate, baseline, n_boot):
     else:
         signs = rng.choice([-1, 1], size=(n_boot, n))
     result = dict(day_ids=sorted(totals), sign_flip_patterns=len(signs), exact_sign_flip=n <= 16, days=n, trials=len(keys), seeds=len(counts), bootstrap_draws=n_boot)
-    for j, metric in enumerate(("wer", "cer")):
+    for j, (metric, _) in enumerate(measures):
         delta, denom = sessions[:, j].T
         rate = delta / np.maximum(denom, 1)
         bootstrap = delta[draws].sum(1) / np.maximum(denom[draws].sum(1), 1)
@@ -283,7 +283,7 @@ def tune_rates(model, state, tokenizer, train, val, past, args):
     return rates
 
 
-def contrast_pairs(runs):
+def contrast_pairs(runs, full_finetune="fettuccine_finetune"):
     explicit = {
         ("ortho4x128", "ortho4x128_shuffled"),
         ("shift_scale_ortho4x128", "shift_scale_ortho4x128_shuffled"),
@@ -296,16 +296,17 @@ def contrast_pairs(runs):
         if (baseline, candidate) in explicit:
             candidate, baseline = baseline, candidate
         anchor = "shift_scale_ortho4x128"
-        if baseline == anchor or candidate in ("zero_shot", "fettuccine_finetune") and baseline != "zero_shot":
+        if baseline == anchor or candidate in ("zero_shot", full_finetune) and baseline != "zero_shot":
             candidate, baseline = baseline, candidate
-        if (candidate == anchor or baseline in ("zero_shot", "fettuccine_finetune")
+        if (candidate == anchor or baseline in ("zero_shot", full_finetune)
                 or (candidate, baseline) in explicit
                 or candidate.removesuffix("_shuffled_control") == baseline.removesuffix("_shuffled_control")):
             pairs.append((candidate, baseline))
     return pairs
 
 
-def report_runs(runs, cohorts, common, regime, budget, args, pooled, comparisons):
+def report_runs(runs, cohorts, common, regime, budget, args, pooled, comparisons, *,
+                metrics=fd.metrics, stats=paired_stats, full_finetune="fettuccine_finetune"):
     for cohort, days in cohorts.items():
         for key, by_seed in runs.items():
             name = method_name(key.removesuffix("_shuffled_control"), regime, key.endswith("_shuffled_control"))
@@ -313,16 +314,21 @@ def report_runs(runs, cohorts, common, regime, budget, args, pooled, comparisons
                 available = [r for r in rows if r["day"] in days]
                 if available:
                     pooled.append(dict(cohort=cohort, method=name, k=budget, seed=seed,
-                                       days=len({r["day"] for r in available}), **fd.metrics(available)))
-        for candidate, baseline in contrast_pairs(runs):
-            arms = (runs[candidate], runs[baseline])
-            shared = days.intersection(*({r["day"] for r in rows} for arm in arms for rows in arm.values()))
-            # Keep the available-day estimate distinct from the cohort locked across budgets.
-            for scope, allowed in (("common_budgets", common & shared), ("available", shared)):
-                if allowed:
-                    paired = [{s: [r for r in rows if r["day"] in allowed] for s, rows in arm.items()} for arm in arms]
-                    comparisons.append(dict(regime=regime, cohort=cohort, day_scope=scope, k=budget,
-                                            candidate=candidate, baseline=baseline, **paired_stats(*paired, args.n_boot)))
+                                       days=len({r["day"] for r in available}), **metrics(available)))
+        for candidate, baseline in contrast_pairs(runs, full_finetune):
+            comparisons.extend(pair_on_scored_days(
+                runs[candidate], runs[baseline], days, common, args.n_boot, stats,
+                dict(regime=regime, cohort=cohort, k=budget, candidate=candidate, baseline=baseline)))
+
+
+def pair_on_scored_days(candidate, baseline, days, common, n_boot, stats, labels):
+    """Pair exactly the scored sessions across seeds, separately for each budget-day scope."""
+    arms = (candidate, baseline)
+    shared = days.intersection(*({r["day"] for r in rows} for arm in arms for rows in arm.values()))
+    for scope, allowed in (("common_budgets", common & shared), ("available", shared)):
+        if allowed:
+            paired = [{s: [r for r in rows if r["day"] in allowed] for s, rows in arm.items()} for arm in arms]
+            yield dict(**labels, day_scope=scope, **stats(*paired, n_boot))
 
 
 def run(args):

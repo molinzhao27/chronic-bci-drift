@@ -150,7 +150,7 @@ def refit_w2(path, resampling):
                 archived_ci95=data["beta_geo_ci95"], resampling=resampling, **result)
 
 
-def polar_components(matrix):
+def polar_factors(matrix):
     from bit_experiments.fettuccine_whisper import array_channel_groups
 
     a = np.asarray(matrix, dtype=np.float64)
@@ -189,6 +189,9 @@ def polar_components(matrix):
         chance_block_diagonal_fraction=1. / n_blocks,
         reconstruction_fro=float(linalg.norm(u @ p - a)),
         orthogonality_fro=float(linalg.norm(u.T @ u - np.eye(channels))))
+
+
+polar_components = polar_factors  # Existing analysis entry point.
 
 
 def score_polar(args):
