@@ -38,6 +38,7 @@ def parser():
     p.add_argument("--budgets", nargs="+", default=["0", "5", "10", "20", "50", "all"])
     p.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     p.add_argument("--adapt-epochs", type=int, default=100)
+    p.add_argument("--adapt-augment", choices=("auto", "on", "off"), default="auto")
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--confidence", type=float, default=-0.5, help="Minimum mean nonblank-frame log probability")
     p.add_argument("--lr", type=float, default=8e-4)
@@ -54,14 +55,28 @@ def parser():
     return p
 
 
+def ctc_optimizer_for(model, lr):
+    """Match pretraining weight_decay=1e-5 on decoder weights; keep 0.1 identity shrinkage on pre_adapter."""
+    dec_params = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("decoder.")]
+    pre_params = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("decoder.")]
+    groups = []
+    if dec_params:
+        groups.append({"params": dec_params, "lr": lr, "weight_decay": 1e-5})
+    if pre_params:
+        groups.append({"params": pre_params, "lr": lr, "weight_decay": 0.1})
+    return torch.optim.AdamW(groups, lr=lr)
+
+
 def fit_supervised(model, train, targets, ids, lr, seed, day, args):
     if not ids:
         return 0
     xs, ys = [train.spikes(i) for i in ids], targets.get(train, ids)
-    optimizer = shared.optimizer_for(model, lr)
+    optimizer = ctc_optimizer_for(model, lr)
     steps = 0
     for epoch in range(args.adapt_epochs):
-        optimizer.param_groups[0]["lr"] = cosine_lr(epoch, args.adapt_epochs, lr, 1e-5)
+        rate = cosine_lr(epoch, args.adapt_epochs, lr, 1e-5)
+        for group in optimizer.param_groups:
+            group["lr"] = rate
         order = np.random.default_rng([seed, day, epoch]).permutation(len(ids))
         for lo in range(0, len(ids), args.batch_size):
             batch = order[lo:lo + args.batch_size]
@@ -117,7 +132,7 @@ def trajectory(model, base, train, evaluation, targets, pools, condition, regime
                 model.decoder.load_state_dict(base["model"])
             model.configure(condition, seed)
             if online and condition not in NO_OPTIMIZER:
-                optimizer = shared.optimizer_for(model, lr)
+                optimizer = ctc_optimizer_for(model, lr)
         if not scoring:
             selections[day] = dict(status="no_scoring_trials")
             continue
@@ -256,7 +271,7 @@ def run(args):
     targets = ctc.PhonemeTargets()
     if info["vocab"] != targets.tokenizer.to_dict():
         raise ValueError("Checkpoint phoneme vocabulary differs from BIT")
-    model = ctc.CTCRecal(info["backbone"], info["dataset"]).to(args.device)
+    model = ctc.CTCRecal(info["backbone"], info["dataset"], adapt_augment=args.adapt_augment).to(args.device)
     session_table, pooled, comparisons, polar = [], [], [], []
     with h5py.File(args.cache, "r") as cache:
         train, val = fd.CacheSplit(cache, "train"), fd.CacheSplit(cache, "val")

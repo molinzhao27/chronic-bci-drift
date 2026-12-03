@@ -11,12 +11,16 @@ from transformers import WhisperForConditionalGeneration
 
 
 FINETUNES = ("fettuccine_finetune", "fettuccine_seq_finetune", "prev_session_zero_shot")
-AUTO_AUGMENT = ("fettuccine_finetune", "fettuccine_seq_finetune", "lora_only")
 SEQUENTIAL_INPUT_ARMS = ("ortho4x128_seq", "shift_scale_ortho4x128_seq")
 INPUT_ARMS = ("closed_form_shift_scale", "shift_scale", "ortho4x128", "shift_scale_ortho4x128",
               "ortho4x128_shuffled", "shift_scale_ortho4x128_shuffled", "so512", "shift_scale_so512",
               "block_affine4x128", "lowrank_affine", "affine", *SEQUENTIAL_INPUT_ARMS)
-CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", *INPUT_ARMS)
+LATENT_ARMS = ("latent_so", "latent_shift_scale_so", "ortho4x128_plus_latent_so")
+NON_TRAINABLE_ARMS = ("zero_shot", "closed_form_shift_scale")
+AUTO_AUGMENT = tuple(
+    c for c in (*FINETUNES, "lora_only", *INPUT_ARMS, *LATENT_ARMS) if c not in NON_TRAINABLE_ARMS
+)
+CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", *INPUT_ARMS, *LATENT_ARMS)
 WIDTHS = (512, 256, 128, 64)
 
 
@@ -178,12 +182,31 @@ class InputRecalibration(nn.Module):
 
     def rotations(self):
         a = self.skew_raw.float()
-        q = torch.linalg.matrix_exp(a - a.mT)
+        # Use 0.5*(a - a^T) so generator entries move at 1x nominal LR (matching affine delta_weight).
+        q = torch.linalg.matrix_exp(0.5 * (a - a.mT))
         # Correct fp32 scaling-and-squaring roundoff on the orthogonal manifold.
         identity = torch.eye(q.shape[-1], device=q.device, dtype=q.dtype)
         for _ in range(2):
             q = q - .5 * (q @ (q.mT @ q - identity))
         return q
+
+    def true_dof(self) -> int:
+        """Exact free degrees of freedom (accounting for skew-symmetry of SO generators)."""
+        dof = 0
+        if hasattr(self, "delta_gain") and isinstance(self.delta_gain, nn.Parameter):
+            dof += self.delta_gain.numel() + self.bias.numel()
+        if hasattr(self, "skew_raw"):
+            d = self.skew_raw.shape[-1]
+            n_b = self.skew_raw.shape[0] if self.skew_raw.ndim == 3 else 1
+            dof += n_b * (d * (d - 1) // 2)
+        if hasattr(self, "block_delta"):
+            dof += self.block_delta.numel() + self.bias.numel()
+        if hasattr(self, "delta_weight"):
+            dof += self.delta_weight.numel() + self.bias.numel()
+        if hasattr(self, "u"):
+            rank = min(self.u.shape)
+            dof += rank * (2 * self.in_channels - rank) + self.bias.numel()
+        return int(dof)
 
     def forward(self, x):
         with torch.autocast(x.device.type, enabled=False):
@@ -206,6 +229,37 @@ class InputRecalibration(nn.Module):
             elif hasattr(self, "u"):
                 y = y + F.linear(y @ (self.v0.float() + self.delta_v.float()), self.u.float(), self.bias.float())
             return y
+
+
+class LatentRecalibration(nn.Module):
+    """Identity-initialized SO(d_model) manifold rotation placed between NeuralAdapter and Whisper encoder."""
+
+    def __init__(self, condition: str, d_model: int):
+        super().__init__()
+        self.active = condition in LATENT_ARMS
+        self.d_model = d_model
+        if self.active:
+            self.skew_raw = nn.Parameter(torch.zeros(d_model, d_model))
+            if condition == "latent_shift_scale_so":
+                self.delta_gain = nn.Parameter(torch.zeros(d_model))
+                self.bias = nn.Parameter(torch.zeros(d_model))
+
+    def rotation(self):
+        a = self.skew_raw.float()
+        q = torch.linalg.matrix_exp(0.5 * (a - a.mT))
+        identity = torch.eye(q.shape[-1], device=q.device, dtype=q.dtype)
+        for _ in range(2):
+            q = q - .5 * (q @ (q.mT @ q - identity))
+        return q
+
+    def forward(self, z):
+        if not self.active:
+            return z
+        with torch.autocast(z.device.type, enabled=False):
+            y = z.float()
+            if hasattr(self, "delta_gain"):
+                y = (1 + self.delta_gain.float()) * y + self.bias.float()
+            return F.linear(y, self.rotation())
 
 
 class FettuccineTable11Augment(nn.Module):
@@ -272,6 +326,7 @@ class FettuccineTable11Augment(nn.Module):
         y = self._smooth(y.masked_fill(pad, -100), pad, sd).masked_fill(pad, 0)
         # Compute valid lengths once without GPU-blocking loops; build masks on CPU/vectorized.
         lengths_t = (~pad.squeeze(-1)).sum(dim=1)
+        signal_frames = ~pad.squeeze(-1)
         if self.jitter_steps > 0 and t > 1:
             shifts = torch.randint(-self.jitter_steps, self.jitter_steps + 1, (b,), device=device)
             max_shift = (lengths_t - 1).clamp_min(0)
@@ -279,6 +334,7 @@ class FettuccineTable11Augment(nn.Module):
             pos = torch.arange(t, device=device)[None, :]
             src = pos - shifts[:, None]
             in_bounds = (pos < lengths_t[:, None]) & (src >= 0) & (src < lengths_t[:, None])
+            signal_frames = in_bounds
             src_clamped = src.clamp(0, t - 1).unsqueeze(-1).expand(-1, -1, c)
             y = torch.where(in_bounds.unsqueeze(-1), y.gather(1, src_clamped), torch.zeros_like(y))
         if self.mask_channel_prob > 0 and self.max_channel_masks > 0:
@@ -288,6 +344,7 @@ class FettuccineTable11Augment(nn.Module):
             starts = (torch.rand((b, m), device=device) * (c - widths + 1).clamp_min(1)).long()
             c_idx = torch.arange(c, device=device)[None, None, :]
             cmask = (active.unsqueeze(-1) & (c_idx >= starts.unsqueeze(-1)) & (c_idx < (starts + widths).unsqueeze(-1))).any(dim=1)
+            cmask = cmask & ~cmask.all(dim=1, keepdim=True)
             y = y.masked_fill(cmask.unsqueeze(1), 0)
         if self.mask_time_prob > 0 and self.max_time_masks > 0 and t > 1:
             m = self.max_time_masks
@@ -297,6 +354,9 @@ class FettuccineTable11Augment(nn.Module):
             starts = (torch.rand((b, m), device=device) * (lengths_t[:, None] - widths + 1).clamp_min(1)).long()
             t_idx = torch.arange(t, device=device)[None, None, :]
             tmask = (active.unsqueeze(-1) & (t_idx >= starts.unsqueeze(-1)) & (t_idx < (starts + widths).unsqueeze(-1))).any(dim=1)
+            # On short trials, reject a mask draw that erases every post-jitter
+            # signal frame. Otherwise CTC can step on valid labels with zero input gradient.
+            tmask = tmask & (signal_frames & ~tmask).any(dim=1, keepdim=True)
             y = y.masked_fill(tmask.unsqueeze(-1), 0)
         return y.masked_fill(pad, -100)
 
@@ -340,9 +400,19 @@ class FettuccineWhisper(nn.Module):
             adapt_augment = self.adapt_augment
         if adapt_augment not in ("auto", "on", "off"):
             raise ValueError("adapt_augment must be auto, on or off")
+        if condition not in CONDITIONS:
+            raise ValueError(f"Unsupported condition {condition}")
         self.adapt_augment = adapt_augment
         self.condition = condition
-        self.pre_adapter = InputRecalibration(condition, shuffle_seed, self.in_channels).to(self.adapter.project.weight.device)
+        dev = self.adapter.project.weight.device
+        if condition == "ortho4x128_plus_latent_so":
+            pre_cond = "ortho4x128"
+        elif condition in LATENT_ARMS:
+            pre_cond = "zero_shot"
+        else:
+            pre_cond = condition
+        self.pre_adapter = InputRecalibration(pre_cond, shuffle_seed, self.in_channels).to(dev)
+        self.latent_adapter = LatentRecalibration(condition, self.whisper.config.d_model).to(dev)
         finetune = condition in FINETUNES
         self.adapter.requires_grad_(finetune)
         self.set_lora(finetune or condition == "lora_only")
@@ -351,11 +421,11 @@ class FettuccineWhisper(nn.Module):
     def train(self, mode=True):
         super().train(mode)
         self.whisper.eval()
-        if self.condition in FINETUNES or self.condition == "lora_only":
-            self.whisper.model.encoder.train(mode)
-        if self.condition not in FINETUNES:
-            self.adapter.eval()
         augment = self.condition in AUTO_AUGMENT if self.adapt_augment == "auto" else self.adapt_augment == "on"
+        # Frozen parameters still pass gradients through the same stochastic encoder.
+        shared_dropout = augment and self.condition not in NON_TRAINABLE_ARMS
+        self.adapter.train(mode and (shared_dropout or self.condition in FINETUNES))
+        self.whisper.model.encoder.train(mode and (shared_dropout or self.condition in (*FINETUNES, "lora_only")))
         self.augment.train(mode and augment)
         return self
 
@@ -370,11 +440,10 @@ class FettuccineWhisper(nn.Module):
                 raise ValueError(f"Expected nonempty {layout}, got {x.shape}")
         raw = nn.utils.rnn.pad_sequence(trials, batch_first=True, padding_value=-100.)
         pad = raw.eq(-100).all(-1, keepdim=True)
-        if self.condition == "closed_form_shift_scale":
-            raw = self.pre_adapter(raw).masked_fill(pad, -100.)
+        # Apply input recalibration unconditionally BEFORE Table-11 augmentation/smoothing
+        # so zero-masked time/channel regions stay exact 0 and edge smoothing matches across all arms.
+        raw = self.pre_adapter(raw).masked_fill(pad, -100.)
         raw = self.augment(raw).masked_fill(pad, 0)
-        if self.condition != "closed_form_shift_scale":
-            raw = self.pre_adapter(raw).masked_fill(pad, 0)
         windows = []
         for row, trial in zip(raw, trials, strict=True):
             h = row[:len(trial)].T
@@ -383,7 +452,7 @@ class FettuccineWhisper(nn.Module):
                 # overlength trials are compressed to fit the positional table.
                 h = F.adaptive_avg_pool1d(h, capacity)
             windows.append(F.pad(h, (0, capacity - h.size(-1))).T)
-        neural = self.adapter(torch.stack(windows))
+        neural = self.latent_adapter(self.adapter(torch.stack(windows)))
         return encoder(input_features=neural.transpose(1, 2), return_dict=True)
 
     def forward(self, trials, decoder_input_ids):

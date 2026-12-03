@@ -1,7 +1,10 @@
 """Offline CPU checks of the model, cache lock, and real CLI training/benchmark entry points."""
 import copy
 import csv
+import hashlib
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,7 +25,7 @@ import analyze_stage2_predictions
 import eval_fettuccine_recal as bench
 import train_fettuccine_whisper as train_cli
 from bit_experiments import fettuccine_data as fd
-from bit_experiments.fettuccine_whisper import AdamWTwoStage, CONDITIONS, Decode, FettuccineWhisper, InputRecalibration, NeuralAdapter
+from bit_experiments.fettuccine_whisper import AdamWTwoStage, CONDITIONS, LATENT_ARMS, Decode, FettuccineWhisper, InputRecalibration, NeuralAdapter
 from bit_experiments.paper_metrics import load_predictions_csv
 
 
@@ -95,6 +98,14 @@ def test_trainable_parameters_and_updates(condition, channels):
     elif condition in ("zero_shot", "closed_form_shift_scale"):
         assert not trainable
         return
+    elif condition in LATENT_ARMS:
+        expected = {"latent_adapter.skew_raw"}
+        if condition == "latent_shift_scale_so":
+            expected.update(("latent_adapter.delta_gain", "latent_adapter.bias"))
+        if condition == "ortho4x128_plus_latent_so":
+            expected.add("pre_adapter.skew_raw")
+        assert trainable == expected
+        assert model.latent_adapter.skew_raw.shape == (model.whisper.config.d_model,) * 2
     else:
         assert trainable == {"pre_adapter." + n for n, _ in model.pre_adapter.named_parameters()}
         count = sum(p.numel() for p in model.pre_adapter.parameters())
@@ -117,6 +128,8 @@ def test_trainable_parameters_and_updates(condition, channels):
     fd.train_batch(model, optimizer, [torch.randn(31, channels)], [[1, 3]], [4, 5], 1, torch.device("cpu"))
     changed = {n for n, p in model.named_parameters() if not torch.equal(before[n], p)}
     assert changed and changed <= trainable
+    if condition in LATENT_ARMS:
+        assert changed == trainable
     if condition.endswith("ortho4x128"):
         layer = model.pre_adapter
         with torch.no_grad():
@@ -261,16 +274,78 @@ def test_t12_encode_and_oversized_channel_masks():
         model.encode([torch.randn(17, 512)])
 
 
-@pytest.mark.parametrize(("subject", "dataset", "channels"), [
-    ("t15", "brandman_2024_text", 512), ("t12", "willett_2023_text", 256)])
-def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch, subject, dataset, channels):
-    source = tmp_path / "hf"
+def save_tiny_backbone(source):
     backbone().save_pretrained(source)
     vocab = {"a": 0, "b": 1, " ": 2, "<|endoftext|>": 3, "<|startoftranscript|>": 4,
              "<|notimestamps|>": 5, "<|translate|>": 6, "<|transcribe|>": 7}
     tok = WhisperTokenizerFast(tokenizer_object=Tokenizer(models.BPE(vocab=vocab, merges=[])),
                                additional_special_tokens=list(vocab)[4:])
     tok.save_pretrained(source)
+
+
+def test_clean_geometry_cli_from_disk(tmp_path):
+    path, checkpoint = tmp_path / "cache.h5", tmp_path / "BEST.pt"
+    make_cache(path)
+    with h5py.File(path, "r+") as h:
+        # Day 1 has 50 morning trials. Day 2 has one and stays out of all pooled contrasts.
+        g = h["train"]
+        for key in list(g):
+            del g[key]
+        days = [0, 0] + [1] * 50 + [2]
+        g["day_idx"], g["block"] = days, np.zeros(len(days), dtype=int)
+        g["day"] = [json.dumps([2024, 1, d + 1]) for d in days]
+        g["sentence"] = ["ab"] * len(days)
+        g["offsets"] = np.arange(len(days) + 1) * 17
+        g["spikes"] = np.random.default_rng(3).normal(size=(17 * len(days), 512)).astype("f4")
+        manifest = fd.manifest(fd.CacheSplit(h, "train"), fd.CacheSplit(h, "val"), pretrain_max_day=0)
+    save_tiny_backbone(tmp_path / "backbone")
+    model, _ = fd.load_model(tmp_path)
+    fd.save_checkpoint(checkpoint, dict(epoch=0, manifest=manifest, model=fd.learned_state(model)))
+    del model
+    script = ROOT / "scripts/eval_clean_geometry_bench.py"
+    prev_cache = tmp_path / "prev.pt"
+
+    def run(name, regime, *budgets):
+        out = tmp_path / name
+        proc = subprocess.run([
+            sys.executable, str(script), "--cache", str(path), "--checkpoint", str(checkpoint),
+            "--val-only", "--device", "cpu", "--out", str(out), "--regime", regime,
+            "--budgets", *budgets, "--steps", "2", "--batch-size", "2", "--micro-batch-size", "2",
+            "--prev-epochs", "1", "--prev-states-cache", str(prev_cache), "--max-tokens", "1",
+            "--run-polar"], env={**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+                                   "HF_HUB_OFFLINE": "1"}, capture_output=True, text=True, timeout=240)
+        assert proc.returncode == 0, proc.stderr
+        assert "CLEAN_GEOMETRY_BENCH_DONE" in proc.stdout
+        meta = json.loads((out / "run.json").read_text())
+        assert meta["split"] == "val" and meta["common_days"] == [1] and meta["days"] == [1, 2]
+        for key, source in (("script_sha256", script), ("checkpoint_sha256", checkpoint),
+                            ("fw_sha256", ROOT / "src/bit_experiments/fettuccine_whisper.py")):
+            assert meta[key] == hashlib.sha256(source.read_bytes()).hexdigest()
+        results = json.loads((out / "results.json").read_text())
+        assert results[0]["wer_conf"] is None and results[0]["steps"] == 0
+        return results, proc.stdout
+
+    cold, _ = run("cold", "cold_start", "50")
+    assert all(r["steps"] == 2 for r in cold[1:])
+    polar = json.loads((tmp_path / "cold/polar_clean_k50.json").read_text())
+    assert [d["day"] for d in polar["per_day"]] == [1]
+    assert polar["chance_energy"] == 0.25
+    warm, _ = run("warm", "warm_start", "0", "5")
+    assert all(r["steps"] == 0 for r in warm if r["k"] == "0")
+    for r in warm:
+        if r["arm"].startswith("semi_"):
+            day = r["per_day"]["1"]
+            assert (day["teacher_steps"], day["final_steps"], day["optimizer_steps"]) == (1, 1, 2)
+    cached, log = run("cached", "warm_start", "5")
+    assert "loaded verified prev_states" in log
+    assert cached == [r for r in warm if r["arm"] == "baseline_k0" or r["k"] == "5"]
+
+
+@pytest.mark.parametrize(("subject", "dataset", "channels"), [
+    ("t15", "brandman_2024_text", 512), ("t12", "willett_2023_text", 256)])
+def test_two_step_pretrain_resume_and_benchmark(tmp_path, monkeypatch, subject, dataset, channels):
+    source = tmp_path / "hf"
+    save_tiny_backbone(source)
     path = tmp_path / "cache.h5"
     make_cache(path, dataset, channels)
     out = tmp_path / "run"
@@ -469,8 +544,9 @@ def test_adaptation_augment_toggle(condition):
     for mode in ("off", "on", "auto"):
         model.configure(condition, adapt_augment=mode)
         model.train()
-        assert model.augment.training == (mode == "on" or mode == "auto" and condition in
-                                          ("lora_only", "fettuccine_seq_finetune", "fettuccine_finetune"))
+        assert model.augment.training == (
+            mode == "on" or (mode == "auto" and condition not in ("zero_shot", "closed_form_shift_scale"))
+        )
         x = torch.randn(2, 10, 512)
         if not model.augment.training:
             assert torch.equal(model.augment(x), model.augment(x))

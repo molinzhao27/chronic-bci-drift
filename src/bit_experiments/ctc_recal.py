@@ -90,7 +90,7 @@ class GruCTC(nn.Module):
 
 
 class CTCRecal(nn.Module):
-    def __init__(self, backbone, dataset, init: Path | None = None):
+    def __init__(self, backbone, dataset, init: Path | None = None, *, adapt_augment: str = "auto"):
         super().__init__()
         self.in_channels = DATASETS[dataset][0]
         if backbone == "bit_phoneme_ctc":
@@ -100,11 +100,17 @@ class CTCRecal(nn.Module):
         else:
             raise ValueError("Expected BIT with optional core or GRU from scratch")
         self.augment = FettuccineTable11Augment()
-        self.configure("full_finetune")
+        self.adapt_augment = adapt_augment
+        self.configure("full_finetune", adapt_augment=adapt_augment)
 
-    def configure(self, condition, shuffle_seed=42):
+    def configure(self, condition, shuffle_seed=42, adapt_augment=None):
         if condition not in CONDITIONS:
             raise ValueError(f"Unsupported CTC arm {condition}")
+        if adapt_augment is None:
+            adapt_augment = self.adapt_augment
+        if adapt_augment not in ("auto", "on", "off"):
+            raise ValueError("adapt_augment must be auto, on or off")
+        self.adapt_augment = adapt_augment
         self.condition = condition
         full = condition in FINETUNES
         self.decoder.requires_grad_(full)
@@ -117,12 +123,15 @@ class CTCRecal(nn.Module):
     def train(self, mode=True):
         super().train(mode)
         full = self.condition in FINETUNES
-        self.decoder.train(mode and full)
+        trainable_arm = self.condition not in ("zero_shot", "closed_form_shift_scale")
+        augment = trainable_arm if self.adapt_augment == "auto" else self.adapt_augment == "on"
+        dropout = full or (trainable_arm and augment)
+        self.decoder.train(mode and dropout)
         if isinstance(self.decoder, GruCTC):
             # cuDNN needs a training forward to backpropagate to a frozen GRU's inputs.
             self.decoder.gru.train(mode)
-            self.decoder.gru.dropout = 0.4 if full else 0.
-        self.augment.train(mode and self.condition in ("full_finetune", "seq_finetune"))
+            self.decoder.gru.dropout = 0.4 if dropout else 0.
+        self.augment.train(mode and augment)
         return self
 
     def forward(self, trials):
@@ -130,11 +139,9 @@ class CTCRecal(nn.Module):
         raw = nn.utils.rnn.pad_sequence(trials, batch_first=True, padding_value=-100.).to(device, torch.float32)
         lengths = torch.tensor([len(x) for x in trials], device=device)
         pad = (torch.arange(raw.size(1), device=device) >= lengths[:, None]).unsqueeze(-1)
-        if self.condition == "closed_form_shift_scale":
-            raw = self.pre_adapter(raw).masked_fill(pad, -100.)
+        # Apply input recalibration unconditionally BEFORE Table-11 augmentation/smoothing.
+        raw = self.pre_adapter(raw).masked_fill(pad, -100.)
         raw = self.augment(raw)
-        if self.condition != "closed_form_shift_scale":
-            raw = self.pre_adapter(raw).masked_fill(pad, -100.)
         amp = device.type == "cuda" and torch.cuda.is_bf16_supported()
         with torch.autocast(device.type, dtype=torch.bfloat16, enabled=amp):
             logits, lengths = self.decoder(raw, lengths)
