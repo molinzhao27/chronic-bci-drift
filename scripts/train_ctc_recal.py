@@ -28,14 +28,13 @@ def parser():
     p.add_argument("--cache", type=Path, required=True)
     p.add_argument("--init", help="BIT encoder directory (default ssl_human/BEST_core transfer control), or 'none' for scratch")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--pretrain-max-day", type=int, help="Inclusive cutoff (T15 default 33, T12 default 15)")
     p.add_argument("--epochs", type=int, default=300)
     p.add_argument("--eval-every", type=int, default=5)
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
-    fd.split_arguments(p)
+    fd.split_arguments(p, select_days=True)
     p.add_argument("--resume", action="store_true")
     return p
 
@@ -57,6 +56,8 @@ def write_history(out, history):
 
 
 def run(args):
+    if args.all_days and (args.split != "val" or args.allow_test):
+        raise ValueError("All-days training requires --val-only")
     if args.split == "test" and not args.allow_test:
         raise ValueError("--split test requires --allow-test")
     if min(args.epochs, args.eval_every, args.batch_size) < 1 or args.seed < 0 or not 0 < args.lr < math.inf:
@@ -64,6 +65,8 @@ def run(args):
     init = None if args.init in ("none", None) else Path(args.init)
     if args.backbone == "bit_phoneme_ctc" and args.init is None:
         init = DEFAULT_INIT
+    if args.all_days and init is not None:
+        raise ValueError("All-days CTC training requires scratch initialization (--init none)")
     if args.backbone == "gru_phoneme_ctc" and init is not None:
         raise ValueError("GRU trains from scratch")
     out = args.out
@@ -78,8 +81,11 @@ def run(args):
         channels, default_cutoff = ctc.DATASETS[train.dataset]
         if train.in_channels != channels:
             raise ValueError("Cache channel count differs from participant layout")
-        cutoff = default_cutoff if args.pretrain_max_day is None else args.pretrain_max_day
-        split = fd.manifest(train, val, pretrain_max_day=cutoff)
+        cutoff = args.pretrain_max_day
+        if cutoff is None and args.heldout_dates is None and not args.all_days:
+            cutoff = default_cutoff
+        split = fd.manifest(train, val, cutoff, args.heldout_dates.split(",") if args.heldout_dates is not None else None,
+                            all_days=args.all_days)
         train_ids, val_ids = train.indices(split["past"]), val.indices(split["past"])
         if args.device == "cuda":
             train.preload()

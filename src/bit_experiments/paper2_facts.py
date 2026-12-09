@@ -223,10 +223,16 @@ def polar_facts(rows, channels):
 def ingest_run(directory, subject):
     paths = {f: directory / f for f in FILES}
     present = {f for f, p in paths.items() if p.is_file()}
-    result = dict(directory=source_name(directory), files={f: "available" if f in present else "pending" for f in FILES},
-                  status="pending" if not present else "available" if len(present) == len(FILES) else "partial")
-    if (directory / "run.json").is_file():
-        run = load_json(directory / "run.json")
+    run = load_json(directory / "run.json") if (directory / "run.json").is_file() else {}
+    tuned_lr = bool(run.get("settings", {}).get("tune_lr_on_past", True))
+    req = set(FILES) - (set() if tuned_lr else {"past_lr.json"})
+    files_map = {
+        f: ("available" if f in present else ("not_applicable" if f == "past_lr.json" and not tuned_lr and present else "pending"))
+        for f in FILES
+    }
+    status = "pending" if not present else ("available" if req <= present else "partial")
+    result = dict(directory=source_name(directory), files=files_map, status=status)
+    if run:
         if run.get("settings", {}).get("split", "val") != "val" or run.get("in_channels", CHANNELS[subject]) != CHANNELS[subject]:
             raise ValueError(f"Unexpected split or participant in {directory}/run.json")
     if "pooled.csv" in present:

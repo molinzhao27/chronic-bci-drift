@@ -208,10 +208,21 @@ def tune_rates(model, base, train, val, targets, args):
             continue
         grid = []
         for lr in shared.LR_GRID:
-            rows, _, _ = trajectory(model, base, train, val, targets, {d: pools[d] for d in days},
-                                    condition, "supervised", "5", args.seeds[0], lr, args, pilot=True)
-            grid.append(dict(lr=lr, per=ctc.metrics(rows)["per"]))
-        selected[condition] = min(grid, key=lambda entry: entry["per"])["lr"]
+            try:
+                rows, _, _ = trajectory(model, base, train, val, targets, {d: pools[d] for d in days},
+                                        condition, "supervised", "5", args.seeds[0], lr, args, pilot=True)
+                per = ctc.metrics(rows)["per"]
+                if not math.isfinite(per):
+                    per = None
+            except RuntimeError as exc:
+                if "non-finite" not in str(exc):
+                    raise
+                per = None
+            grid.append(dict(lr=lr, per=per))
+        finite = [entry for entry in grid if entry["per"] is not None]
+        if not finite:
+            raise RuntimeError(f"All LR_GRID candidates diverged for condition={condition}")
+        selected[condition] = min(finite, key=lambda entry: entry["per"])["lr"]
         scores[condition] = grid
         print(f"[tune] cond={condition} selected_lr={selected[condition]}", flush=True)
     return dict(days=days, scores=scores, selected=selected)

@@ -1,0 +1,123 @@
+{
+  "git_sha": "unknown",
+  "checkpoint": "/content/BIT-Experiments/checkpoints/fettuccine-t12-base-s42/BEST.pt",
+  "checkpoint_sha256": "c9cc34cffcfc2f11a7f3a9aa59473f8ff155ae96657501962a6e22a3ecbb019c",
+  "dataset": "willett_2023_text",
+  "in_channels": 256,
+  "settings": {
+    "cache": "/content/BIT-Experiments/data/processed/t12_b2t24_cache.h5",
+    "checkpoint": "/content/BIT-Experiments/checkpoints/fettuccine-t12-base-s42/BEST.pt",
+    "out": "/content/BIT-Experiments/results/usable_wer_t12_base_all8_v2",
+    "cohort": "all_future",
+    "budgets": [
+      "5",
+      "10",
+      "20",
+      "50"
+    ],
+    "epochs": 100,
+    "prev_epochs": 100,
+    "prev_lr": 0.0003,
+    "batch_size": 16,
+    "micro_batch_size": 16,
+    "max_tokens": 96,
+    "n_shuffles": 5,
+    "seed": 42,
+    "device": "cuda"
+  },
+  "days": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "common_budget_days": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "dev_days": [],
+  "confirmatory_days": [],
+  "day_audit": {
+    "16": {
+      "date": "2022.07.27",
+      "available_earlier": 400,
+      "scoring_trials": 18,
+      "in_common_budget_days": true
+    },
+    "17": {
+      "date": "2022.07.29",
+      "available_earlier": 200,
+      "scoring_trials": 17,
+      "in_common_budget_days": true
+    },
+    "18": {
+      "date": "2022.08.02",
+      "available_earlier": 400,
+      "scoring_trials": 15,
+      "in_common_budget_days": true
+    },
+    "19": {
+      "date": "2022.08.11",
+      "available_earlier": 320,
+      "scoring_trials": 17,
+      "in_common_budget_days": true
+    },
+    "20": {
+      "date": "2022.08.13",
+      "available_earlier": 320,
+      "scoring_trials": 13,
+      "in_common_budget_days": true
+    },
+    "21": {
+      "date": "2022.08.18",
+      "available_earlier": 440,
+      "scoring_trials": 20,
+      "in_common_budget_days": true
+    },
+    "22": {
+      "date": "2022.08.23",
+      "available_earlier": 520,
+      "scoring_trials": 24,
+      "in_common_budget_days": true
+    },
+    "23": {
+      "date": "2022.08.25",
+      "available_earlier": 520,
+      "scoring_trials": 18,
+      "in_common_budget_days": true
+    }
+  },
+  "arm_param_counts": {
+    "prev_session_zero_shot": 0,
+    "w2_mean_only_0label": 0,
+    "w2_diag_a05_0label": 0,
+    "w2_phys_a05_0label": 0,
+    "w2_full_a05_0label": 0,
+    "w2_shuf_a05_0label_p0": 0,
+    "w2_shuf_a05_0label_p1": 0,
+    "w2_shuf_a05_0label_p2": 0,
+    "w2_shuf_a05_0label_p3": 0,
+    "w2_shuf_a05_0label_p4": 0,
+    "ortho4x128_frozen": 32768,
+    "lr_so_r4_frozen": 2560,
+    "w2_plus_lr_so_r4_frozen": 2560,
+    "ft_lr8e4_fett_default": 5993920,
+    "ft_lr3e4": 5993920,
+    "ft_lr1e4": 5993920,
+    "ft_lr3e5_lowlr": 5993920,
+    "ft_replay_lr3e4": 5993920,
+    "ft_replay_lr1e4": 5993920,
+    "w2_phys_plus_ft_lr1e4": 5993920,
+    "w2_phys_plus_ft_replay1e4": 5993920
+  }
+}

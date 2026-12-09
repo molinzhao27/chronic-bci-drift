@@ -1,0 +1,5651 @@
+[
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day34.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day35.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day36.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day37.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day38.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day39.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day40.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day41.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 41,
+    "split": "val",
+    "trial_ids": [
+      159,
+      220,
+      239,
+      251,
+      281,
+      321,
+      334,
+      479,
+      491,
+      532,
+      589
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day42.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day43.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k0/s42/day44.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day34.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.49629839677048054,
+      "cross_array_energy_fraction": 0.0009693328061923448,
+      "block_diagonal_energy_fraction": 0.9990306671938076,
+      "delta_u_fro": 0.8125820960540603,
+      "delta_cross_array_energy_fraction": 0.7516373869085623,
+      "delta_block_diagonal_energy_fraction": 0.2483626130914377,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.137357703586592e-13,
+      "orthogonality_fro": 9.48509298054346e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.3905109489051095,
+        "edits": 107,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.3759124087591241,
+        "edits": 103,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.3686131386861314,
+        "edits": 101,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day35.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5237288537825742,
+      "cross_array_energy_fraction": 0.0010229079175440902,
+      "block_diagonal_energy_fraction": 0.9989770920824559,
+      "delta_u_fro": 0.8357728722229376,
+      "delta_cross_array_energy_fraction": 0.749773281344139,
+      "delta_block_diagonal_energy_fraction": 0.250226718655861,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1439738129868945e-13,
+      "orthogonality_fro": 9.518009853047666e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4467455621301775,
+        "edits": 151,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.42011834319526625,
+        "edits": 142,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.42011834319526625,
+        "edits": 142,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.42011834319526625,
+        "edits": 142,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day36.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4567360075471707,
+      "cross_array_energy_fraction": 0.0008920625147405678,
+      "block_diagonal_energy_fraction": 0.9991079374852594,
+      "delta_u_fro": 0.7836079812382204,
+      "delta_cross_array_energy_fraction": 0.7438194831388811,
+      "delta_block_diagonal_energy_fraction": 0.25618051686111887,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1803289304346533e-13,
+      "orthogonality_fro": 9.763702498532479e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.6273584905660378,
+        "edits": 399,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.6179245283018868,
+        "edits": 393,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.6257861635220126,
+        "edits": 398,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.639937106918239,
+        "edits": 407,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day37.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.46878609527400655,
+      "cross_array_energy_fraction": 0.000915597842332044,
+      "block_diagonal_energy_fraction": 0.9990844021576679,
+      "delta_u_fro": 0.7917132882518658,
+      "delta_cross_array_energy_fraction": 0.7478919401926913,
+      "delta_block_diagonal_energy_fraction": 0.25210805980730866,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1515425157043776e-13,
+      "orthogonality_fro": 9.481145883374769e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.4784876140808344,
+        "edits": 367,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.44328552803129073,
+        "edits": 340,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.4602346805736636,
+        "edits": 353,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day38.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5229267962441133,
+      "cross_array_energy_fraction": 0.0010213413989142838,
+      "block_diagonal_energy_fraction": 0.9989786586010857,
+      "delta_u_fro": 0.8352971154663302,
+      "delta_cross_array_energy_fraction": 0.7494780765604464,
+      "delta_block_diagonal_energy_fraction": 0.2505219234395536,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1406600670717842e-13,
+      "orthogonality_fro": 9.445160132593389e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.4311111111111111,
+        "edits": 291,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.4577777777777778,
+        "edits": 309,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.4488888888888889,
+        "edits": 303,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.4622222222222222,
+        "edits": 312,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day39.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.45821509269541005,
+      "cross_array_energy_fraction": 0.0008949513529207228,
+      "block_diagonal_energy_fraction": 0.9991050486470793,
+      "delta_u_fro": 0.7809953889155683,
+      "delta_cross_array_energy_fraction": 0.7512291825511033,
+      "delta_block_diagonal_energy_fraction": 0.24877081744889673,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.157270651093417e-13,
+      "orthogonality_fro": 9.554169050024786e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.7366863905325444,
+        "edits": 249,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.7159763313609467,
+        "edits": 242,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.7337278106508875,
+        "edits": 248,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.6952662721893491,
+        "edits": 235,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day40.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4765621325292134,
+      "cross_array_energy_fraction": 0.00093078541509612,
+      "block_diagonal_energy_fraction": 0.9990692145849038,
+      "delta_u_fro": 0.7947100329407247,
+      "delta_cross_array_energy_fraction": 0.7545745245453441,
+      "delta_block_diagonal_energy_fraction": 0.24542547545465587,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1642487602389555e-13,
+      "orthogonality_fro": 9.621275206674577e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.7176470588235294,
+        "edits": 488,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6455882352941177,
+        "edits": 439,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6602941176470588,
+        "edits": 449,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.6397058823529411,
+        "edits": 435,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day41.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 41,
+    "split": "val",
+    "trial_ids": [
+      159,
+      220,
+      239,
+      251,
+      281,
+      321,
+      334,
+      479,
+      491,
+      532,
+      589
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.48114657645181635,
+      "cross_array_energy_fraction": 0.0009397394071324538,
+      "block_diagonal_energy_fraction": 0.9990602605928676,
+      "delta_u_fro": 0.7996627337689435,
+      "delta_cross_array_energy_fraction": 0.752425811519785,
+      "delta_block_diagonal_energy_fraction": 0.24757418848021495,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1600185592550978e-13,
+      "orthogonality_fro": 9.600819679993271e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.7429577464788732,
+        "edits": 211,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.778169014084507,
+        "edits": 221,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.778169014084507,
+        "edits": 221,
+        "phonemes": 284,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day42.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.550737912627074,
+      "cross_array_energy_fraction": 0.0010756599855997542,
+      "block_diagonal_energy_fraction": 0.9989243400144002,
+      "delta_u_fro": 0.85910662068841,
+      "delta_cross_array_energy_fraction": 0.7461924359556685,
+      "delta_block_diagonal_energy_fraction": 0.25380756404433147,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1822937426019946e-13,
+      "orthogonality_fro": 1.0033856700501268e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.6640211640211641,
+        "edits": 251,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6296296296296297,
+        "edits": 238,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6613756613756614,
+        "edits": 250,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6534391534391535,
+        "edits": 247,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day43.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5099327664842032,
+      "cross_array_energy_fraction": 0.0009959624345394593,
+      "block_diagonal_energy_fraction": 0.9990040375654605,
+      "delta_u_fro": 0.8234784230750436,
+      "delta_cross_array_energy_fraction": 0.7519837758091753,
+      "delta_block_diagonal_energy_fraction": 0.2480162241908247,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1583043764465093e-13,
+      "orthogonality_fro": 9.7185413447216e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.7469586374695864,
+        "edits": 307,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.6909975669099757,
+        "edits": 284,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.7031630170316302,
+        "edits": 289,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.6763990267639902,
+        "edits": 278,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k5/s42/day44.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.48112597011849667,
+      "cross_array_energy_fraction": 0.0009396991603876888,
+      "block_diagonal_energy_fraction": 0.9990603008396123,
+      "delta_u_fro": 0.801149570319452,
+      "delta_cross_array_energy_fraction": 0.74960347571454,
+      "delta_block_diagonal_energy_fraction": 0.25039652428546,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1835834765376164e-13,
+      "orthogonality_fro": 9.647051517446717e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.66,
+        "edits": 231,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.6457142857142857,
+        "edits": 226,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.6228571428571429,
+        "edits": 218,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day34.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4737247552454838,
+      "cross_array_energy_fraction": 0.0009252436625888355,
+      "block_diagonal_energy_fraction": 0.9990747563374112,
+      "delta_u_fro": 0.79314207651072,
+      "delta_cross_array_energy_fraction": 0.753050498062602,
+      "delta_block_diagonal_energy_fraction": 0.24694950193739795,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.2154757843228963e-13,
+      "orthogonality_fro": 1.0329122206974298e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.35766423357664234,
+        "edits": 98,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.35766423357664234,
+        "edits": 98,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day35.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.491972632308906,
+      "cross_array_energy_fraction": 0.000960884047478332,
+      "block_diagonal_energy_fraction": 0.9990391159525217,
+      "delta_u_fro": 0.8103122489943261,
+      "delta_cross_array_energy_fraction": 0.7492661910077489,
+      "delta_block_diagonal_energy_fraction": 0.25073380899225106,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1629776138527024e-13,
+      "orthogonality_fro": 9.58720700607848e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.40236686390532544,
+        "edits": 136,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.40532544378698226,
+        "edits": 137,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.39644970414201186,
+        "edits": 134,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.41124260355029585,
+        "edits": 139,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day36.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4473822941243276,
+      "cross_array_energy_fraction": 0.0008737935432115774,
+      "block_diagonal_energy_fraction": 0.9991262064567884,
+      "delta_u_fro": 0.7709488613505799,
+      "delta_cross_array_energy_fraction": 0.7527099370638499,
+      "delta_block_diagonal_energy_fraction": 0.24729006293615008,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1607818953905967e-13,
+      "orthogonality_fro": 9.649441662404044e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.6053459119496856,
+        "edits": 385,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.6367924528301887,
+        "edits": 405,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.6147798742138365,
+        "edits": 391,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.6383647798742138,
+        "edits": 406,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day37.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.49506155814611125,
+      "cross_array_energy_fraction": 0.0009669171057541235,
+      "block_diagonal_energy_fraction": 0.9990330828942459,
+      "delta_u_fro": 0.8138612982838661,
+      "delta_cross_array_energy_fraction": 0.7474091505719367,
+      "delta_block_diagonal_energy_fraction": 0.2525908494280633,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.166231355923222e-13,
+      "orthogonality_fro": 9.598595825911836e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.47196870925684486,
+        "edits": 362,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.44328552803129073,
+        "edits": 340,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.4602346805736636,
+        "edits": 353,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.4589308996088657,
+        "edits": 352,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day38.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5147809818359894,
+      "cross_array_energy_fraction": 0.0010054316051484168,
+      "block_diagonal_energy_fraction": 0.9989945683948516,
+      "delta_u_fro": 0.8285907545142605,
+      "delta_cross_array_energy_fraction": 0.7497946334303756,
+      "delta_block_diagonal_energy_fraction": 0.25020536656962444,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1413395376254956e-13,
+      "orthogonality_fro": 9.363535330329872e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.4414814814814815,
+        "edits": 298,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.4562962962962963,
+        "edits": 308,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.4622222222222222,
+        "edits": 312,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.46814814814814815,
+        "edits": 316,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day39.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.44491056918260874,
+      "cross_array_energy_fraction": 0.0008689659554347827,
+      "block_diagonal_energy_fraction": 0.9991310340445653,
+      "delta_u_fro": 0.7693707940372343,
+      "delta_cross_array_energy_fraction": 0.7516251969638305,
+      "delta_block_diagonal_energy_fraction": 0.24837480303616954,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1741850043067048e-13,
+      "orthogonality_fro": 9.825135567332376e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.757396449704142,
+        "edits": 256,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.7337278106508875,
+        "edits": 248,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.7366863905325444,
+        "edits": 249,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.7071005917159763,
+        "edits": 239,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day40.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4701569069994809,
+      "cross_array_energy_fraction": 0.0009182752089833611,
+      "block_diagonal_energy_fraction": 0.9990817247910166,
+      "delta_u_fro": 0.7935454813993401,
+      "delta_cross_array_energy_fraction": 0.746619235350928,
+      "delta_block_diagonal_energy_fraction": 0.253380764649072,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1595731604853292e-13,
+      "orthogonality_fro": 9.556261716888523e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.7411764705882353,
+        "edits": 504,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6897058823529412,
+        "edits": 469,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6852941176470588,
+        "edits": 466,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.638235294117647,
+        "edits": 434,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day41.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 41,
+    "split": "val",
+    "trial_ids": [
+      159,
+      220,
+      239,
+      251,
+      281,
+      321,
+      334,
+      479,
+      491,
+      532,
+      589
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4612075713645908,
+      "cross_array_energy_fraction": 0.0009007960378214664,
+      "block_diagonal_energy_fraction": 0.9990992039621786,
+      "delta_u_fro": 0.7855997492941866,
+      "delta_cross_array_energy_fraction": 0.7472978897197169,
+      "delta_block_diagonal_energy_fraction": 0.2527021102802831,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1273447029850964e-13,
+      "orthogonality_fro": 9.311837294329096e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.75,
+        "edits": 213,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.7535211267605634,
+        "edits": 214,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.7816901408450704,
+        "edits": 222,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.7816901408450704,
+        "edits": 222,
+        "phonemes": 284,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day42.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5886469879702761,
+      "cross_array_energy_fraction": 0.0011497011483794456,
+      "block_diagonal_energy_fraction": 0.9988502988516206,
+      "delta_u_fro": 0.8854803236057841,
+      "delta_cross_array_energy_fraction": 0.7507530338892059,
+      "delta_block_diagonal_energy_fraction": 0.2492469661107941,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.161171862178279e-13,
+      "orthogonality_fro": 9.54480988552751e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.6534391534391535,
+        "edits": 247,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6481481481481481,
+        "edits": 245,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6587301587301587,
+        "edits": 249,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6455026455026455,
+        "edits": 244,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day43.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.48002483016413516,
+      "cross_array_energy_fraction": 0.0009375484964143265,
+      "block_diagonal_energy_fraction": 0.9990624515035856,
+      "delta_u_fro": 0.8007033087648555,
+      "delta_cross_array_energy_fraction": 0.7487217620152055,
+      "delta_block_diagonal_energy_fraction": 0.25127823798479454,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1699061772559618e-13,
+      "orthogonality_fro": 9.779994845777614e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.7639902676399026,
+        "edits": 314,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.7201946472019465,
+        "edits": 296,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.7104622871046229,
+        "edits": 292,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.6885644768856448,
+        "edits": 283,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k10/s42/day44.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.47951781548153816,
+      "cross_array_energy_fraction": 0.0009365582333623792,
+      "block_diagonal_energy_fraction": 0.9990634417666376,
+      "delta_u_fro": 0.7972386677062379,
+      "delta_cross_array_energy_fraction": 0.7544457870164221,
+      "delta_block_diagonal_energy_fraction": 0.24555421298357794,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1596815681634665e-13,
+      "orthogonality_fro": 9.52978860611194e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.6628571428571428,
+        "edits": 232,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.6314285714285715,
+        "edits": 221,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.62,
+        "edits": 217,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.6257142857142857,
+        "edits": 219,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day34.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8735759397417819,
+      "cross_array_energy_fraction": 0.0017062030073081678,
+      "block_diagonal_energy_fraction": 0.9982937969926918,
+      "delta_u_fro": 1.0799692342127094,
+      "delta_cross_array_energy_fraction": 0.7489932379156177,
+      "delta_block_diagonal_energy_fraction": 0.25100676208438233,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1854256510366882e-13,
+      "orthogonality_fro": 9.886704004704671e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.3613138686131387,
+        "edits": 99,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.35036496350364965,
+        "edits": 96,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.3467153284671533,
+        "edits": 95,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.3467153284671533,
+        "edits": 95,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day35.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.832885163853034,
+      "cross_array_energy_fraction": 0.001626728835650457,
+      "block_diagonal_energy_fraction": 0.9983732711643496,
+      "delta_u_fro": 1.0552238129504155,
+      "delta_cross_array_energy_fraction": 0.7479902890475034,
+      "delta_block_diagonal_energy_fraction": 0.2520097109524966,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1577128827227587e-13,
+      "orthogonality_fro": 9.597823735272409e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4289940828402367,
+        "edits": 145,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.3994082840236686,
+        "edits": 135,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4349112426035503,
+        "edits": 147,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.41124260355029585,
+        "edits": 139,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day36.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8366932790229421,
+      "cross_array_energy_fraction": 0.0016341665605916838,
+      "block_diagonal_energy_fraction": 0.9983658334394083,
+      "delta_u_fro": 1.0506983818933986,
+      "delta_cross_array_energy_fraction": 0.7578969398808353,
+      "delta_block_diagonal_energy_fraction": 0.24210306011916471,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1260818127960519e-13,
+      "orthogonality_fro": 9.485305530427572e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.639937106918239,
+        "edits": 407,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.639937106918239,
+        "edits": 407,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.6352201257861635,
+        "edits": 404,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.6194968553459119,
+        "edits": 394,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day37.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8731530215454278,
+      "cross_array_energy_fraction": 0.0017053769952059138,
+      "block_diagonal_energy_fraction": 0.9982946230047941,
+      "delta_u_fro": 1.080271965127789,
+      "delta_cross_array_energy_fraction": 0.748211105601374,
+      "delta_block_diagonal_energy_fraction": 0.25178889439862595,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.218268815851607e-13,
+      "orthogonality_fro": 1.026024657855174e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.4863102998696219,
+        "edits": 373,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.43415906127770537,
+        "edits": 333,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.4406779661016949,
+        "edits": 338,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.44198174706649285,
+        "edits": 339,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day38.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.928124373880294,
+      "cross_array_energy_fraction": 0.0018127429177349492,
+      "block_diagonal_energy_fraction": 0.9981872570822651,
+      "delta_u_fro": 1.1215015892466935,
+      "delta_cross_array_energy_fraction": 0.7379150896340085,
+      "delta_block_diagonal_energy_fraction": 0.26208491036599146,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.166748561051552e-13,
+      "orthogonality_fro": 9.649534622670769e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.36,
+        "edits": 243,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.37925925925925924,
+        "edits": 256,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.3925925925925926,
+        "edits": 265,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.4266666666666667,
+        "edits": 288,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day39.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8795082567196021,
+      "cross_array_energy_fraction": 0.0017177895639054728,
+      "block_diagonal_energy_fraction": 0.9982822104360946,
+      "delta_u_fro": 1.0827942779891409,
+      "delta_cross_array_energy_fraction": 0.7501498327150161,
+      "delta_block_diagonal_energy_fraction": 0.24985016728498388,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1694438745974483e-13,
+      "orthogonality_fro": 9.861033220335297e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.7307692307692307,
+        "edits": 247,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.7100591715976331,
+        "edits": 240,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.7307692307692307,
+        "edits": 247,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.7159763313609467,
+        "edits": 242,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day40.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8538631150820577,
+      "cross_array_energy_fraction": 0.001667701396644644,
+      "block_diagonal_energy_fraction": 0.9983322986033554,
+      "delta_u_fro": 1.0666765896713712,
+      "delta_cross_array_energy_fraction": 0.7504516657962497,
+      "delta_block_diagonal_energy_fraction": 0.24954833420375033,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.172056007576857e-13,
+      "orthogonality_fro": 9.833494465533076e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.711764705882353,
+        "edits": 484,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6617647058823529,
+        "edits": 450,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6661764705882353,
+        "edits": 453,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.638235294117647,
+        "edits": 434,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day42.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.9718421238056936,
+      "cross_array_energy_fraction": 0.0018981291480579953,
+      "block_diagonal_energy_fraction": 0.998101870851942,
+      "delta_u_fro": 1.138793900395313,
+      "delta_cross_array_energy_fraction": 0.7493857917824353,
+      "delta_block_diagonal_energy_fraction": 0.25061420821756475,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1971849552642758e-13,
+      "orthogonality_fro": 9.730680655998387e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.6798941798941799,
+        "edits": 257,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6666666666666666,
+        "edits": 252,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6455026455026455,
+        "edits": 244,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6613756613756614,
+        "edits": 250,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day43.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8251090501290275,
+      "cross_array_energy_fraction": 0.0016115411135332568,
+      "block_diagonal_energy_fraction": 0.9983884588864668,
+      "delta_u_fro": 1.049553488849478,
+      "delta_cross_array_energy_fraction": 0.7490351484250671,
+      "delta_block_diagonal_energy_fraction": 0.25096485157493287,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1528913428152083e-13,
+      "orthogonality_fro": 9.548958769607252e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.754257907542579,
+        "edits": 310,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.7031630170316302,
+        "edits": 289,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.6861313868613139,
+        "edits": 282,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k20/s42/day44.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8252103683168495,
+      "cross_array_energy_fraction": 0.0016117390006188466,
+      "block_diagonal_energy_fraction": 0.9983882609993812,
+      "delta_u_fro": 1.0533605300336695,
+      "delta_cross_array_energy_fraction": 0.7437219406044455,
+      "delta_block_diagonal_energy_fraction": 0.2562780593955545,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1325607770481313e-13,
+      "orthogonality_fro": 9.425796921844549e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.66,
+        "edits": 231,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.6171428571428571,
+        "edits": 216,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.6314285714285715,
+        "edits": 221,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.62,
+        "edits": 217,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day34.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.6801731335730667,
+      "cross_array_energy_fraction": 0.003281588151509896,
+      "block_diagonal_energy_fraction": 0.9967184118484901,
+      "delta_u_fro": 1.5110082725795742,
+      "delta_cross_array_energy_fraction": 0.7359026245879023,
+      "delta_block_diagonal_energy_fraction": 0.26409737541209766,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1736317292321684e-13,
+      "orthogonality_fro": 9.840223059100846e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.32116788321167883,
+        "edits": 88,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.2956204379562044,
+        "edits": 81,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.2956204379562044,
+        "edits": 81,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.32116788321167883,
+        "edits": 88,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day35.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.614107960814422,
+      "cross_array_energy_fraction": 0.003152554610965668,
+      "block_diagonal_energy_fraction": 0.9968474453890344,
+      "delta_u_fro": 1.4791827938418851,
+      "delta_cross_array_energy_fraction": 0.7377154631036819,
+      "delta_block_diagonal_energy_fraction": 0.26228453689631814,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.186116352829017e-13,
+      "orthogonality_fro": 9.765838685491096e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.3343195266272189,
+        "edits": 113,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.3343195266272189,
+        "edits": 113,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.34023668639053256,
+        "edits": 115,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.35798816568047337,
+        "edits": 121,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day36.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.5661696675356769,
+      "cross_array_energy_fraction": 0.003058925131905619,
+      "block_diagonal_energy_fraction": 0.9969410748680944,
+      "delta_u_fro": 1.4537548382749703,
+      "delta_cross_array_energy_fraction": 0.741065273087793,
+      "delta_block_diagonal_energy_fraction": 0.258934726912207,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.167453632914906e-13,
+      "orthogonality_fro": 9.575579807687728e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.5754716981132075,
+        "edits": 366,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.559748427672956,
+        "edits": 356,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.5770440251572327,
+        "edits": 367,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.6179245283018868,
+        "edits": 393,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day37.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.6284329819303909,
+      "cross_array_energy_fraction": 0.0031805331678327947,
+      "block_diagonal_energy_fraction": 0.9968194668321672,
+      "delta_u_fro": 1.4849329626855334,
+      "delta_cross_array_energy_fraction": 0.7385096833647323,
+      "delta_block_diagonal_energy_fraction": 0.26149031663526767,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1549215592607254e-13,
+      "orthogonality_fro": 9.627551853345907e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.288135593220339,
+        "edits": 221,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.3428943937418514,
+        "edits": 263,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.34159061277705344,
+        "edits": 262,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.4067796610169492,
+        "edits": 312,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day38.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.8801532487927068,
+      "cross_array_energy_fraction": 0.0036721743140482556,
+      "block_diagonal_energy_fraction": 0.9963278256859518,
+      "delta_u_fro": 1.5964566546317382,
+      "delta_cross_array_energy_fraction": 0.7376986461824792,
+      "delta_block_diagonal_energy_fraction": 0.26230135381752084,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.2004442800906061e-13,
+      "orthogonality_fro": 9.789917043551466e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.2814814814814815,
+        "edits": 190,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.33037037037037037,
+        "edits": 223,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.33185185185185184,
+        "edits": 224,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.41333333333333333,
+        "edits": 279,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day39.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.4434053292490199,
+      "cross_array_energy_fraction": 0.002819151033689492,
+      "block_diagonal_energy_fraction": 0.9971808489663105,
+      "delta_u_fro": 1.3931399442109955,
+      "delta_cross_array_energy_fraction": 0.7437017704859661,
+      "delta_block_diagonal_energy_fraction": 0.2562982295140339,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.2067390838490498e-13,
+      "orthogonality_fro": 1.0188219913054841e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.7159763313609467,
+        "edits": 242,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.6893491124260355,
+        "edits": 233,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.6982248520710059,
+        "edits": 236,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.7100591715976331,
+        "edits": 240,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day40.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.5218412330910283,
+      "cross_array_energy_fraction": 0.0029723461583809146,
+      "block_diagonal_energy_fraction": 0.9970276538416191,
+      "delta_u_fro": 1.4305239917085077,
+      "delta_cross_array_energy_fraction": 0.7436679329200582,
+      "delta_block_diagonal_energy_fraction": 0.2563320670799418,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1714149455901747e-13,
+      "orthogonality_fro": 9.704610942611244e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.5941176470588235,
+        "edits": 404,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6088235294117647,
+        "edits": 414,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6264705882352941,
+        "edits": 426,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.6205882352941177,
+        "edits": 422,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day42.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.5156583183036503,
+      "cross_array_energy_fraction": 0.002960270152936817,
+      "block_diagonal_energy_fraction": 0.9970397298470632,
+      "delta_u_fro": 1.422154559258189,
+      "delta_cross_array_energy_fraction": 0.7493896859763033,
+      "delta_block_diagonal_energy_fraction": 0.2506103140236967,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.2370664041488193e-13,
+      "orthogonality_fro": 1.0534756823905167e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.7407407407407407,
+        "edits": 280,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6825396825396826,
+        "edits": 258,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6984126984126984,
+        "edits": 264,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6666666666666666,
+        "edits": 252,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day43.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.596335644858849,
+      "cross_array_energy_fraction": 0.0031178430563649395,
+      "block_diagonal_energy_fraction": 0.996882156943635,
+      "delta_u_fro": 1.466689694983882,
+      "delta_cross_array_energy_fraction": 0.742074879006464,
+      "delta_block_diagonal_energy_fraction": 0.25792512099353604,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1799241557671216e-13,
+      "orthogonality_fro": 9.878994556742432e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.635036496350365,
+        "edits": 261,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.6472019464720195,
+        "edits": 266,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.6374695863746959,
+        "edits": 262,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.6763990267639902,
+        "edits": 278,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine/k50/s42/day44.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.6104568237624286,
+      "cross_array_energy_fraction": 0.0031454234839109934,
+      "block_diagonal_energy_fraction": 0.996854576516089,
+      "delta_u_fro": 1.4728224001529995,
+      "delta_cross_array_energy_fraction": 0.7424177121128309,
+      "delta_block_diagonal_energy_fraction": 0.2575822878871691,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.2045370736359652e-13,
+      "orthogonality_fro": 1.0082940775278137e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.5485714285714286,
+        "edits": 192,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.56,
+        "edits": 196,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.5742857142857143,
+        "edits": 201,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.5885714285714285,
+        "edits": 206,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day34.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0849947864636522,
+      "cross_array_energy_fraction": 0.0001660054423118207,
+      "block_diagonal_energy_fraction": 0.9998339945576882,
+      "delta_u_fro": 0.3360458880038729,
+      "delta_cross_array_energy_fraction": 0.752653552808927,
+      "delta_block_diagonal_energy_fraction": 0.24734644719107302,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1690452904301268e-13,
+      "orthogonality_fro": 9.685254635620747e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.35766423357664234,
+        "edits": 98,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.34306569343065696,
+        "edits": 94,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.33211678832116787,
+        "edits": 91,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day35.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.15754579933972118,
+      "cross_array_energy_fraction": 0.00030770663933539293,
+      "block_diagonal_energy_fraction": 0.9996922933606646,
+      "delta_u_fro": 0.45746685516478724,
+      "delta_cross_array_energy_fraction": 0.7528137811980155,
+      "delta_block_diagonal_energy_fraction": 0.24718621880198455,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1394269243139568e-13,
+      "orthogonality_fro": 9.482206664469558e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.3994082840236686,
+        "edits": 135,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.40532544378698226,
+        "edits": 137,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.41124260355029585,
+        "edits": 139,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.40532544378698226,
+        "edits": 137,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day36.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.2778138737734451,
+      "cross_array_energy_fraction": 0.0005426052222137599,
+      "block_diagonal_energy_fraction": 0.9994573947777863,
+      "delta_u_fro": 0.6088808376552504,
+      "delta_cross_array_energy_fraction": 0.749357947016272,
+      "delta_block_diagonal_energy_fraction": 0.250642052983728,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1482260053441234e-13,
+      "orthogonality_fro": 9.46934224792709e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.6540880503144654,
+        "edits": 416,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.6289308176100629,
+        "edits": 400,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.6415094339622641,
+        "edits": 408,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.639937106918239,
+        "edits": 407,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day37.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.3778714638991487,
+      "cross_array_energy_fraction": 0.0007380302029280248,
+      "block_diagonal_energy_fraction": 0.9992619697970719,
+      "delta_u_fro": 0.7107601455033209,
+      "delta_cross_array_energy_fraction": 0.7479937359772688,
+      "delta_block_diagonal_energy_fraction": 0.2520062640227312,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1547219190389306e-13,
+      "orthogonality_fro": 9.631649241422315e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.4680573663624511,
+        "edits": 359,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.44589308996088656,
+        "edits": 342,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.4471968709256845,
+        "edits": 343,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day38.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.47811912118349803,
+      "cross_array_energy_fraction": 0.0009338264085615196,
+      "block_diagonal_energy_fraction": 0.9990661735914385,
+      "delta_u_fro": 0.7990911705649184,
+      "delta_cross_array_energy_fraction": 0.7487614015169066,
+      "delta_block_diagonal_energy_fraction": 0.2512385984830934,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1752568916945542e-13,
+      "orthogonality_fro": 9.68552243457319e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5125925925925926,
+        "edits": 346,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.48148148148148145,
+        "edits": 325,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.4651851851851852,
+        "edits": 314,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day39.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5455379461583936,
+      "cross_array_energy_fraction": 0.0010655038010906124,
+      "block_diagonal_energy_fraction": 0.9989344961989094,
+      "delta_u_fro": 0.8532809472166877,
+      "delta_cross_array_energy_fraction": 0.749274353193804,
+      "delta_block_diagonal_energy_fraction": 0.250725646806196,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1872301344842992e-13,
+      "orthogonality_fro": 9.973604395011316e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.7159763313609467,
+        "edits": 242,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.6982248520710059,
+        "edits": 236,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.7100591715976331,
+        "edits": 240,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.6863905325443787,
+        "edits": 232,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day40.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.6521146252020332,
+      "cross_array_energy_fraction": 0.0012736613773477214,
+      "block_diagonal_energy_fraction": 0.9987263386226523,
+      "delta_u_fro": 0.9330253552632116,
+      "delta_cross_array_energy_fraction": 0.7490952589125502,
+      "delta_block_diagonal_energy_fraction": 0.25090474108744976,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.2112975051096368e-13,
+      "orthogonality_fro": 1.0223769909600453e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.6573529411764706,
+        "edits": 447,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6411764705882353,
+        "edits": 436,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6205882352941177,
+        "edits": 422,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.6294117647058823,
+        "edits": 428,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day41.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 41,
+    "split": "val",
+    "trial_ids": [
+      159,
+      220,
+      239,
+      251,
+      281,
+      321,
+      334,
+      479,
+      491,
+      532,
+      589
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.6611837352682901,
+      "cross_array_energy_fraction": 0.0012913744829458791,
+      "block_diagonal_energy_fraction": 0.9987086255170541,
+      "delta_u_fro": 0.9394614102181701,
+      "delta_cross_array_energy_fraction": 0.7491422148041182,
+      "delta_block_diagonal_energy_fraction": 0.25085778519588176,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1711415334905222e-13,
+      "orthogonality_fro": 9.839089163154633e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.7922535211267606,
+        "edits": 225,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.7464788732394366,
+        "edits": 212,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.75,
+        "edits": 213,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.7711267605633803,
+        "edits": 219,
+        "phonemes": 284,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day42.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.7249437589775796,
+      "cross_array_energy_fraction": 0.001415905779253085,
+      "block_diagonal_energy_fraction": 0.9985840942207469,
+      "delta_u_fro": 0.9834393278235486,
+      "delta_cross_array_energy_fraction": 0.7495647796228126,
+      "delta_block_diagonal_energy_fraction": 0.25043522037718735,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1579688003358844e-13,
+      "orthogonality_fro": 9.682597549442736e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.6693121693121693,
+        "edits": 253,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6640211640211641,
+        "edits": 251,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6455026455026455,
+        "edits": 244,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6481481481481481,
+        "edits": 245,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day43.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8014674517104204,
+      "cross_array_energy_fraction": 0.001565366116621915,
+      "block_diagonal_energy_fraction": 0.998434633883378,
+      "delta_u_fro": 1.0331501127968865,
+      "delta_cross_array_energy_fraction": 0.7508601140692902,
+      "delta_block_diagonal_energy_fraction": 0.2491398859307098,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1933413214945945e-13,
+      "orthogonality_fro": 1.0081935552045828e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.7931873479318735,
+        "edits": 326,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.7372262773722628,
+        "edits": 303,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.7347931873479319,
+        "edits": 302,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.6909975669099757,
+        "edits": 284,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry/k0/s42/day44.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8540449046372104,
+      "cross_array_energy_fraction": 0.0016680564543695515,
+      "block_diagonal_energy_fraction": 0.9983319435456305,
+      "delta_u_fro": 1.0660377787454116,
+      "delta_cross_array_energy_fraction": 0.751511298945244,
+      "delta_block_diagonal_energy_fraction": 0.24848870105475596,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.161895104666664e-13,
+      "orthogonality_fro": 9.621833326685343e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.68,
+        "edits": 238,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.6457142857142857,
+        "edits": 226,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.6428571428571429,
+        "edits": 225,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day34.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.08557676433750086,
+      "cross_array_energy_fraction": 0.00016714211784668137,
+      "block_diagonal_energy_fraction": 0.9998328578821534,
+      "delta_u_fro": 0.33720691304035666,
+      "delta_cross_array_energy_fraction": 0.7525977625254494,
+      "delta_block_diagonal_energy_fraction": 0.2474022374745506,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1569522671941163e-13,
+      "orthogonality_fro": 9.695535846884254e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.354014598540146,
+        "edits": 97,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.3722627737226277,
+        "edits": 102,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.36496350364963503,
+        "edits": 100,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.35036496350364965,
+        "edits": 96,
+        "phonemes": 274,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.3467153284671533,
+        "edits": 95,
+        "phonemes": 274,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day35.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.16203422160593214,
+      "cross_array_energy_fraction": 0.0003164730890740862,
+      "block_diagonal_energy_fraction": 0.9996835269109259,
+      "delta_u_fro": 0.4640574789873842,
+      "delta_cross_array_energy_fraction": 0.7524249609662718,
+      "delta_block_diagonal_energy_fraction": 0.24757503903372824,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1468514482865348e-13,
+      "orthogonality_fro": 9.581076536253458e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4319526627218935,
+        "edits": 146,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4171597633136095,
+        "edits": 141,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.4171597633136095,
+        "edits": 141,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4171597633136095,
+        "edits": 141,
+        "phonemes": 338,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.42011834319526625,
+        "edits": 142,
+        "phonemes": 338,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day36.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.28529746992683525,
+      "cross_array_energy_fraction": 0.0005572216209508501,
+      "block_diagonal_energy_fraction": 0.9994427783790492,
+      "delta_u_fro": 0.6168641524982936,
+      "delta_cross_array_energy_fraction": 0.7497541082958472,
+      "delta_block_diagonal_energy_fraction": 0.2502458917041528,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1674598971795586e-13,
+      "orthogonality_fro": 9.795115482491668e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6462264150943396,
+        "edits": 411,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "affine": {
+        "per": 0.6666666666666666,
+        "edits": 424,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_u": {
+        "per": 0.6540880503144654,
+        "edits": 416,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "polar_p": {
+        "per": 0.6666666666666666,
+        "edits": 424,
+        "phonemes": 636,
+        "trials": 21
+      },
+      "block_so": {
+        "per": 0.6540880503144654,
+        "edits": 416,
+        "phonemes": 636,
+        "trials": 21
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day37.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.3835732842801717,
+      "cross_array_energy_fraction": 0.0007491665708597103,
+      "block_diagonal_energy_fraction": 0.9992508334291403,
+      "delta_u_fro": 0.7159437326285548,
+      "delta_cross_array_energy_fraction": 0.7483255402228854,
+      "delta_block_diagonal_energy_fraction": 0.25167445977711456,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1789093908098714e-13,
+      "orthogonality_fro": 1.0063917552115675e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4485006518904824,
+        "edits": 344,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "affine": {
+        "per": 0.500651890482399,
+        "edits": 384,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_u": {
+        "per": 0.4745762711864407,
+        "edits": 364,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "polar_p": {
+        "per": 0.4589308996088657,
+        "edits": 352,
+        "phonemes": 767,
+        "trials": 26
+      },
+      "block_so": {
+        "per": 0.45371577574967403,
+        "edits": 348,
+        "phonemes": 767,
+        "trials": 26
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day38.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.48542124188502395,
+      "cross_array_energy_fraction": 0.0009480883630566874,
+      "block_diagonal_energy_fraction": 0.9990519116369433,
+      "delta_u_fro": 0.805821044653033,
+      "delta_cross_array_energy_fraction": 0.747552273655988,
+      "delta_block_diagonal_energy_fraction": 0.252447726344012,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1641062514796697e-13,
+      "orthogonality_fro": 9.638657993438727e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4740740740740741,
+        "edits": 320,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.522962962962963,
+        "edits": 353,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.4785185185185185,
+        "edits": 323,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.47703703703703704,
+        "edits": 322,
+        "phonemes": 675,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.4785185185185185,
+        "edits": 323,
+        "phonemes": 675,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day39.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.5525491483239572,
+      "cross_array_energy_fraction": 0.0010791975553202289,
+      "block_diagonal_energy_fraction": 0.9989208024446797,
+      "delta_u_fro": 0.859355676950792,
+      "delta_cross_array_energy_fraction": 0.7482125927080386,
+      "delta_block_diagonal_energy_fraction": 0.25178740729196136,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1678830478063656e-13,
+      "orthogonality_fro": 9.738966998774139e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7041420118343196,
+        "edits": 238,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "affine": {
+        "per": 0.727810650887574,
+        "edits": 246,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_u": {
+        "per": 0.7130177514792899,
+        "edits": 241,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "polar_p": {
+        "per": 0.7248520710059172,
+        "edits": 245,
+        "phonemes": 338,
+        "trials": 10
+      },
+      "block_so": {
+        "per": 0.7011834319526628,
+        "edits": 237,
+        "phonemes": 338,
+        "trials": 10
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day40.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.655227708100572,
+      "cross_array_energy_fraction": 0.0012797416173839298,
+      "block_diagonal_energy_fraction": 0.998720258382616,
+      "delta_u_fro": 0.9355489272238227,
+      "delta_cross_array_energy_fraction": 0.7486162401171147,
+      "delta_block_diagonal_energy_fraction": 0.2513837598828853,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1959359534071727e-13,
+      "orthogonality_fro": 1.0004516288465056e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6470588235294118,
+        "edits": 440,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "affine": {
+        "per": 0.6852941176470588,
+        "edits": 466,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_u": {
+        "per": 0.6558823529411765,
+        "edits": 446,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "polar_p": {
+        "per": 0.6367647058823529,
+        "edits": 433,
+        "phonemes": 680,
+        "trials": 25
+      },
+      "block_so": {
+        "per": 0.6308823529411764,
+        "edits": 429,
+        "phonemes": 680,
+        "trials": 25
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day41.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 41,
+    "split": "val",
+    "trial_ids": [
+      159,
+      220,
+      239,
+      251,
+      281,
+      321,
+      334,
+      479,
+      491,
+      532,
+      589
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.6636609677464747,
+      "cross_array_energy_fraction": 0.0012962128276298333,
+      "block_diagonal_energy_fraction": 0.9987037871723702,
+      "delta_u_fro": 0.9416746183648117,
+      "delta_cross_array_energy_fraction": 0.7484185557495546,
+      "delta_block_diagonal_energy_fraction": 0.2515814442504454,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1668224711369626e-13,
+      "orthogonality_fro": 9.590621603502529e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7746478873239436,
+        "edits": 220,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.8028169014084507,
+        "edits": 228,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.7992957746478874,
+        "edits": 227,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.7922535211267606,
+        "edits": 225,
+        "phonemes": 284,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.7922535211267606,
+        "edits": 225,
+        "phonemes": 284,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day42.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.719376698449238,
+      "cross_array_energy_fraction": 0.001405032614158668,
+      "block_diagonal_energy_fraction": 0.9985949673858413,
+      "delta_u_fro": 0.981152337669847,
+      "delta_cross_array_energy_fraction": 0.7472802089184423,
+      "delta_block_diagonal_energy_fraction": 0.25271979108155773,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.166901014929671e-13,
+      "orthogonality_fro": 9.822510941987477e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6772486772486772,
+        "edits": 256,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "affine": {
+        "per": 0.6878306878306878,
+        "edits": 260,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_u": {
+        "per": 0.6534391534391535,
+        "edits": 247,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "polar_p": {
+        "per": 0.6402116402116402,
+        "edits": 242,
+        "phonemes": 378,
+        "trials": 11
+      },
+      "block_so": {
+        "per": 0.6481481481481481,
+        "edits": 245,
+        "phonemes": 378,
+        "trials": 11
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day43.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.7868022742415065,
+      "cross_array_energy_fraction": 0.0015367231918779424,
+      "block_diagonal_energy_fraction": 0.9984632768081221,
+      "delta_u_fro": 1.0264286398455806,
+      "delta_cross_array_energy_fraction": 0.746806490523807,
+      "delta_block_diagonal_energy_fraction": 0.253193509476193,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1718268594360558e-13,
+      "orthogonality_fro": 9.852429647027395e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.7007299270072993,
+        "edits": 288,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.754257907542579,
+        "edits": 310,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.7128953771289538,
+        "edits": 293,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.7201946472019465,
+        "edits": 296,
+        "phonemes": 411,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.7055961070559611,
+        "edits": 290,
+        "phonemes": 411,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/mnt/bigd/bit-e2e/results/clean_ctc_t15_gru_s42/affine_unsup_carry_shuffled/k0/s42/day44.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.8295063435544702,
+      "cross_array_energy_fraction": 0.0016201295772548246,
+      "block_diagonal_energy_fraction": 0.9983798704227452,
+      "delta_u_fro": 1.0537111985430432,
+      "delta_cross_array_energy_fraction": 0.7470961877616953,
+      "delta_block_diagonal_energy_fraction": 0.2529038122383047,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1779233623930857e-13,
+      "orthogonality_fro": 9.739173493671614e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.6342857142857142,
+        "edits": 222,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "affine": {
+        "per": 0.6628571428571428,
+        "edits": 232,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_u": {
+        "per": 0.6542857142857142,
+        "edits": 229,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "polar_p": {
+        "per": 0.6314285714285715,
+        "edits": 221,
+        "phonemes": 350,
+        "trials": 14
+      },
+      "block_so": {
+        "per": 0.64,
+        "edits": 224,
+        "phonemes": 350,
+        "trials": 14
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "brandman_2024_text",
+    "init_scope": "past_only_from_scratch"
+  }
+]

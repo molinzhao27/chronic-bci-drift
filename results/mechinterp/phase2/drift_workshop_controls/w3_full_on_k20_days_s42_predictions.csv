@@ -1,0 +1,655 @@
+day,block,ref,greedy,lm,trial,method,seed
+30,8,i studied environmental engineering in college,i tattet farmeutl mhuniny in coles,i totet farmutl huning in coles,20,lietrack_nofold,42
+30,8,she can do it,she cin to ut,she tun to ut,5,lietrack_nofold,42
+30,8,that is why they're kind of behind on work,that is why they re grce if bed ount rie,that is why they re gre if bed out rie,4,lietrack_nofold,42
+30,8,he won a free trip or something along those lines,he wit avever croope or somehyalg thos thase,he wit aver crope or somehyle this this,16,lietrack_nofold,42
+30,8,i just want to enjoy myself a little bit,i just want to jriy wehas a la wmeat,i just want to try wehas a la wat,8,lietrack_nofold,42
+30,8,it's something that interests me,os laoehey that nsere my,os loeheythatnserem,12,lietrack_nofold,42
+30,8,my real concern is this,my shel consar is iss,my shel cosarisis,1,lietrack_nofold,42
+30,6,they were not really into sports,they were not really into points,they were not really into points,12,lietrack_nofold,42
+30,8,my son really wanted a pet bird,my sui rea pinty i peit mart,my sut realy pintyipentmart,21,lietrack_nofold,42
+30,6,she jumped at the sound of the thunder storm,she chomped at the sournd of they tunder sar,she choped at the sound of the tunder star,18,lietrack_nofold,42
+30,6,do you still drive that old car,do you steell drive that old car,do you sell drive that old car,3,lietrack_nofold,42
+30,6,i have to balance work and life,i have to pollies work and life,i have to pollits work and life,19,lietrack_nofold,42
+30,6,who do they need to trade before the deadline,who to they ned to trane bufo the dendlatde,who do they need to trade bufo the dendlate,0,lietrack_nofold,42
+30,6,it's actually just twelve years old,it s acealy jest tcwolve years od,it s acealy jest colve years od,11,lietrack_nofold,42
+30,6,i miss the intellectual stimulation of taking classes in college,i mass the ideelatcial stmilition of taking classes in colunce,i mass the idelatialetmilitionoftakingclassesincolence,5,lietrack_nofold,42
+30,6,thank you and please enjoy your stay,thonk you and place enjoy your spat,thank you and please enjoy your spent,13,lietrack_nofold,42
+30,6,there is a very serious situation across the street,there is a very teriats nituoation aros the cete,there is a very teriatsnituoationarasethecete,9,lietrack_nofold,42
+30,6,i would like to see a little bit more of that,i would like to see a little bit more of that,i would like to see a little bit more of that,17,lietrack_nofold,42
+30,8,of course it's real convenient for you,of oice it s yer covoiet fa year,of oice it s yer covoit far year,11,lietrack_nofold,42
+30,6,are you a computer hacker,are you a comepute hacor,are you a computer hackor,8,lietrack_nofold,42
+30,8,you have to look around at the school,you have to lok roigd ot schol,you have to look rond it school,18,lietrack_nofold,42
+30,6,it's not hard to find a job that's part time,it s not hard to find a gob that s part time,it s not hard to find a job that s part time,2,lietrack_nofold,42
+30,8,you have a choice of which car to buy,yev ifa chirces sot sal to eby,yeve ifichircessotsaletoeby,0,lietrack_nofold,42
+30,8,it could be recycled,it good bme res zihconed,it good me rescihoned,9,lietrack_nofold,42
+31,5,i hope everything works out up there,i hope everything works out up there,i hope everything works out up there,0,lietrack_nofold,42
+31,6,you still need your mother's permission,you shell gede your mothircs popen,you shell gete your mothirs popen,11,lietrack_nofold,42
+31,5,she has had really good luck this year,she as hat really good look this year,she has hat really good look this year,10,lietrack_nofold,42
+31,6,i like it here,i like it here,i like it here,0,lietrack_nofold,42
+31,5,and so we usually sit outside,and so we usual peet unsidt,and so we usually set usid,16,lietrack_nofold,42
+31,6,where i go to church now,we ll o goo to chice nof,well o goo to chice nof,6,lietrack_nofold,42
+31,6,a guy that i know just got a job there,a wiw that ia nal juist set top there,a i that i al just set to there,4,lietrack_nofold,42
+31,5,they are now starting to make them,they are now starting to make them,they are now starting to make them,18,lietrack_nofold,42
+31,6,i think they already did that,i think the aread dod not,i think the area do not,1,lietrack_nofold,42
+31,5,i guess there are a few things around still,i guess the re are a yew things irouwd stell,i guess there are a few things around tel,19,lietrack_nofold,42
+31,6,i will be visiting new england,i ware pe vasitg too erglen,i were be vasitng too eglen,22,lietrack_nofold,42
+31,5,my dad is a potato farmer,my dad is a potital former,my dad is a potatal former,13,lietrack_nofold,42
+31,5,it is a fairly large liberal arts college as well,it is a falnyg lange lable aush colode as worl,it is a failing lange lable ash colde as worl,21,lietrack_nofold,42
+31,5,i went back to school and got my master's degree,i wen t back to coel and got my mastess detery,i went back to cel and got my masters detry,11,lietrack_nofold,42
+31,6,i'll get around to it,i ll ceek round te it,i ll keek around te it,19,lietrack_nofold,42
+31,6,american car companies,amyin gu comepanies,amyrin tu companies,13,lietrack_nofold,42
+31,5,having a job will keep you out of trouble,havning a jeb will keep you haugt of treoble,having a je will keep you haut of troble,22,lietrack_nofold,42
+31,5,that's a good option to consider,that s a good enhien to coiten,that s a good enhene to coite,14,lietrack_nofold,42
+31,6,we need to buy more and more of them,we net to bu wmer i nar o them,we net to mu mer i nor o them,3,lietrack_nofold,42
+31,6,i hope you all enjoy this,i hope you olr otgo this,i hope you or onto this,5,lietrack_nofold,42
+31,5,that does not seem quite fair,that does not seem wuit fier,that does not seem quit fer,5,lietrack_nofold,42
+31,5,they are so small,they are so mol,they are so mol,20,lietrack_nofold,42
+31,6,i filed my taxes early this year,i fivt mor tates eirly thos yere,i fit more tates early thos yer,10,lietrack_nofold,42
+31,6,it's hard for me to admit,it s arr fe we to anont,it s a f we to anont,7,lietrack_nofold,42
+31,5,professors from other universities will present their research,befosos rom other usivastigons well presat ther wehinde,befasons rom other usivastgonswellpresattherewehande,17,lietrack_nofold,42
+31,5,not too long ago,not to loong ago,not to long ago,9,lietrack_nofold,42
+31,6,i've got a two year old and a four year old,a ve bet a no yur ord out i for ar oud,ve get a no yure ord out i for ar ould,14,lietrack_nofold,42
+34,6,i would contemplate going on a cruise now,i weuld cuntiaplet geowher in ar trolgs now,i would cuntipletgeowherinartrogsnow,5,lietrack_nofold,42
+34,6,the acid rain situation or the ozone depletion,they aspect ren pitereton arw the orson detleion,the aspect ren piteration ar the orson detlation,19,lietrack_nofold,42
+34,6,i think it is a wonderful interim place,i think hat its a woudifial inteurn plase,i think hat is a wodiful interurn plase,2,lietrack_nofold,42
+34,6,it looks like it would be,it looks like it bould be,it looks like it bould be,14,lietrack_nofold,42
+34,6,employment income,emplod erpup,employd epup,20,lietrack_nofold,42
+34,6,you just gave it away,you just game it awha,you just gave it awa,18,lietrack_nofold,42
+34,6,she was always a little bit leery of her,she was aeres i ltter beet tleary of her,she was asores i ltter beet leary of her,12,lietrack_nofold,42
+34,6,my wife and i both like it,my wince a i both like it,my wince a i both like it,9,lietrack_nofold,42
+34,6,i hope you enjoyed this article,i hope ou onjind this rnga,i hope ou onjind this orga,22,lietrack_nofold,42
+34,6,they're not owning homes,they re got oning hopse,they re got oning hops,24,lietrack_nofold,42
+35,11,that's the only pollution that's been there,that s the arlay polustion that s peadn there,that s the ay pollusion that s bean there,11,lietrack_nofold,42
+35,11,it's kind of like drawing this line,it s gid of likhe raw hing those lan,it gid of light growing those lan,6,lietrack_nofold,42
+35,11,when does school start,whone dus choo spart,whone dus choo sart,2,lietrack_nofold,42
+35,11,when you leave a job,when you leave a thub,when you leave a cub,10,lietrack_nofold,42
+35,11,i make a lot of my christmas presents,i mak i lot af my tresferect mesre,i make a lot of my reserect mesre,21,lietrack_nofold,42
+35,11,get arrested or what not,git oeretien bore bend non,git eretien bore en non,24,lietrack_nofold,42
+35,11,they put it out in a video,they but it out an a vidal,they but it out an a vidal,13,lietrack_nofold,42
+35,11,you like pets and things,you like bexs er things,you like bes er things,15,lietrack_nofold,42
+35,11,i try to save that for the weekend,i try to sife that fore the weon,i try to sife that for the weon,1,lietrack_nofold,42
+35,11,which one is the tourist area,whatch one if the dorastd arery,whatch on if the doastd are,8,lietrack_nofold,42
+35,11,they needed a smaller setting,they nedon a bor saiting,the nedon a bor sitting,12,lietrack_nofold,42
+35,11,i always wanted to go to school for nursing,i oways wenten te go to schoor for sesing,i oways weten te go to schoor for sesing,20,lietrack_nofold,42
+35,11,we've got these ones,we v ot thit s wokts,we got this works,3,lietrack_nofold,42
+36,9,were you calling me from texas,were you gorlg me fome axes,were you olg me fome axes,3,lietrack_nofold,42
+36,8,i was raised in this area,i was warged in thos ar,i was waged in this ar,5,lietrack_nofold,42
+36,8,i try not to use insecticides on my lawn,i tawy dound to use epatiosireds on my lurne,i tay dond to use espatiosies on my lune,19,lietrack_nofold,42
+36,8,the military has a strong presence in the persian gulf,the meoudy has sril pricios in thmersion colge,the meody has srill pricios in thmersion coge,24,lietrack_nofold,42
+36,9,i think nursing homes can be good for some people,i think tarteneops gydebegout wo scome prople,i think tateneos godebegout o some people,15,lietrack_nofold,42
+36,8,it is fine,it as frild,it as fid,4,lietrack_nofold,42
+36,9,he's going to be traveling to europe with a group of friends,he s groindo mejraviln te yeran with coond ouf fase,he s groindomejravilngteyernwithcondouffase,17,lietrack_nofold,42
+36,9,i absolutely loved it,i asphurdrel leved it,i aspurely leved it,11,lietrack_nofold,42
+36,8,that is cheap compared to what i usually buy,thathis peep gombponed to whar i canstally biy,that his peep gompond to whare i canstallyby,25,lietrack_nofold,42
+36,8,that decision is expected early next week,that dcacision ins amspaten hoy tis weng,that acision is aspaten holy tis weng,0,lietrack_nofold,42
+36,8,the door bell rang,the snow mill wok,the snow mill work,18,lietrack_nofold,42
+36,8,my brother is five years younger than my sister is,wy peter is five ears yicwa that my sower is,my peter is five years yica that my sower is,1,lietrack_nofold,42
+36,8,i can still read music,i cos tearl rean misvil,i cos steal reant misil,11,lietrack_nofold,42
+36,9,i love eating pecan pie,i lelv eirting amacarne my,i lev iting amacanemy,4,lietrack_nofold,42
+36,9,i think that's a really interesting question,i thnk that s a vall enjeryg asgone,i think that s a wall enjering agon,14,lietrack_nofold,42
+36,8,how are you liking it,how jo darthingit,how do darthingit,12,lietrack_nofold,42
+36,9,we went to go see the godfather part three,wer wond to als sf the doffortcal but lrearth,we want to als se the dovforcal but learh,5,lietrack_nofold,42
+36,9,so what company do you work for,se wat comerty in to war far,se wat comerty in to war for,23,lietrack_nofold,42
+36,9,it is strange enough,it is prathey oelve,it is prathyelv,6,lietrack_nofold,42
+36,9,teach children to love reading for pleasure,cex chegrin t lov riting for plasur,e chegrind t loved riting for pleasur,22,lietrack_nofold,42
+36,8,yeah i really mean that,ye re i bay beivn that,ye re a bay beivn that,8,lietrack_nofold,42
+37,6,i'm going to go to the grocery store,i m going to got do the datiurran sore,i m going to go to the datiran store,8,lietrack_nofold,42
+37,6,it's not like he had a choice,it s not like he had a choice,it s not like he had a choice,1,lietrack_nofold,42
+37,5,that's what i was about to say,that s what i weas about to say,that s what i was about to say,6,lietrack_nofold,42
+37,5,that will be a big thrill for them,that will be a pbaig clow for them,that will be a big clew for them,2,lietrack_nofold,42
+37,5,it's actually turning out to be even worse than we thought,it s actualay doring out to be evmen wars than weih thouht,it s actually goring out to be even wars than weh thought,11,lietrack_nofold,42
+37,6,i played a large role in that decision,i pland a lauge rol in that decisien,i plaid a laughed rol in that decision,18,lietrack_nofold,42
+37,5,i did not earn my degree until later on in my life,i deed non t heorld my detry ata latr ond in my life,i need not hold my detry at latr ond in my life,16,lietrack_nofold,42
+37,5,they are here for a purpose,they are chear for a pepers,they are hear for a papers,20,lietrack_nofold,42
+37,5,my daughter is in kindergarten,my douhter is in cendermarton,my douter is in cendermarton,12,lietrack_nofold,42
+37,6,we know what we can do,we now what we cgaun do,we now what we can do,5,lietrack_nofold,42
+37,5,i really don't have any problem with it,i really don t have any probom with it,i really don t have any probom with it,15,lietrack_nofold,42
+37,6,i like being involved in things like this,i like ming envered in things liyke this,i like ming evered in things like this,6,lietrack_nofold,42
+37,5,i am pretty aware of what goes on here,i hame preatty awhar of what ods ion her,i ham pretty aware of what os in her,14,lietrack_nofold,42
+37,5,he's just so tall,he s dese fo tol,he s dese no tol,18,lietrack_nofold,42
+37,5,i took care of the children,i took carl of the chindren,i took car of the children,23,lietrack_nofold,42
+37,5,well that sounds pretty good,wll that sont breny goud,well that sont beny goud,4,lietrack_nofold,42
+37,5,that was the point,that was the puit,that was the pit,17,lietrack_nofold,42
+37,6,vote for your top choice,furt fore your dop choyce,furt for your dep choice,20,lietrack_nofold,42
+37,5,it's kind of funny,it s kind of foney,it s kind of fony,0,lietrack_nofold,42
+37,6,i can understand their viewpoint,i can uxtderstinde there uw pont,i can ucderstide there wepoint,22,lietrack_nofold,42
+37,6,the movie had a lot of nudity and curse words,the movie had a lot of nurnid and cote wouts,the movie had a lot of nuned and code wots,12,lietrack_nofold,42
+37,5,you live right across the street from my daughter,you leve wrhght acorse the trete fom my dugher,you leave right acose the trete fom my duher,8,lietrack_nofold,42
+37,6,the brand new company is making a lot of money,the proid ne comperny is batking a ligtd of buney,the prid new comperny is baking a ligt of bone,7,lietrack_nofold,42
+37,6,some of them did say that,some of nem did sty lot,some of neem did sy lot,21,lietrack_nofold,42
+37,5,but they're planning on doing it very soon,but the re claing u doing it erny soe,but there claing undoing it very soe,7,lietrack_nofold,42
+37,6,i couldn't believe how much it cost,i couldn prileve how much it cos,i couldn prelives how much it cos,4,lietrack_nofold,42
+38,5,my husband travels frequently,my indant grevvors wiegully,my intant grivors wigully,8,lietrack_nofold,42
+38,6,take a stash of books or small quiet toys,take a tap of books or smoll qwiete toes,take a tap of books or small quiete toys,21,lietrack_nofold,42
+38,5,they're not buying homes,they re not biing homs,they re not bing homs,9,lietrack_nofold,42
+38,5,selling bottles of water,calling boudids of watder,calling boudids of water,17,lietrack_nofold,42
+38,5,that would be devastating i'm sure,that woult be giviesteting i m soure,that would be givisteting i m sure,0,lietrack_nofold,42
+38,6,it's real easy to swing in there for breakfast,it s weill eas do wikng an they for wacfent,it s well as do wiking and they for wafent,10,lietrack_nofold,42
+38,5,you just gave it away,you just gave it away,you just gave it away,3,lietrack_nofold,42
+38,5,you probably wouldn't recognize me,you prabally qouldent weckentilse me,you prabably uouldent wekentileme,11,lietrack_nofold,42
+38,5,are you talking about the acid rain situation or the ozone depletion,are you cacking about the astint rean iteuphate or the alrson deplotion,are you talking about the astint rean itepate or the arson depletion,4,lietrack_nofold,42
+38,5,business as usual for traders,bcstent as uaal for treters,bestets as ual for traters,18,lietrack_nofold,42
+38,5,they gave us a special deal,they kive us a percal dell,they kive us a pecial del,19,lietrack_nofold,42
+38,6,then you find it again and lose it again,then you find it agin hand loose at aglaine,then you find it again and loose at aglate,11,lietrack_nofold,42
+38,6,i don't think the teachers are the problem,i don t think the dichers are the problem,i don t think the ditches are the problem,8,lietrack_nofold,42
+38,6,it wasn't even funny,it wasan t evson vorni,it wasnt evson vini,6,lietrack_nofold,42
+38,6,that pleased me,that pleasd me,that pleased me,2,lietrack_nofold,42
+38,6,of course,of goese,of gouse,5,lietrack_nofold,42
+38,5,they don't kill the animals,they don t cil the anafortes,they don t cil the anafotes,16,lietrack_nofold,42
+38,5,they're moving to florida,the re mosing to falrada,the re moing to farada,23,lietrack_nofold,42
+38,6,in may it will be five years since i met him,in bay it wily be five years sete i mat him,in bay it will be five years set i mat him,14,lietrack_nofold,42
+38,6,we are good people,we are good piple,we are good people,3,lietrack_nofold,42
+38,6,it was his decision and you have to respect it,it was heis decisione and you have to whitorne it,it was his decision and you have to witored it,18,lietrack_nofold,42
+38,5,i wonder where they learned to do that,i warnto were they lound to to that,i went were they lound to do that,21,lietrack_nofold,42
+38,5,it was on the news every night,it was on the knewse every night,it was on the news every night,12,lietrack_nofold,42
+38,6,my wife and daughter were kidnapped,my wife and dughter wer ginamtd,my wife and daughter were ginated,16,lietrack_nofold,42
+39,7,the rich people started leaving the city,the ris buy nrount cavil thersery,the ros bu nroudntcavilthesery,23,lietrack_nofold,42
+39,7,when we bought it last year,what my bu it lat her,what my but it lather,18,lietrack_nofold,42
+39,7,and that is the best book to go through,a tate yhe must moge ine lilts thoh,a tate he must moe ine lilts thoh,20,lietrack_nofold,42
+39,7,they sent us a little booklet to read,them stuned had a ar boclnt to rin,the state had a a boclet to run,7,lietrack_nofold,42
+39,7,why is this such an unusual thing to do,whary i his id n asie think te to,why i his id in asie think he to,8,lietrack_nofold,42
+39,7,you don't need a personal one,yu dond mea a bosal oene,you dod mean a bosal one,5,lietrack_nofold,42
+39,7,the measure passed the house by a landslide vote,the mrae pisd thit his me a lisit bmeite,the mare hisd thit his me a list wite,6,lietrack_nofold,42
+39,7,we have a dog too so that adds to it,we have dank to i hin end t on,we have bank to ihane endthon,10,lietrack_nofold,42
+39,7,the state and the city are contradicting each other,the dat oun say oar cobden it sriltes,the dat one say or cobdenitsites,3,lietrack_nofold,42
+39,7,that's one good thing about having a cat though,ne mrnt git thing iboy ef gant though,ne rat git thing ibye ef cant though,22,lietrack_nofold,42
+40,6,who would they ask for clarification,who wold they has for lirviv netion,who would they has for lirvnetion,4,lietrack_nofold,42
+40,6,so that's got everybody excited,soewl that s geet ovordrty astartaty,soe that s get ovrdrty astatty,17,lietrack_nofold,42
+40,6,to really challenge them,to rially telringes them,to really teringes them,21,lietrack_nofold,42
+40,5,i guess i never heard the history of that,i gies i never hod the isteriey of that,i guess i never hold the isteriy of that,20,lietrack_nofold,42
+40,6,i wouldn't say it's as bad as new york,i woldn t saye it s ais ba as ne yea,i wouldn t say it s as bad as new year,1,lietrack_nofold,42
+40,5,but it didn't get the upper part of my body,but it didn t get the hupbo put of my maty,but it didn t get the hubo put of my maty,4,lietrack_nofold,42
+40,5,now i remember it,tel i rombmemcper it,tell i romemper it,15,lietrack_nofold,42
+40,5,what shall we do,what syill me do,what sill me do,9,lietrack_nofold,42
+40,6,it would be nice if they could get them together,it woelt be nice if they cut dot tan togatio,it woult be nice if the cut dot tan togatio,9,lietrack_nofold,42
+40,5,that's a science in itself,that s a siringe in anstoh,that s a siinge in asto,3,lietrack_nofold,42
+40,5,i'm sure you will find something,i m shure you wil fait somsthing,i m sure you will fat something,16,lietrack_nofold,42
+40,6,keeping things concise is usually the way to go,teibre than s gontisth is gurtully the wy to o,terbre thans gotish is ortully the way to go,23,lietrack_nofold,42
+40,6,i'm getting a gut feeling here,i m getting a not filing yhere,i m getting a not filing here,13,lietrack_nofold,42
+40,6,that's really funny but also disturbing,tht s realling farney but horso eseayvtiy,that s realling fany but orso eseavtiy,25,lietrack_nofold,42
+40,5,i think it could affect the outcome,i think it could halvvert the angme,i think it could halvert the angme,13,lietrack_nofold,42
+40,5,a natural gas explosion,carnful cas aexplrtion,canful as aexplortion,23,lietrack_nofold,42
+40,6,when i had my magazines at home,wen i had my nivigin at hom,wen i had my nivigin at hom,24,lietrack_nofold,42
+40,5,we seem to agree on that,we sem to hunrey ond that,we sim to harey on that,6,lietrack_nofold,42
+40,5,when was it,when as it,when was it,2,lietrack_nofold,42
+40,5,get the recipe from them,get the resebey frow them,get the resebe frown them,7,lietrack_nofold,42
+40,5,when you decide to make the step,when you decut to maink itn sip,when you decute to maink in step,5,lietrack_nofold,42
+40,6,some of them are our problems,sime of them ore ory tilings,five of them are ory tilings,3,lietrack_nofold,42
+40,5,about the same i dress for school,about the saw i trex for school,about the sam i trest for school,17,lietrack_nofold,42
+40,5,decisions that are being made by world leaders,decisions that are ding mate by weld lators,decisions that are dig mete by weld lators,24,lietrack_nofold,42
+40,6,don't you hate that,ded you hapt that,need you hapt that,8,lietrack_nofold,42
+42,4,how can i avoid being infected by a virus,how gant i aound deang ifcety do a virsies,how can i aound dean ifcety do a virsis,12,lietrack_nofold,42
+42,4,do you have any friends with older children,do you have anry crids thith olr gudren,do you have any crines thith ol cudren,15,lietrack_nofold,42
+42,4,the first demonstration of a touch screen display,they fird deutritiong of a burbts win tdasplit,they fired deutritiong of a burbs win tdasplit,19,lietrack_nofold,42
+42,4,people are dropping out of school,teyldn are tapting out of cul,tednd are tapping out of sul,6,lietrack_nofold,42
+42,4,you don't have to be an expert to play this game,you don t have to de an efstond topley this kam,you don t have to do a eftend to ply this ka,13,lietrack_nofold,42
+42,4,mix some cream sauce with it and pour it over rice,maxed some mheam sows with it it mrae i oeer rrirse,mixed some hame sows with it at re in over rice,5,lietrack_nofold,42
+42,4,and they really seem wise,and thi really sam wainges,and this really sam wings,21,lietrack_nofold,42
+42,4,i was tired during that whole month,i waust taraed during that wall math,i wast tared during that wall math,9,lietrack_nofold,42
+42,4,the past few weeks are a case in point,the bost yow whinct are a des in bud,the best you whict are a des in bu,3,lietrack_nofold,42
+42,4,not in a civilized society,nmot in a ivinived decaterety,not in a iviniveddicaterty,20,lietrack_nofold,42
+42,4,the government offers financial services,the goidond oers preitial desfisies,the gordon oberspreitialdesfisies,4,lietrack_nofold,42
+43,12,whatever they tell you is a lie,thever the tl yew ais lwi,hever the tl yew is lwi,1,lietrack_nofold,42
+43,12,i just can't do those types of puzzles,hi bes cot two wh star sormisiols,hi bescotdtwowwhuhestaresomisiols,5,lietrack_nofold,42
+43,12,everybody is sitting here screaming,aevfrabo iso ar srirmning,avfraboisoaresrirmning,4,lietrack_nofold,42
+43,12,i don't know what you think about that,a eel nor war eu a abort hat,a el no wardeu a aborthat,23,lietrack_nofold,42
+43,12,it was about nine o'clock at night,was cacar e i arltrok u nut,was a eiyaltrok ut,12,lietrack_nofold,42
+43,12,i think it's good that you see your cousins frequently,thek istjoad it yo ho yo hrsgessfryculy,the istjad it yowehoeyorhrsgessfrycoly,21,lietrack_nofold,42
+43,9,i think there's about seventy five people here,i think there s abot sevinty mie geedl here,i think there s about sevint mile gedl here,6,lietrack_nofold,42
+43,12,especially if he's a repeat offender,ianr i mea s areo ofiter,icanryifmeandsiareoeofiter,8,lietrack_nofold,42
+43,9,you'd think that it was a private school,ywoe t think that it was a bramunt schoor,woen think that it was a bramunt schoor,3,lietrack_nofold,42
+43,12,if their skirts are above the knee they are too short,if fair roydto bof ther me the irpe foat,if fare randto beof there be the ire fat,6,lietrack_nofold,42
+43,12,it's a quick growing industry,it sa bak brory atuny,it a bak brryatuna,9,lietrack_nofold,42
+43,12,it's a personal decision,it sal borsia dvicsisgon,it sal borsiadvicison,18,lietrack_nofold,42
+43,9,you go on outside and play,you go orn ofcsin hand cla,you go on ofsin hand clay,1,lietrack_nofold,42
+44,7,i drove a cadillac back then,i trovs a caalaned pek then,i tros a calaned peek then,7,lietrack_nofold,42
+44,7,i don't know if you've tried it,i don t to ifve ye me trid it,i don t to ive ye me tid it,21,lietrack_nofold,42
+44,7,i want them to come back up next year,i wont thath to tome put uf nes yere,i wont that to come but uf nes yere,8,lietrack_nofold,42
+44,7,what if you were in your kid's shoes,what if you were in yor gad shirs,what if you were in yor gad sis,20,lietrack_nofold,42
+44,7,but they have snakes over there,but they have manxe ofser there,but they have make oser there,15,lietrack_nofold,42
+44,7,the only other place i've ever vacationed,the on oth lace i ve adver mefcagiond,the on oth places i ve adver mecagion,14,lietrack_nofold,42
+44,7,there's no deductions,there to dediacioso,there go dediacis,19,lietrack_nofold,42
+44,7,it doesn't seem that long,it tasn t seme that liw,it tasn t sam that liw,10,lietrack_nofold,42
+44,7,because of a service that they could provide,echus of hi sivin that they cold roefid,echusof hi siving that they could rafid,17,lietrack_nofold,42
+44,7,a really good thing to do,i really goond theng to do,a really good thing to do,12,lietrack_nofold,42
+44,7,you don't understand this,you don t aiaite this,you don t aisaite this,9,lietrack_nofold,42
+44,7,losers all the way around,loosers olf the way around,closers olf the way around,6,lietrack_nofold,42
+44,7,my son just adopted a cat,ware soud just undedten a cet,were sud just undetent a cet,13,lietrack_nofold,42
+44,7,who did they play,whof det they claye,who get they playe,5,lietrack_nofold,42
+30,8,i studied environmental engineering in college,i stided imetale mjiy in coles,i stided imetale mjiy in cole,20,affinetrack_nofold,42
+30,8,she can do it,sche caun do ut,she can do out,5,affinetrack_nofold,42
+30,8,that is why they're kind of behind on work,that is y they re cronkt iff ped ot mit,that is y they re cronedifpedotrit,4,affinetrack_nofold,42
+30,8,he won a free trip or something along those lines,hen one a evwe croop or somethy lg this thais,he one a ver crop or somehy le this this,16,affinetrack_nofold,42
+30,8,i just want to enjoy myself a little bit,i juest woitto jure weshe ai lin bat,i just woito jureweshef a li bat,8,affinetrack_nofold,42
+30,8,it's something that interests me,its yomehing that ture my,is omthing that ture my,12,affinetrack_nofold,42
+30,8,my real concern is this,min real cosat is iss,min real cosa is is,1,affinetrack_nofold,42
+30,6,they were not really into sports,they were not really uinto points,they were not really into points,12,affinetrack_nofold,42
+30,8,my son really wanted a pet bird,m son reiny penta a pit bent,my son reiy pentaa pit bent,21,affinetrack_nofold,42
+30,6,she jumped at the sound of the thunder storm,she shoped at the saurnd of they soter sarm,she coped at the sound of the soter sar,18,affinetrack_nofold,42
+30,6,do you still drive that old car,do you steell jrive that old car,do you still drive that old car,3,affinetrack_nofold,42
+30,6,i have to balance work and life,i have to bolligs work and life,i have to ballis work and life,19,affinetrack_nofold,42
+30,6,who do they need to trade before the deadline,who to thy net to traed befor the deddlad,who to they net to traded before the delad,0,affinetrack_nofold,42
+30,6,it's actually just twelve years old,it s acurly noest towv years od,it s acurly net tow years old,11,affinetrack_nofold,42
+30,6,i miss the intellectual stimulation of taking classes in college,i mass the ideatuial gimilition of takg class in collage,i mass the ideaturial similition of takg class in collage,5,affinetrack_nofold,42
+30,6,thank you and please enjoy your stay,lonk you and pleace enjoy your stay,lonk you and please enjoy your stay,13,affinetrack_nofold,42
+30,6,there is a very serious situation across the street,there is a virly ceriase ngixtuation aros the stite,there is a very ceriase nexuation acros the state,9,affinetrack_nofold,42
+30,6,i would like to see a little bit more of that,i wouldt like to see a little bit more of that,i would like to see a little bit more of that,17,affinetrack_nofold,42
+30,8,of course it's real convenient for you,of ose it s yearl covonlet for year,of ose it s year covonet for year,11,affinetrack_nofold,42
+30,6,are you a computer hacker,alre your a compoute anor,are you a compoutet anor,8,affinetrack_nofold,42
+30,8,you have to look around at the school,you have to lok rad at scoor,you have to lok radat scor,18,affinetrack_nofold,42
+30,6,it's not hard to find a job that's part time,it s not hard to fid a job that s part time,it s not hard to find a job that s part time,2,affinetrack_nofold,42
+30,8,you have a choice of which car to buy,yeugh avecorse st s te mbt,yeuh aveacorsesststemat,0,affinetrack_nofold,42
+30,8,it could be recycled,it gound be relicond,it gould be relicend,9,affinetrack_nofold,42
+31,5,i hope everything works out up there,i hope everything rwoks out up there,i hope everything works out up there,0,affinetrack_nofold,42
+31,6,you still need your mother's permission,you sell ged your mosthirs bopraion,you sell ged you mothis borion,11,affinetrack_nofold,42
+31,5,she has had really good luck this year,she has hat really good luke this yeare,she has hat really good like this are,10,affinetrack_nofold,42
+31,6,i like it here,i linke it heir,i like it her,0,affinetrack_nofold,42
+31,5,and so we usually sit outside,and so we usually stat untsid,and so we usually stat unid,16,affinetrack_nofold,42
+31,6,where i go to church now,well o koo to chine snow,well o go to chine now,6,affinetrack_nofold,42
+31,6,a guy that i know just got a job there,a nit that i kne just set kom there,a it that i ne just set some there,4,affinetrack_nofold,42
+31,5,they are now starting to make them,they are now sgarting to mak them,they are now starting to make them,18,affinetrack_nofold,42
+31,6,i think they already did that,i think they arade tod nit,i think they aradedted not,1,affinetrack_nofold,42
+31,5,i guess there are a few things around still,i guess there are a few things arowd stil,i guess there are a few things aroud stil,19,affinetrack_nofold,42
+31,6,i will be visiting new england,i way be vsitng nwo erglien,i way be visitng no egen,22,affinetrack_nofold,42
+31,5,my dad is a potato farmer,my dan is a potatal famer,my dane is a potital famer,13,affinetrack_nofold,42
+31,5,it is a fairly large liberal arts college as well,it is a farly laoge labl uth colld ans whill,it is a fairly laoge lable uts colled as will,21,affinetrack_nofold,42
+31,5,i went back to school and got my master's degree,i wen t back to goul and got my mastess darey,i went back to goel and got my mases dary,11,affinetrack_nofold,42
+31,6,i'll get around to it,i l cet round t ut,i l cet around to ut,19,affinetrack_nofold,42
+31,6,american car companies,amran tralk companies,american truk companies,13,affinetrack_nofold,42
+31,5,having a job will keep you out of trouble,having a jebd will geep you hought of troble,having a job will keep you haught of trouble,22,affinetrack_nofold,42
+31,5,that's a good option to consider,that s a gouod echon to cociter,that s a good econ to coiter,14,affinetrack_nofold,42
+31,6,we need to buy more and more of them,wel net to mu mere a nor of them,we not to buy me a nor of them,3,affinetrack_nofold,42
+31,6,i hope you all enjoy this,i ope you olre ugiy this,i hope you or egiy this,5,affinetrack_nofold,42
+31,5,that does not seem quite fair,that does not seem whit fer,that does not seem whit fer,5,affinetrack_nofold,42
+31,5,they are so small,the are so smlal,they are so smlal,20,affinetrack_nofold,42
+31,6,i filed my taxes early this year,i field maye natess erly thouse yere,i field may naes erly those yer,10,affinetrack_nofold,42
+31,6,it's hard for me to admit,it s ardm me to enmont,it s rm me to anont,7,affinetrack_nofold,42
+31,5,professors from other universities will present their research,befasonzs rom other ivasigens will presatd there echang,befasons from other ivasiens will presat there echan,17,affinetrack_nofold,42
+31,5,not too long ago,not to loonkg ago,not to long ago,9,affinetrack_nofold,42
+31,6,i've got a two year old and a four year old,ve met a to yu uld int ai for re ond,ve met a to yu ould int a for re ond,14,affinetrack_nofold,42
+34,6,i would contemplate going on a cruise now,i would cuntainclen cowey an a rolds now,i would cuntainclendcoweyanarolsnow,5,affinetrack_nofold,42
+34,6,the acid rain situation or the ozone depletion,they hacent gran ituraton arw e erson depletiove,they accent gran iteraton or ersone depletione,19,affinetrack_nofold,42
+34,6,i think it is a wonderful interim place,i think at its a wouldifbl interoum plase,i think it is a wouldiful interim plase,2,affinetrack_nofold,42
+34,6,it looks like it would be,it leeks plike at bould be,it loks like at bould be,14,affinetrack_nofold,42
+34,6,employment income,amploiynent urnump,amployent unimp,20,affinetrack_nofold,42
+34,6,you just gave it away,you dust tame ind war,you dust tame and war,18,affinetrack_nofold,42
+34,6,she was always a little bit leery of her,shy was aweres i lttlr bet ley of oer,shy was aweres i little bet leary of or,12,affinetrack_nofold,42
+34,6,my wife and i both like it,my wince and ai both like it,my wine and i both like it,9,affinetrack_nofold,42
+34,6,i hope you enjoyed this article,i hope te intoid this arda,i hope the intid this arda,22,affinetrack_nofold,42
+34,6,they're not owning homes,they re not oniny hompse,they re not ony hope,24,affinetrack_nofold,42
+35,11,that's the only pollution that's been there,cuats he allay polugon thans peedn therh,cats the ally poligon thans peen there,11,affinetrack_nofold,42
+35,11,it's kind of like drawing this line,its tyd of like drawing thise lon,its tid of like drawing those lon,6,affinetrack_nofold,42
+35,11,when does school start,whene tess shool narht,when tess sho narht,2,affinetrack_nofold,42
+35,11,when you leave a job,ween ywou leave a chub,when you leave a hub,10,affinetrack_nofold,42
+35,11,i make a lot of my christmas presents,i make a lot of my rampres besrs,i make a lot of my rampres bsrs,21,affinetrack_nofold,42
+35,11,get arrested or what not,git erestend ore wond non,get erestend or wod non,24,affinetrack_nofold,42
+35,11,they put it out in a video,they but in out ud e a vudial,they but in out unde a mudial,13,affinetrack_nofold,42
+35,11,you like pets and things,you like beexs hel things,you like bets el things,15,affinetrack_nofold,42
+35,11,i try to save that for the weekend,i try to surve that for the wekound,i try to sure that for the wekond,1,affinetrack_nofold,42
+35,11,which one is the tourist area,what on is the to astd are,what on is the toastd are,8,affinetrack_nofold,42
+35,11,they needed a smaller setting,they nedo a smollw saying,they nedo a mollw saying,12,affinetrack_nofold,42
+35,11,i always wanted to go to school for nursing,i evwase wuten to go to shool mor sursing,i wase watend to go to school for sursing,20,affinetrack_nofold,42
+35,11,we've got these ones,we l get thie s woks,we get the s works,3,affinetrack_nofold,42
+36,9,were you calling me from texas,wil you trori be fome pississ,willyou trorie me some pisis,3,affinetrack_nofold,42
+36,8,i was raised in this area,i was wad it thios arer,i was wad it this arer,5,affinetrack_nofold,42
+36,8,i try not to use insecticides on my lawn,i do nout do urse evpintiosines on my lrn,i do not do use evintiosies on my ln,19,affinetrack_nofold,42
+36,8,the military has a strong presence in the persian gulf,they milodi has a sric cpision in thmersin colve,the melodie has a ric cipision in thmersin colve,24,affinetrack_nofold,42
+36,9,i think nursing homes can be good for some people,i thin pasneoms co maurd fo shome peple,i think pasneos go maud f some people,15,affinetrack_nofold,42
+36,8,it is fine,it is file,it is file,4,affinetrack_nofold,42
+36,9,he's going to be traveling to europe with a group of friends,he s groy dto e jafly t earne twith rund u frins,he s groedtobejaflyterinetwithrundhufrans,17,affinetrack_nofold,42
+36,9,i absolutely loved it,i aspuraly levped it,i aspurly loved it,11,affinetrack_nofold,42
+36,8,that is cheap compared to what i usually buy,that s peomp cubponte to whak sansially boy,that s peop cabonteto whak asiallyboy,25,affinetrack_nofold,42
+36,8,that decision is expected early next week,that acision is ispaten hoy sus whaing,that acision is ipaten hoy sus wing,0,affinetrack_nofold,42
+36,8,the door bell rang,the n mill rayng,the no mill rang,18,affinetrack_nofold,42
+36,8,my brother is five years younger than my sister is,my bwathtr is fi arse yeager than my saver in,my bathtris fi as eager than my saver in,1,affinetrack_nofold,42
+36,8,i can still read music,i gaus schal rent pusvile,i gaus schal rent pusil,11,affinetrack_nofold,42
+36,9,i love eating pecan pie,i levs erting aportganemy,i love eting portganemy,4,affinetrack_nofold,42
+36,9,i think that's a really interesting question,i think thint i wrol inchrgy agine,i think that i rolincrgyagine,14,affinetrack_nofold,42
+36,8,how are you liking it,how no dorkingit,how no dorkingit,12,affinetrack_nofold,42
+36,9,we went to go see the godfather part three,we woant do nath se the dolvbrta bourt theare,we want to nath se the dolvrta bort there,5,affinetrack_nofold,42
+36,9,so what company do you work for,so walt opany ined thou wa far,so wat opany in thou wa far,23,affinetrack_nofold,42
+36,9,it is strange enough,i ats prae inoeve,i ats praeyineve,6,affinetrack_nofold,42
+36,9,teach children to love reading for pleasure,eec cigien to leve atiy for plasnir,eee cigin to love tiy for pleasir,22,affinetrack_nofold,42
+36,8,yeah i really mean that,you re i maey dfem thit,you re i may die thit,8,affinetrack_nofold,42
+37,6,i'm going to go to the grocery store,i m moaing to go to the urturemen sore,i m going to go to the urtuene sore,8,affinetrack_nofold,42
+37,6,it's not like he had a choice,it s not like he had a choice,it s not like he had a choice,1,affinetrack_nofold,42
+37,5,that's what i was about to say,that s what i fres about to sey,that s what i res about to say,6,affinetrack_nofold,42
+37,5,that will be a big thrill for them,that will be a back thlrewh four teme,that will be a back throwh for them,2,affinetrack_nofold,42
+37,5,it's actually turning out to be even worse than we thought,it s acteally tordy out to be evmne warce then whe thought,it s actually tordy out to be evne ware then whe thought,11,affinetrack_nofold,42
+37,6,i played a large role in that decision,i pland a liged ral in that decisiont,i plaid a lige rol in that decision,18,affinetrack_nofold,42
+37,5,i did not earn my degree until later on in my life,i deed not hernd my tetgrey anti laued on in my life,i did not herd my tetrey anti laed on in my life,16,affinetrack_nofold,42
+37,5,they are here for a purpose,they are ceal for a pitens,they are heal for a pite,20,affinetrack_nofold,42
+37,5,my daughter is in kindergarten,my doughter is in cedertganon,my doughter is in cederganon,12,affinetrack_nofold,42
+37,6,we know what we can do,we now what we can do,we know what we can do,5,affinetrack_nofold,42
+37,5,i really don't have any problem with it,i rally don t have any polmom with it,i really don t have any prolemome with it,15,affinetrack_nofold,42
+37,6,i like being involved in things like this,i like meiging evored in things like this,i like being evered in things like this,6,affinetrack_nofold,42
+37,5,i am pretty aware of what goes on here,i am prety awor of what kors hud her,i am pretty awor of what cors und her,14,affinetrack_nofold,42
+37,5,he's just so tall,he s jese fo to,he s dese no to,18,affinetrack_nofold,42
+37,5,i took care of the children,i ook car of they children,i took care of the children,23,affinetrack_nofold,42
+37,5,well that sounds pretty good,fell that sanst breny good,well that sat brany good,4,affinetrack_nofold,42
+37,5,that was the point,that was they purt,that was the put,17,affinetrack_nofold,42
+37,6,vote for your top choice,ford for you dap choie,ford for your top choice,20,affinetrack_nofold,42
+37,5,it's kind of funny,it s gind of fany,it s kind of any,0,affinetrack_nofold,42
+37,6,i can understand their viewpoint,i cand ucdenstind there fupont,i can uctentind there upon,22,affinetrack_nofold,42
+37,6,the movie had a lot of nudity and curse words,they mos had a lot off tntinty and choge worst,they move had a lot of tunity and code worst,12,affinetrack_nofold,42
+37,5,you live right across the street from my daughter,you leve whight acace the tret from my dougher,you leve wight acace the tret from my dughter,8,affinetrack_nofold,42
+37,6,the brand new company is making a lot of money,the prid neu comprny is bakig a light hof buney,the prid ne comrny is baking a light of bony,7,affinetrack_nofold,42
+37,6,some of them did say that,some haff nem did say that,some haff nem did say that,21,affinetrack_nofold,42
+37,5,but they're planning on doing it very soon,put there play oundoing it fery soone,but there play on doing it fery soon,7,affinetrack_nofold,42
+37,6,i couldn't believe how much it cost,i couldin t pellive ow much it corse,i couldn t pelive how much it cos,4,affinetrack_nofold,42
+38,5,my husband travels frequently,my andont trevors wregteally,my indent travers regally,8,affinetrack_nofold,42
+38,6,take a stash of books or small quiet toys,tak a staps of books or smoll qwiled twoyes,take a stash of books or small quiled toys,21,affinetrack_nofold,42
+38,5,they're not buying homes,they re noght baying homfs,they re not baying homs,9,affinetrack_nofold,42
+38,5,selling bottles of water,calling bouders of wader,calling borders of water,17,affinetrack_nofold,42
+38,5,that would be devastating i'm sure,that woud be nevistating i m shure,that would be devistating i m sure,0,affinetrack_nofold,42
+38,6,it's real easy to swing in there for breakfast,it s rell easy do wikng in they fore baene,it s real easy do wing in they for baese,10,affinetrack_nofold,42
+38,5,you just gave it away,you just gave it away,you just gave it away,3,affinetrack_nofold,42
+38,5,you probably wouldn't recognize me,you pobailly quldent wecenlale me,you probally wuldnt weckenlaeme,11,affinetrack_nofold,42
+38,5,are you talking about the acid rain situation or the ozone depletion,are you talking aubot the hassont rean ditepmantin ar the ortson deplision,are you talking about the assent rean ditementin or the orson depision,4,affinetrack_nofold,42
+38,5,business as usual for traders,beaseas as ual for trangers,betens as ual for tragers,18,affinetrack_nofold,42
+38,5,they gave us a special deal,they kdave ouss a pecial del,they gave us a pecal del,19,affinetrack_nofold,42
+38,6,then you find it again and lose it again,then you find it aeine ad los it agloane,then you find it aine ad lose it aglone,11,affinetrack_nofold,42
+38,6,i don't think the teachers are the problem,i don t think the penchers are they prolblem,i don t think the penchers are the problem,8,affinetrack_nofold,42
+38,6,it wasn't even funny,it wasn t evsnon farniy,it wasn t esnon farny,6,affinetrack_nofold,42
+38,6,that pleased me,that leas me,that leads me,2,affinetrack_nofold,42
+38,6,of course,of goes,of goes,5,affinetrack_nofold,42
+38,5,they don't kill the animals,they do t cel the anamforts,they do t cel the anamforts,16,affinetrack_nofold,42
+38,5,they're moving to florida,they re masing too faredar,they re masing to firedar,23,affinetrack_nofold,42
+38,6,in may it will be five years since i met him,in bay it will be firve years sets i batd him,in bay it will be five years sets i bad him,14,affinetrack_nofold,42
+38,6,we are good people,we are good biplr,we are good bipl,3,affinetrack_nofold,42
+38,6,it was his decision and you have to respect it,it was his diirsion and you have to witoyce it,it was his decision and you have to witoe it,18,affinetrack_nofold,42
+38,5,i wonder where they learned to do that,i wentor where they louned to to that,i wentr where they lound to to that,21,affinetrack_nofold,42
+38,5,it was on the news every night,it was on the newse every night,it was on the news every night,12,affinetrack_nofold,42
+38,6,my wife and daughter were kidnapped,my wife and doguer wer kenep,my wife and dogger were kenep,16,affinetrack_nofold,42
+39,7,the rich people started leaving the city,the ros me ntrotit clifi thir,the ros b introtit lifi thir,23,affinetrack_nofold,42
+39,7,when we bought it last year,whon wme beet i tloae ther,who we bet it tlather,18,affinetrack_nofold,42
+39,7,and that is the best book to go through,a toe y ways mire in lilt thorh,a toe was more in lilt thorgh,20,affinetrack_nofold,42
+39,7,they sent us a little booklet to read,the sated hands a nita burlot tor erein,the seed has notl bulit torerein,7,affinetrack_nofold,42
+39,7,why is this such an unusual thing to do,rery lis hid on nusia hinte to,re lis id on nisia hinte to,8,affinetrack_nofold,42
+39,7,you don't need a personal one,sum coned neant botl wone,sum coined neant otlone,5,affinetrack_nofold,42
+39,7,the measure passed the house by a landslide vote,the meller bind it ainds fa lonsie beit,the meer bind at ans a lonsiebeit,6,affinetrack_nofold,42
+39,7,we have a dog too so that adds to it,we v bae to fut n end toon,we v be to futhandendtoon,10,affinetrack_nofold,42
+39,7,the state and the city are contradicting each other,the san t ot h ny a codudgenn ifsilth,the sent the y a codudenngifsith,3,affinetrack_nofold,42
+39,7,that's one good thing about having a cat though,nat rond ontd thinhn iby halfa int thorse,at rand on thing abyehalfaintthorse,22,affinetrack_nofold,42
+40,6,who would they ask for clarification,who wount they has for govorcgenton,who wont they has for govorcenton,4,affinetrack_nofold,42
+40,6,so that's got everybody excited,sow nhat s gat ofotny astortane,show nhats gate ofrotrnyastorte,17,affinetrack_nofold,42
+40,6,to really challenge them,to wally telcrags them,to really telcrags them,21,affinetrack_nofold,42
+40,5,i guess i never heard the history of that,i giss i never horld the itieriy of that,i gis i never hold the interiy of that,20,affinetrack_nofold,42
+40,6,i wouldn't say it's as bad as new york,i otn t siye it s as bo as ne youc,i otant si it s a bo as ne you,1,affinetrack_nofold,42
+40,5,but it didn't get the upper part of my body,mot it ditent det the hapar pot of mwy mate,but it ditnt get the hapar pote of my mate,4,affinetrack_nofold,42
+40,5,now i remember it,now a rombemcpy it,now a rombercpyit,15,affinetrack_nofold,42
+40,5,what shall we do,what sile we do,what sill we do,9,affinetrack_nofold,42
+40,6,it would be nice if they could get them together,it woult be nirsh if the count gete nome bgato,it would be nish if the count get name bgato,9,affinetrack_nofold,42
+40,5,that's a science in itself,that s a sanges in ansouf,that s a sanges in asof,3,affinetrack_nofold,42
+40,5,i'm sure you will find something,i m shurw you wl fid suit,i m sure you wil find suit,16,affinetrack_nofold,42
+40,6,keeping things concise is usually the way to go,tore thags ontiss is uortrly the whay to ko,tere thas ontis is uorly the way to o,23,affinetrack_nofold,42
+40,6,i'm getting a gut feeling here,i m gatng a got filing eaer,i m gatting a got filing aer,13,affinetrack_nofold,42
+40,6,that's really funny but also disturbing,that s rel fandey bot olsfo ong goseatey,that s rely fany but olso ongoseate,25,affinetrack_nofold,42
+40,5,i think it could affect the outcome,i think it gould havat the angom,i think it could havat the encom,13,affinetrack_nofold,42
+40,5,a natural gas explosion,a catval caexclrion,catval casexlrion,23,affinetrack_nofold,42
+40,6,when i had my magazines at home,won ai had mre migicienes ahat chom,on ai had more magices at hom,24,affinetrack_nofold,42
+40,5,we seem to agree on that,we sme to algrey ond that,we some to agre on that,6,affinetrack_nofold,42
+40,5,when was it,whend cwans it,when was it,2,affinetrack_nofold,42
+40,5,get the recipe from them,get the resabye fo thm,get the resabe from them,7,affinetrack_nofold,42
+40,5,when you decide to make the step,when you desiat to math hi sip,when you desat to math hi sep,5,affinetrack_nofold,42
+40,6,some of them are our problems,som of them or ory tandlizs,some of them or or tandlis,3,affinetrack_nofold,42
+40,5,about the same i dress for school,ambut the siw i drass for scol,about the siw i dress for school,17,affinetrack_nofold,42
+40,5,decisions that are being made by world leaders,doecises nhat are bicg me beye wold ladirs,desises that are big me be wold leadis,24,affinetrack_nofold,42
+40,6,don't you hate that,dan you heapnt that,cant you hant that,8,affinetrack_nofold,42
+42,4,how can i avoid being infected by a virus,how gan i imvoine bikg iimpety be nirise,how can i imvoited big impety de niris,12,affinetrack_nofold,42
+42,4,do you have any friends with older children,do you have any cixd thith olr chulrd,do you have any cend thith older chuldren,15,affinetrack_nofold,42
+42,4,the first demonstration of a touch screen display,the ness demitcitgion of a ont wan odoisflrat,the nest demitcitgionofaontwanodisflat,19,affinetrack_nofold,42
+42,4,people are dropping out of school,dypo are taping oant of choue,depo are taping and of shoue,6,affinetrack_nofold,42
+42,4,you don't have to be an expert to play this game,you don t have to de an emtsdind to ly thise keam,you don t have to be an emtdend to fly this kam,13,affinetrack_nofold,42
+42,4,mix some cream sauce with it and pour it over rice,mixs som ym stus whath it hand mor it oever rice,mist some ym sus with it and mow it over rice,5,affinetrack_nofold,42
+42,4,and they really seem wise,hand thie really sem ans,and the really sem ans,21,affinetrack_nofold,42
+42,4,i was tired during that whole month,i ways taraed dwrng that all manth,i was tired during that all math,9,affinetrack_nofold,42
+42,4,the past few weeks are a case in point,the bas ow wiksh or ais dges in proan,the base now wish or as ges in pron,3,affinetrack_nofold,42
+42,4,not in a civilized society,nmat in a imiised disaardy,mat in a imiised disaardy,20,affinetrack_nofold,42
+42,4,the government offers financial services,the ardet omeors fatcontol difisis,the ardent omers feconto difisis,4,affinetrack_nofold,42
+43,12,whatever they tell you is a lie,whver mthe tol yor s wla,haver the tolwy la,1,affinetrack_nofold,42
+43,12,i just can't do those types of puzzles,i raes otdwow youhscsso,i restotdwowyousosaso,5,affinetrack_nofold,42
+43,12,everybody is sitting here screaming,eafre isthou r fcraming,evre isthotrframing,4,affinetrack_nofold,42
+43,12,i don't know what you think about that,i now war houhthing abouthat,i now want houhthingabouthat,23,affinetrack_nofold,42
+43,12,it was about nine o'clock at night,iwy a ran altlk u ut,iy a analok u put,12,affinetrack_nofold,42
+43,12,i think it's good that you see your cousins frequently,thenk itsjt ot yoc yo ages frecoey,thank itsjotdohyowceyyorragesfrecoey,21,affinetrack_nofold,42
+43,9,i think there's about seventy five people here,i think yere s abot shotendy fie meende heare,i think years about sotendy fi mende hear,6,affinetrack_nofold,42
+43,12,especially if he's a repeat offender,irybyoly fee aryt afadtor,irybolyfedsaryatefator,8,affinetrack_nofold,42
+43,9,you'd think that it was a private school,whe t think a that it was a gramn school,when think that it was a frament school,3,affinetrack_nofold,42
+43,12,if their skirts are above the knee they are too short,if yair gat amof thert ha iy than yoy ound,if year at armoftherh by the yoyod,6,affinetrack_nofold,42
+43,12,it's a quick growing industry,it s wak gor unusdrer,it ak gr unustr,9,affinetrack_nofold,42
+43,12,it's a personal decision,i s fosiarosasgon,s fosilarosson,18,affinetrack_nofold,42
+43,9,you go on outside and play,you gan on axtant and play,you gon on actant and play,1,affinetrack_nofold,42
+44,7,i drove a cadillac back then,i growve a giilace hax then,i gove a ginilace hap then,7,affinetrack_nofold,42
+44,7,i don't know if you've tried it,i do t tok if wu ve trid it,i do t tok i wurve trid it,21,affinetrack_nofold,42
+44,7,i want them to come back up next year,i woanlt them to tome bak of nes year,i want them to tome bak of nes year,8,affinetrack_nofold,42
+44,7,what if you were in your kid's shoes,what if thouw were in wre cens shigs,what if thou were in wor cans shings,20,affinetrack_nofold,42
+44,7,but they have snakes over there,but the have sings ofer theire,but they have sings ofer there,15,affinetrack_nofold,42
+44,7,the only other place i've ever vacationed,the olnloet he lass i ve odver bifigiont,the olnet he lis i v olver bifagion,14,affinetrack_nofold,42
+44,7,there's no deductions,there s do dedachis,there do didachis,19,affinetrack_nofold,42
+44,7,it doesn't seem that long,i desen t scm that la,i desent came that la,10,affinetrack_nofold,42
+44,7,because of a service that they could provide,aciunge of ha sewvors that they cold brefrid,acunge of a servos that they could refrid,17,affinetrack_nofold,42
+44,7,a really good thing to do,ai realy good thing to to,a really good thing to to,12,affinetrack_nofold,42
+44,7,you don't understand this,yoeu don t uustate thise,you do ustate this,9,affinetrack_nofold,42
+44,7,losers all the way around,losos all the wey arod,losos all the way around,6,affinetrack_nofold,42
+44,7,my son just adopted a cat,ware nod just uduntat a cet,we nod just udutat a ket,13,affinetrack_nofold,42
+44,7,who did they play,ho det they bleah,who dit they bleah,5,affinetrack_nofold,42
+30,8,i studied environmental engineering in college,i totey varmodte mhuniy in oles,i totey varmote mhiniy in oles,20,rolling_b2t_affine,42
+30,8,she can do it,she caun do ut,she cand do ut,5,rolling_b2t_affine,42
+30,8,that is why they're kind of behind on work,that is whiy they re troce ifed out rie,that is why they re traced ifed out rie,4,rolling_b2t_affine,42
+30,8,he won a free trip or something along those lines,he whent aewver croop or somphy ale this thass,he went a ever crop or somephyle this thass,16,rolling_b2t_affine,42
+30,8,i just want to enjoy myself a little bit,ird just wint to njri methess a li meat,i just want to njrimethessalimat,8,rolling_b2t_affine,42
+30,8,it's something that interests me,os aoeher that egs my,os oeherthatedsm,12,rolling_b2t_affine,42
+30,8,my real concern is this,mi whearl cousar is ixs,min wheal cousarisis,1,rolling_b2t_affine,42
+30,6,they were not really into sports,theye were nit really into poyts,they were not really into pots,12,rolling_b2t_affine,42
+30,8,my son really wanted a pet bird,my sut reala witai bit mart,my sut realawitaibitmart,21,rolling_b2t_affine,42
+30,6,she jumped at the sound of the thunder storm,she sgomed ait the sournd of the turnder sor,she comed at the sound of the tundersr,18,rolling_b2t_affine,42
+30,6,do you still drive that old car,do you stell drive that old car,do you still drive that old car,3,rolling_b2t_affine,42
+30,6,i have to balance work and life,i have to poliges work and lifve,i have to pollies work and live,19,rolling_b2t_affine,42
+30,6,who do they need to trade before the deadline,who do thy ned to trae bufo the dendladt,who do they need to trade befo the denlad,0,rolling_b2t_affine,42
+30,6,it's actually just twelve years old,it s acealy nuest tolve years old,it s acealy nest tove years old,11,rolling_b2t_affine,42
+30,6,i miss the intellectual stimulation of taking classes in college,i mass the iderelatciale tamiulision of tacking classes in colege,i means the iderlatialetamilisioneoftakingclassesincolege,5,rolling_b2t_affine,42
+30,6,thank you and please enjoy your stay,thank you and place enjoy yours stat,thank you and please enjoy your stat,13,rolling_b2t_affine,42
+30,6,there is a very serious situation across the street,there is a very ceriiats nintuation arrose the tite,there is a very seriatsnintuationarrosethe cite,9,rolling_b2t_affine,42
+30,6,i would like to see a little bit more of that,i would like to see a little bit more of that,i would like to see a little bit more of that,17,rolling_b2t_affine,42
+30,8,of course it's real convenient for you,of noice it s year gavonet far ear,of noice it s year gavonet for year,11,rolling_b2t_affine,42
+30,6,are you a computer hacker,are you a comporty hacgor,are you a comporty hanger,8,rolling_b2t_affine,42
+30,8,you have to look around at the school,you have to pk roind ot th ashoo,you have to poke round ot the sho,18,rolling_b2t_affine,42
+30,6,it's not hard to find a job that's part time,it s not hard to fid a jgob that s part time,it s not hard to find a job that s part time,2,rolling_b2t_affine,42
+30,8,you have a choice of which car to buy,yev fa cortes sotors do bay,ye fiacortessotorsdoby,0,rolling_b2t_affine,42
+30,8,it could be recycled,it god me resczicond,it good me rescicond,9,rolling_b2t_affine,42
+31,5,i hope everything works out up there,i hope everything oks out up there,i hope everything works out up there,0,rolling_b2t_affine,42
+31,6,you still need your mother's permission,you thell geedt ge mothirs popesion,you shell need re mothis popsion,11,rolling_b2t_affine,42
+31,5,she has had really good luck this year,she has hat really good luk this yeare,she has hat really good like this year,10,rolling_b2t_affine,42
+31,6,i like it here,i like it her,i like it her,0,rolling_b2t_affine,42
+31,5,and so we usually sit outside,and so we usualy teeit usind,and so we usually seat usind,16,rolling_b2t_affine,42
+31,6,where i go to church now,whell ogoo to cishe nolf,well o go to cise nolf,6,rolling_b2t_affine,42
+31,6,a guy that i know just got a job there,i li that a ga juest set top there,i i that a ga just set to there,4,rolling_b2t_affine,42
+31,5,they are now starting to make them,they ar now tarting to mak them,they are now starting to make them,18,rolling_b2t_affine,42
+31,6,i think they already did that,i think the areade dod bot,i think the readadode bot,1,rolling_b2t_affine,42
+31,5,i guess there are a few things around still,i guess there are a yeuwh things aroud stel,i guess there are a yew things around still,19,rolling_b2t_affine,42
+31,6,i will be visiting new england,i wale be visitng two egneien,i wae be visitng two egen,22,rolling_b2t_affine,42
+31,5,my dad is a potato farmer,my dad is a potatal former,my dad is a potatal farmer,13,rolling_b2t_affine,42
+31,5,it is a fairly large liberal arts college as well,it is a failing lange lable aush collage as will,it is a failing lange lable ushs collage as will,21,rolling_b2t_affine,42
+31,5,i went back to school and got my master's degree,i wen t bak to chal and got my mastess deery,i went back to school and got my masters deary,11,rolling_b2t_affine,42
+31,6,i'll get around to it,i ll keet around te it,i ll keet around te it,19,rolling_b2t_affine,42
+31,6,american car companies,amyiion cur comepsies,amiin cur comesies,13,rolling_b2t_affine,42
+31,5,having a job will keep you out of trouble,havning a jeb will keep you out of troble,having a jet will keep you out of truble,22,rolling_b2t_affine,42
+31,5,that's a good option to consider,that s a good enhiend to coited,that s a good enhend to coite,14,rolling_b2t_affine,42
+31,6,we need to buy more and more of them,we net to bu moer id nar of them,we net to buy me i nor of them,3,rolling_b2t_affine,42
+31,6,i hope you all enjoy this,i hope you or itoy this,i hope you or into this,5,rolling_b2t_affine,42
+31,5,that does not seem quite fair,that does not seem quit fier,that does not seem quit fair,5,rolling_b2t_affine,42
+31,5,they are so small,they are so mol,they are so mol,20,rolling_b2t_affine,42
+31,6,i filed my taxes early this year,i fot mork nanes ernly thise yer,i fit more naseserly this year,10,rolling_b2t_affine,42
+31,6,it's hard for me to admit,it s afr we to aont,i s fr we to aont,7,rolling_b2t_affine,42
+31,5,professors from other universities will present their research,beosans wrom other isivasgens will preosant ther resene,bewosans rom other isivastens will presant their esene,17,rolling_b2t_affine,42
+31,5,not too long ago,not to lung ago,not to long ago,9,rolling_b2t_affine,42
+31,6,i've got a two year old and a four year old,i ve nate a dwo yu ournd out i forw rier oud,i ve mate a do yur ound out fow r ound,14,rolling_b2t_affine,42
+34,6,i would contemplate going on a cruise now,i would cundilplent gowieng an a rools now,i would cundalplentgowienganaroolsnow,5,rolling_b2t_affine,42
+34,6,the acid rain situation or the ozone depletion,they acent ren spitheretion ar the osont titltion,the accent ren sitheretionartheosonttitletion,19,rolling_b2t_affine,42
+34,6,i think it is a wonderful interim place,i think hat is a wouldifal inteneom plase,i think hat is a wouldiful intenome plase,2,rolling_b2t_affine,42
+34,6,it looks like it would be,it loowks like it buld be,it looks like it buld be,14,rolling_b2t_affine,42
+34,6,employment income,emplotd ecuim,emplotd ecum,20,rolling_b2t_affine,42
+34,6,you just gave it away,you just tame it amary,you just tame it amary,18,rolling_b2t_affine,42
+34,6,she was always a little bit leery of her,she was aornes i little beet tlerr of or,she was asores a little beet lery of or,12,rolling_b2t_affine,42
+34,6,my wife and i both like it,my wrame a i both thy it,my wrime a i both thy it,9,rolling_b2t_affine,42
+34,6,i hope you enjoyed this article,i hope to gund this ardeg,i hope to gound this areg,22,rolling_b2t_affine,42
+34,6,they're not owning homes,they re got oning hompse,they re got oning hope,24,rolling_b2t_affine,42
+35,11,that's the only pollution that's been there,that s the ary polusion thoxs pean tare,that s the arly pousion thos ean tare,11,rolling_b2t_affine,42
+35,11,it's kind of like drawing this line,it s gite of like rowhing thos lan,it ge of like drawing those lan,6,rolling_b2t_affine,42
+35,11,when does school start,whane tus school tnat,whane tuse school tat,2,rolling_b2t_affine,42
+35,11,when you leave a job,wen you leave a chaurg,when you leave a hug,10,rolling_b2t_affine,42
+35,11,i make a lot of my christmas presents,i make ai lot of my risfbrenes mesers,i make a lot of my risbrenemesers,21,rolling_b2t_affine,42
+35,11,get arrested or what not,git eratien wor wont none,git eration or wont none,24,rolling_b2t_affine,42
+35,11,they put it out in a video,they bit it ot u e a vial,the bit it out unde a vital,13,rolling_b2t_affine,42
+35,11,you like pets and things,you like bex hu things,you like bes u things,15,rolling_b2t_affine,42
+35,11,i try to save that for the weekend,i try to sive that foar the wecond,i try to sive that for the wecond,1,rolling_b2t_affine,42
+35,11,which one is the tourist area,whitch ou if the tolastd harery,which ou if the tolastdarey,8,rolling_b2t_affine,42
+35,11,they needed a smaller setting,the nedon a bolr satting,the ndon a bolar sating,12,rolling_b2t_affine,42
+35,11,i always wanted to go to school for nursing,i orwas wanten ite go to schoall for sarcsing,i oas watan te go to school for saching,20,rolling_b2t_affine,42
+35,11,we've got these ones,we ve not thi s woks,we ve got things woks,3,rolling_b2t_affine,42
+36,9,were you calling me from texas,wer you ori be fome enis,were you or be some inis,3,rolling_b2t_affine,42
+36,8,i was raised in this area,i waust wad in this arer,i was wad in this are,5,rolling_b2t_affine,42
+36,8,i try not to use insecticides on my lawn,i jry et to us esantaosid on mi lorn,i try not to use esantasidedonmielon,19,rolling_b2t_affine,42
+36,8,the military has a strong presence in the persian gulf,they melonti has a rig piis in thmearsin colve,the melonti has a rig pais in thmerson cove,24,rolling_b2t_affine,42
+36,9,i think nursing homes can be good for some people,i thing tainois god begoond foy some mop,i think tainos do begund for some mope,15,rolling_b2t_affine,42
+36,8,it is fine,ot as frild,ot as fild,4,rolling_b2t_affine,42
+36,9,he's going to be traveling to europe with a group of friends,he s goi do mjravfily to reampe thith aropd uh fwane,he s goido mjravfilytoreramethithacropdhuhwan,17,rolling_b2t_affine,42
+36,9,i absolutely loved it,i aspuraely loved it,i apuraely loved it,11,rolling_b2t_affine,42
+36,8,that is cheap compared to what i usually buy,that is peap combprine to wat i sasally by,that is peep combrene to wat i sasallyby,25,rolling_b2t_affine,42
+36,8,that decision is expected early next week,that acisin is ispten hoy tas weng,that ascisin is aspiten holy tas weg,0,rolling_b2t_affine,42
+36,8,the door bell rang,the snow mil waing,the snow mill waging,18,rolling_b2t_affine,42
+36,8,my brother is five years younger than my sister is,my mither is five weas yathar than my seer is,my mother is five was yahar than my seer is,1,rolling_b2t_affine,42
+36,8,i can still read music,i on stal reand masil,i on steal read msil,11,rolling_b2t_affine,42
+36,9,i love eating pecan pie,i llv erting apacone py,i live ering apaconemy,4,rolling_b2t_affine,42
+36,9,i think that's a really interesting question,i think tloat s a erall enjrdy wason,i think that a rally enjrty asion,14,rolling_b2t_affine,42
+36,8,how are you liking it,io we sou dlithingit,iow soudlithingit,12,rolling_b2t_affine,42
+36,9,we went to go see the godfather part three,we went to a s the devfota bout threre,we went to a see the devota but there,5,rolling_b2t_affine,42
+36,9,so what company do you work for,sow wate compaony in to war fr,so wat company in to war for,23,rolling_b2t_affine,42
+36,9,it is strange enough,t at prasey nlov,a prasynlov,6,rolling_b2t_affine,42
+36,9,teach children to love reading for pleasure,cees chesried to liv aty fe plasr,ces chisred to liv aty of plasr,22,rolling_b2t_affine,42
+36,8,yeah i really mean that,yer i abadey fint that,yee i abady min that,8,rolling_b2t_affine,42
+37,6,i'm going to go to the grocery store,i m ugoing to go to thedrecturmen soere,i m ugoing to go to the returme sore,8,rolling_b2t_affine,42
+37,6,it's not like he had a choice,it s not like he had a choyce,it s not like he had a choice,1,rolling_b2t_affine,42
+37,5,that's what i was about to say,that s what i wes about to snay,that s what i was about to say,6,rolling_b2t_affine,42
+37,5,that will be a big thrill for them,that will be a baig sthrowl for teme,that will be a bag throwl for teme,2,rolling_b2t_affine,42
+37,5,it's actually turning out to be even worse than we thought,it s actally tory out to be evene warse than weh thouht,it s actually tory outto be even worse than we thought,11,rolling_b2t_affine,42
+37,6,i played a large role in that decision,i bpland ae luget all in that decisien,i pland a luge all in that decision,18,rolling_b2t_affine,42
+37,5,i did not earn my degree until later on in my life,i did no t orld my tery antai laer oun in my flif,i did not hold my terrey ata la on in my flife,16,rolling_b2t_affine,42
+37,5,they are here for a purpose,they are gearl for ae peppeus,they are geal for a peppers,20,rolling_b2t_affine,42
+37,5,my daughter is in kindergarten,my donhter is in kendergrten,my donhter is in kedergarten,12,rolling_b2t_affine,42
+37,6,we know what we can do,we now wat we can do,we now what we can do,5,rolling_b2t_affine,42
+37,5,i really don't have any problem with it,i really don t have andy prolbolb with it,i really don t have any prolbomdwith it,15,rolling_b2t_affine,42
+37,6,i like being involved in things like this,i like biging evore in things like this,i like being evored in things like this,6,rolling_b2t_affine,42
+37,5,i am pretty aware of what goes on here,i ham pretty alwhar of what cos aun her,i am pretty awar of what cos an her,14,rolling_b2t_affine,42
+37,5,he's just so tall,he s dese so tol,he s dese so to,18,rolling_b2t_affine,42
+37,5,i took care of the children,i twook carl of the chuldren,i took car of the chuldren,23,rolling_b2t_affine,42
+37,5,well that sounds pretty good,well that sant retty good,well that sat renty good,4,rolling_b2t_affine,42
+37,5,that was the point,that was the puint,that was the point,17,rolling_b2t_affine,42
+37,6,vote for your top choice,fort fore you donp choe,for fore you don choe,20,rolling_b2t_affine,42
+37,5,it's kind of funny,it s kind of fony,it s kind of foy,0,rolling_b2t_affine,42
+37,6,i can understand their viewpoint,i can euntenscind there epont,i can entenscindthereepont,22,rolling_b2t_affine,42
+37,6,the movie had a lot of nudity and curse words,they moe had a lot of tertadg and coce wors,the movie had a lot of tetang and core wors,12,rolling_b2t_affine,42
+37,5,you live right across the street from my daughter,you leeve rhighte acarse the rent fom my duher,you leave right acarse the rent from my dougher,8,rolling_b2t_affine,42
+37,6,the brand new company is making a lot of money,the mrid new comporny is baking a lout of boney,the brid new comprny is baking a lot of bone,7,rolling_b2t_affine,42
+37,6,some of them did say that,some of em did sray tat,some of em did say that,21,rolling_b2t_affine,42
+37,5,but they're planning on doing it very soon,but the re claing unddoing it fay soo,but the re claingundoingitanysoo,7,rolling_b2t_affine,42
+37,6,i couldn't believe how much it cost,i courldn pelieve how much it cous,i couldn believe how much it cos,4,rolling_b2t_affine,42
+38,5,my husband travels frequently,my undont trisors wiegeelly,my undone trisors wiegely,8,rolling_b2t_affine,42
+38,6,take a stash of books or small quiet toys,tack a taus of books or smol gquiet toese,tack a tuss of books or mo gquiet toes,21,rolling_b2t_affine,42
+38,5,they're not buying homes,they re not baging oms,they re not buying oms,9,rolling_b2t_affine,42
+38,5,selling bottles of water,salling budors of water,selling bundos of water,17,rolling_b2t_affine,42
+38,5,that would be devastating i'm sure,that woul be givistiting i m shoore,that would be givistiting i m sore,0,rolling_b2t_affine,42
+38,6,it's real easy to swing in there for breakfast,it s yeill easey do wink an they fore bassene,it s well easy do wink and they for bassene,10,rolling_b2t_affine,42
+38,5,you just gave it away,you just tave it alway,you just gave it away,3,rolling_b2t_affine,42
+38,5,you probably wouldn't recognize me,you pabaly wuildent wekeenouss me,you probaly wouldent wekenouseme,11,rolling_b2t_affine,42
+38,5,are you talking about the acid rain situation or the ozone depletion,are you talking abot the asent rean situfatin ors the esone deplision,are you talking about the assent ean situpatin or the eson deplision,4,rolling_b2t_affine,42
+38,5,business as usual for traders,bestets as ual for treagers,bestes as ual for tragers,18,rolling_b2t_affine,42
+38,5,they gave us a special deal,they ki ve us a pescall dee,they ki ve us a pascal de,19,rolling_b2t_affine,42
+38,6,then you find it again and lose it again,that you find it agin and loose at alain,that you find it again and loose at alin,11,rolling_b2t_affine,42
+38,6,i don't think the teachers are the problem,i don t think the dinters ars the problem,i don t think the diners are the problem,8,rolling_b2t_affine,42
+38,6,it wasn't even funny,it waesn t evson farny,it wasnt eason fany,6,rolling_b2t_affine,42
+38,6,that pleased me,that pleased me,that pleased me,2,rolling_b2t_affine,42
+38,6,of course,of goyse,of gose,5,rolling_b2t_affine,42
+38,5,they don't kill the animals,they don t coill the aifols,they don t cill the aifils,16,rolling_b2t_affine,42
+38,5,they're moving to florida,the re masing too farado,the re masing to forado,23,rolling_b2t_affine,42
+38,6,in may it will be five years since i met him,in may it wil be five years setks i bat heam,in may it wil be five years sets i bat ham,14,rolling_b2t_affine,42
+38,6,we are good people,we are good piple,we are good piple,3,rolling_b2t_affine,42
+38,6,it was his decision and you have to respect it,it was has decision and you have to wytorte it,it was his decision and you have to wystorted it,18,rolling_b2t_affine,42
+38,5,i wonder where they learned to do that,i water wer they louned to too that,i water were they lound to to that,21,rolling_b2t_affine,42
+38,5,it was on the news every night,it was on the newse every not,it was on the news every not,12,rolling_b2t_affine,42
+38,6,my wife and daughter were kidnapped,my wife and duter wer kindnamtp,my wife and dughter were kidnapt,16,rolling_b2t_affine,42
+39,7,the rich people started leaving the city,the ris moy tout nimie ire,the ros moy tout imie ire,23,rolling_b2t_affine,42
+39,7,when we bought it last year,whotd wmey ent et talt ther,what we bet it at the,18,rolling_b2t_affine,42
+39,7,and that is the best book to go through,a oate y waye mark inue ilt thorgh,a note wad mark ine ild though,20,rolling_b2t_affine,42
+39,7,they sent us a little booklet to read,the sgund hans a ecint to wrin,the sound has a eclittowin,7,rolling_b2t_affine,42
+39,7,why is this such an unusual thing to do,we lis urd in rsi tlinkd to,we this und in rsi linkdoto,8,rolling_b2t_affine,42
+39,7,you don't need a personal one,se od beane e boso yond,sed did bene osolyon,5,rolling_b2t_affine,42
+39,7,the measure passed the house by a landslide vote,the moether bisd tot hons or a lisan mitd,the other bid to host a lisant mit,6,rolling_b2t_affine,42
+39,7,we have a dog too so that adds to it,whe have baok co ye in end on,we have bake to an end on,10,rolling_b2t_affine,42
+39,7,the state and the city are contradicting each other,the sie an sy ursn i selt,the sit and say rusdneite,3,rolling_b2t_affine,42
+39,7,that's one good thing about having a cat though,nat wrend ond thiny oby ilf gint thorsh,not rand and thinyobyalfegintthorsh,22,rolling_b2t_affine,42
+40,6,who would they ask for clarification,hoe wul they has fror naligecco,he would they has for nalgecon,4,rolling_b2t_affine,42
+40,6,so that's got everybody excited,soy nhat s gat oaffrltrarty aeterte,see that s gt oafultrartyaterte,17,rolling_b2t_affine,42
+40,6,to really challenge them,to weelly stelrines them,to welly stelrings them,21,rolling_b2t_affine,42
+40,5,i guess i never heard the history of that,i gis i never hod the intersie ovf that,i gis i never hold the intersie of that,20,rolling_b2t_affine,42
+40,6,i wouldn't say it's as bad as new york,i wident sty it s as ba as new you,i wident sy it s as ba as new you,1,rolling_b2t_affine,42
+40,5,but it didn't get the upper part of my body,ma it didtae get the ump put of mye mate,mat it dide get the up put of my mate,4,rolling_b2t_affine,42
+40,5,now i remember it,sow i rombuntbar it,show i robunbar it,15,rolling_b2t_affine,42
+40,5,what shall we do,what sill be do,what sill we do,9,rolling_b2t_affine,42
+40,6,it would be nice if they could get them together,it wult bae nic ifs they chult goet tham bgatio,it would be nice if they couldt get them bogeti,9,rolling_b2t_affine,42
+40,5,that's a science in itself,ttha s a sryiangs in ansufh,thats a srings in ansof,3,rolling_b2t_affine,42
+40,5,i'm sure you will find something,i m sure you well fid saty,i m sure you will find saty,16,rolling_b2t_affine,42
+40,6,keeping things concise is usually the way to go,ctare that s entas is guraly the way to go,care that entrash is gerally the way to go,23,rolling_b2t_affine,42
+40,6,i'm getting a gut feeling here,i m gatting a got freliny our,i m getting a got feeling or,13,rolling_b2t_affine,42
+40,6,that's really funny but also disturbing,that s realing fane bet aso cesbuty,that reling fine but aso cesbay,25,rolling_b2t_affine,42
+40,5,i think it could affect the outcome,i think it yould hafarnd the acorm,i think it could haard the acom,13,rolling_b2t_affine,42
+40,5,a natural gas explosion,i genfal gass exorcson,gefal ges exorcon,23,rolling_b2t_affine,42
+40,6,when i had my magazines at home,wen i had mre baectaen at hom,when i had my baetan at home,24,rolling_b2t_affine,42
+40,5,we seem to agree on that,we same to hare ond that,we same to are on that,6,rolling_b2t_affine,42
+40,5,when was it,qhain fans it,hind can it,2,rolling_b2t_affine,42
+40,5,get the recipe from them,cen the resube fro them,can the resube from them,7,rolling_b2t_affine,42
+40,5,when you decide to make the step,when you edesased to faith he sep,when you edgesised to faith he step,5,rolling_b2t_affine,42
+40,6,some of them are our problems,sim of them ar owr pendlangs,some of them are or pendings,3,rolling_b2t_affine,42
+40,5,about the same i dress for school,ambout the sam i drexs for school,about the same i dress for school,17,rolling_b2t_affine,42
+40,5,decisions that are being made by world leaders,decisens that are big mate by woil leanties,decises that are big math by wol leantis,24,rolling_b2t_affine,42
+40,6,don't you hate that,candt you hen that,cant you hent that,8,rolling_b2t_affine,42
+42,4,how can i avoid being infected by a virus,o gan i eintd ding incpaten doy a fraries,o can i iint ding incaten do a raris,12,rolling_b2t_affine,42
+42,4,do you have any friends with older children,do you hev an cex thinh odr doldre,do you heve any cex thing odr coldre,15,rolling_b2t_affine,42
+42,4,the first demonstration of a touch screen display,they est demrctching of a bot ween odislt,the est demrcthingofa bet ween dislt,19,rolling_b2t_affine,42
+42,4,people are dropping out of school,deo are tapin on of sou,del are taping on of soul,6,rolling_b2t_affine,42
+42,4,you don't have to be an expert to play this game,you dot have to de a estot to ly this kan,you dont have to de a estot to ly this kan,13,rolling_b2t_affine,42
+42,4,mix some cream sauce with it and pour it over rice,mi some ce sos whaith it han o it oor ric,is some key sos with it and it over rice,5,rolling_b2t_affine,42
+42,4,and they really seem wise,hand the rarly stem oies,and the rally stem one,21,rolling_b2t_affine,42
+42,4,i was tired during that whole month,i was tnd djouring that all minth,i was tend during that all math,9,rolling_b2t_affine,42
+42,4,the past few weeks are a case in point,they dose go wis ore ai cins in pltd,the dose so wise or a tis in plot,3,rolling_b2t_affine,42
+42,4,not in a civilized society,nit in a dmiitesdonatoldy,not in a cimilitesdottoldy,20,rolling_b2t_affine,42
+42,4,the government offers financial services,the arat obos faontol sisfosies,the garant obosfacontosisfosis,4,rolling_b2t_affine,42
+43,12,whatever they tell you is a lie,whober thame toi we s wair,whoer the tolwesawa,1,rolling_b2t_affine,42
+43,12,i just can't do those types of puzzles,i a te eow ossa pmaoei,i iteteowosasapacosi,5,rolling_b2t_affine,42
+43,12,everybody is sitting here screaming,arao su saming,araoshursaming,4,rolling_b2t_affine,42
+43,12,i don't know what you think about that,hi e no wa mu athat,hi no way u aahat,23,rolling_b2t_affine,42
+43,12,it was about nine o'clock at night,i w ama alak at it,ibwsamaalackatpit,12,rolling_b2t_affine,42
+43,12,i think it's good that you see your cousins frequently,thek instjoe o ors arsies framley,the istjoetdoosorsarsiesframaley,21,rolling_b2t_affine,42
+43,9,i think there's about seventy five people here,i think year s abot siin fiy pide ere,i think years about siite fi bid here,6,rolling_b2t_affine,42
+43,12,especially if he's a repeat offender,aray fame aea a emartor,aray famsiaeeaaeato,8,rolling_b2t_affine,42
+43,9,you'd think that it was a private school,whae think that it was a fraut schorl,whaed think that it was a fraent school,3,rolling_b2t_affine,42
+43,12,if their skirts are above the knee they are too short,if where chans o ao wher ope e the i e fine,if where chans am the hope the i find,6,rolling_b2t_affine,42
+43,12,it's a quick growing industry,it i wakea orsr,it wako morsr,9,rolling_b2t_affine,42
+43,12,it's a personal decision,it s fosisca asin,it fosuscasasin,18,rolling_b2t_affine,42
+43,9,you go on outside and play,you ga on auxson han pleay,you go on ousont and play,1,rolling_b2t_affine,42
+44,7,i drove a cadillac back then,i trawe a goailang ba then,i trae a goaland a then,7,rolling_b2t_affine,42
+44,7,i don't know if you've tried it,i don t taw ave u m froigd it,i don t tow ave ume froid it,21,rolling_b2t_affine,42
+44,7,i want them to come back up next year,i wont them to tome bak opf fest yer,i wont them to tome bak of fest year,8,rolling_b2t_affine,42
+44,7,what if you were in your kid's shoes,what if yhew where in wore gandst shings,what if whew were in wore gandt shing,20,rolling_b2t_affine,42
+44,7,but they have snakes over there,but they ha ve maks ofer there,but they have makes offer there,15,rolling_b2t_affine,42
+44,7,the only other place i've ever vacationed,the olnloen oi e lass i ve oer favachion,the onlet ose lass i ve over favacion,14,rolling_b2t_affine,42
+44,7,there's no deductions,where s do beacchioso,where do beacchio,19,rolling_b2t_affine,42
+44,7,it doesn't seem that long,it dessent cam that li,it doesent cam that li,10,rolling_b2t_affine,42
+44,7,because of a service that they could provide,ains of ha sovers that they goyld brarid,eins of a sovers that they could berid,17,rolling_b2t_affine,42
+44,7,a really good thing to do,i relly goundt theg to to,i really gount the to to,12,rolling_b2t_affine,42
+44,7,you don't understand this,you don t austrante whish,you don t austranted wish,9,rolling_b2t_affine,42
+44,7,losers all the way around,losors of the way arond,lesers of the way around,6,rolling_b2t_affine,42
+44,7,my son just adopted a cat,we suld joust anounten a gat,we sould just anoutint a cat,13,rolling_b2t_affine,42
+44,7,who did they play,who dit they playe,who dit they play,5,rolling_b2t_affine,42

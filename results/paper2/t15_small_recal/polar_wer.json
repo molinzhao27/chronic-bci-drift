@@ -1,0 +1,679 @@
+[
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day34.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 34,
+    "split": "val",
+    "trial_ids": [
+      13,
+      48,
+      65,
+      180,
+      255,
+      492,
+      500,
+      542,
+      543,
+      567
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.7936287103298137,
+      "cross_array_energy_fraction": 0.0015500560748629175,
+      "block_diagonal_energy_fraction": 0.9984499439251371,
+      "delta_u_fro": 1.0281212459465885,
+      "delta_cross_array_energy_fraction": 0.7508076737579357,
+      "delta_block_diagonal_energy_fraction": 0.24919232624206433,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1833963188202576e-13,
+      "orthogonality_fro": 1.0130488550240494e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 10,
+        "wer": 0.36507936507936506,
+        "cer": 0.2709677419354839
+      },
+      "affine": {
+        "trials": 10,
+        "wer": 0.30158730158730157,
+        "cer": 0.22580645161290322
+      },
+      "orthogonal": {
+        "trials": 10,
+        "wer": 0.30158730158730157,
+        "cer": 0.2645161290322581
+      },
+      "symmetric": {
+        "trials": 10,
+        "wer": 0.2698412698412698,
+        "cer": 0.2
+      },
+      "block_so": {
+        "trials": 10,
+        "wer": 0.3333333333333333,
+        "cer": 0.24838709677419354
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day35.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 35,
+    "split": "val",
+    "trial_ids": [
+      31,
+      43,
+      100,
+      174,
+      184,
+      195,
+      208,
+      222,
+      304,
+      484,
+      508,
+      646,
+      705
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.1984403840245539,
+      "cross_array_energy_fraction": 0.002340703875047957,
+      "block_diagonal_energy_fraction": 0.9976592961249521,
+      "delta_u_fro": 1.2699598862128507,
+      "delta_cross_array_energy_fraction": 0.7430814648587067,
+      "delta_block_diagonal_energy_fraction": 0.25691853514129326,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.164776007859929e-13,
+      "orthogonality_fro": 9.88606550497673e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 13,
+        "wer": 0.375,
+        "cer": 0.29533678756476683
+      },
+      "affine": {
+        "trials": 13,
+        "wer": 0.2,
+        "cer": 0.15544041450777202
+      },
+      "orthogonal": {
+        "trials": 13,
+        "wer": 0.2625,
+        "cer": 0.21502590673575128
+      },
+      "symmetric": {
+        "trials": 13,
+        "wer": 0.275,
+        "cer": 0.21502590673575128
+      },
+      "block_so": {
+        "trials": 13,
+        "wer": 0.3125,
+        "cer": 0.25129533678756477
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day36.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 36,
+    "split": "val",
+    "trial_ids": [
+      39,
+      60,
+      66,
+      70,
+      93,
+      94,
+      110,
+      163,
+      245,
+      246,
+      256,
+      271,
+      282,
+      287,
+      307,
+      316,
+      317,
+      383,
+      457,
+      499,
+      658
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.3703253122875798,
+      "cross_array_energy_fraction": 0.0026764166255616798,
+      "block_diagonal_energy_fraction": 0.9973235833744383,
+      "delta_u_fro": 1.362755359995897,
+      "delta_cross_array_energy_fraction": 0.7378836412667213,
+      "delta_block_diagonal_energy_fraction": 0.26211635873327865,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1839642690153208e-13,
+      "orthogonality_fro": 1.0221716012972526e-13
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 21,
+        "wer": 0.6805555555555556,
+        "cer": 0.5035161744022504
+      },
+      "affine": {
+        "trials": 21,
+        "wer": 0.4513888888888889,
+        "cer": 0.3263009845288326
+      },
+      "orthogonal": {
+        "trials": 21,
+        "wer": 0.5277777777777778,
+        "cer": 0.3909985935302391
+      },
+      "symmetric": {
+        "trials": 21,
+        "wer": 0.4930555555555556,
+        "cer": 0.3558368495077356
+      },
+      "block_so": {
+        "trials": 21,
+        "wer": 0.6527777777777778,
+        "cer": 0.4739803094233474
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day37.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 37,
+    "split": "val",
+    "trial_ids": [
+      1,
+      12,
+      22,
+      68,
+      81,
+      218,
+      243,
+      300,
+      308,
+      312,
+      313,
+      319,
+      396,
+      438,
+      448,
+      452,
+      483,
+      534,
+      566,
+      626,
+      634,
+      637,
+      663,
+      684,
+      685,
+      688
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.3617741177052411,
+      "cross_array_energy_fraction": 0.002659715073643049,
+      "block_diagonal_energy_fraction": 0.997340284926357,
+      "delta_u_fro": 1.3590023795115242,
+      "delta_cross_array_energy_fraction": 0.7373346463470872,
+      "delta_block_diagonal_energy_fraction": 0.26266535365291277,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1408427012595254e-13,
+      "orthogonality_fro": 9.721583333427645e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 26,
+        "wer": 0.21505376344086022,
+        "cer": 0.19248291571753987
+      },
+      "affine": {
+        "trials": 26,
+        "wer": 0.10215053763440861,
+        "cer": 0.06605922551252848
+      },
+      "orthogonal": {
+        "trials": 26,
+        "wer": 0.17204301075268819,
+        "cer": 0.1275626423690205
+      },
+      "symmetric": {
+        "trials": 26,
+        "wer": 0.13978494623655913,
+        "cer": 0.10022779043280182
+      },
+      "block_so": {
+        "trials": 26,
+        "wer": 0.17204301075268819,
+        "cer": 0.14236902050113895
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day38.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 38,
+    "split": "val",
+    "trial_ids": [
+      28,
+      32,
+      35,
+      42,
+      73,
+      84,
+      211,
+      226,
+      231,
+      241,
+      264,
+      272,
+      337,
+      342,
+      403,
+      407,
+      408,
+      431,
+      462,
+      520,
+      523,
+      560,
+      635,
+      640
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.9169458073606941,
+      "cross_array_energy_fraction": 0.0017909097800013556,
+      "block_diagonal_energy_fraction": 0.9982090902199986,
+      "delta_u_fro": 1.111826626130985,
+      "delta_cross_array_energy_fraction": 0.7417704501410327,
+      "delta_block_diagonal_energy_fraction": 0.2582295498589673,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1681914595334057e-13,
+      "orthogonality_fro": 9.854882976339275e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 24,
+        "wer": 0.38,
+        "cer": 0.27154046997389036
+      },
+      "affine": {
+        "trials": 24,
+        "wer": 0.14666666666666667,
+        "cer": 0.12010443864229765
+      },
+      "orthogonal": {
+        "trials": 24,
+        "wer": 0.20666666666666667,
+        "cer": 0.15274151436031333
+      },
+      "symmetric": {
+        "trials": 24,
+        "wer": 0.21333333333333335,
+        "cer": 0.1671018276762402
+      },
+      "block_so": {
+        "trials": 24,
+        "wer": 0.36666666666666664,
+        "cer": 0.26240208877284593
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day39.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 39,
+    "split": "val",
+    "trial_ids": [
+      57,
+      103,
+      213,
+      227,
+      402,
+      493,
+      569,
+      581,
+      606,
+      680
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.5628484323499525,
+      "cross_array_energy_fraction": 0.005005563344433501,
+      "block_diagonal_energy_fraction": 0.9949944366555665,
+      "delta_u_fro": 1.8659008936855677,
+      "delta_cross_array_energy_fraction": 0.7361151858870029,
+      "delta_block_diagonal_energy_fraction": 0.26388481411299713,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1620584785594876e-13,
+      "orthogonality_fro": 9.855494789270141e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 10,
+        "wer": 0.9634146341463414,
+        "cer": 0.712468193384224
+      },
+      "affine": {
+        "trials": 10,
+        "wer": 0.7926829268292683,
+        "cer": 0.5470737913486005
+      },
+      "orthogonal": {
+        "trials": 10,
+        "wer": 0.9024390243902439,
+        "cer": 0.6564885496183206
+      },
+      "symmetric": {
+        "trials": 10,
+        "wer": 0.8780487804878049,
+        "cer": 0.6437659033078881
+      },
+      "block_so": {
+        "trials": 10,
+        "wer": 0.9634146341463414,
+        "cer": 0.7302798982188295
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day40.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 40,
+    "split": "val",
+    "trial_ids": [
+      15,
+      38,
+      67,
+      132,
+      247,
+      277,
+      284,
+      305,
+      374,
+      410,
+      419,
+      461,
+      468,
+      498,
+      515,
+      552,
+      555,
+      583,
+      585,
+      587,
+      607,
+      679,
+      682,
+      692,
+      704
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.29346901475982,
+      "cross_array_energy_fraction": 0.0044794316694527735,
+      "block_diagonal_energy_fraction": 0.9955205683305473,
+      "delta_u_fro": 1.7605017997023245,
+      "delta_cross_array_energy_fraction": 0.7399799122055335,
+      "delta_block_diagonal_energy_fraction": 0.2600200877944665,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1480904488060999e-13,
+      "orthogonality_fro": 9.818158351877363e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 25,
+        "wer": 0.9235668789808917,
+        "cer": 0.7058064516129032
+      },
+      "affine": {
+        "trials": 25,
+        "wer": 0.43312101910828027,
+        "cer": 0.3006451612903226
+      },
+      "orthogonal": {
+        "trials": 25,
+        "wer": 0.5859872611464968,
+        "cer": 0.4258064516129032
+      },
+      "symmetric": {
+        "trials": 25,
+        "wer": 0.643312101910828,
+        "cer": 0.4645161290322581
+      },
+      "block_so": {
+        "trials": 25,
+        "wer": 0.802547770700637,
+        "cer": 0.6154838709677419
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day42.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 42,
+    "split": "val",
+    "trial_ids": [
+      107,
+      170,
+      178,
+      268,
+      285,
+      329,
+      349,
+      434,
+      469,
+      553,
+      689
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 4.330670539645828,
+      "cross_array_energy_fraction": 0.00845834089774576,
+      "block_diagonal_energy_fraction": 0.9915416591022542,
+      "delta_u_fro": 2.412377683072475,
+      "delta_cross_array_energy_fraction": 0.7441569484403974,
+      "delta_block_diagonal_energy_fraction": 0.25584305155960263,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1488630572158016e-13,
+      "orthogonality_fro": 9.689537482221802e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 11,
+        "wer": 0.8690476190476191,
+        "cer": 0.6845794392523364
+      },
+      "affine": {
+        "trials": 11,
+        "wer": 0.4523809523809524,
+        "cer": 0.352803738317757
+      },
+      "orthogonal": {
+        "trials": 11,
+        "wer": 0.6190476190476191,
+        "cer": 0.4883177570093458
+      },
+      "symmetric": {
+        "trials": 11,
+        "wer": 0.6666666666666666,
+        "cer": 0.5
+      },
+      "block_so": {
+        "trials": 11,
+        "wer": 0.7619047619047619,
+        "cer": 0.616822429906542
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day43.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 43,
+    "split": "val",
+    "trial_ids": [
+      44,
+      79,
+      177,
+      185,
+      229,
+      355,
+      397,
+      433,
+      447,
+      496,
+      519,
+      604,
+      657
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.3146946618804547,
+      "cross_array_energy_fraction": 0.004520888011485263,
+      "block_diagonal_energy_fraction": 0.9954791119885147,
+      "delta_u_fro": 1.7702940205745303,
+      "delta_cross_array_energy_fraction": 0.7385891187798171,
+      "delta_block_diagonal_energy_fraction": 0.26141088122018286,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.152691779451454e-13,
+      "orthogonality_fro": 9.622624535008684e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 13,
+        "wer": 0.967741935483871,
+        "cer": 0.6797520661157025
+      },
+      "affine": {
+        "trials": 13,
+        "wer": 0.6989247311827957,
+        "cer": 0.49586776859504134
+      },
+      "orthogonal": {
+        "trials": 13,
+        "wer": 0.7741935483870968,
+        "cer": 0.5661157024793388
+      },
+      "symmetric": {
+        "trials": 13,
+        "wer": 0.8494623655913979,
+        "cer": 0.5805785123966942
+      },
+      "block_so": {
+        "trials": 13,
+        "wer": 0.8387096774193549,
+        "cer": 0.6508264462809917
+      }
+    }
+  },
+  {
+    "file": "/content/BIT-Experiments/results/fettuccine_recal_t15_small_s42/affine/k50/s42/day44.pt",
+    "dataset": "brandman_2024_text",
+    "in_channels": 512,
+    "array_blocks": 4,
+    "day": 44,
+    "split": "val",
+    "trial_ids": [
+      139,
+      155,
+      165,
+      203,
+      204,
+      248,
+      263,
+      270,
+      325,
+      394,
+      413,
+      422,
+      464,
+      599
+    ],
+    "geometry": {
+      "rank": 512,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.9722947285825536,
+      "cross_array_energy_fraction": 0.0058052631417628,
+      "block_diagonal_energy_fraction": 0.9941947368582372,
+      "delta_u_fro": 2.0113032066849907,
+      "delta_cross_array_energy_fraction": 0.7347452366562491,
+      "delta_block_diagonal_energy_fraction": 0.26525476334375087,
+      "chance_block_diagonal_fraction": 0.25,
+      "reconstruction_fro": 1.1319870694945755e-13,
+      "orthogonality_fro": 9.554072162231396e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "trials": 14,
+        "wer": 0.9523809523809523,
+        "cer": 0.6958637469586375
+      },
+      "affine": {
+        "trials": 14,
+        "wer": 0.4166666666666667,
+        "cer": 0.3381995133819951
+      },
+      "orthogonal": {
+        "trials": 14,
+        "wer": 0.6071428571428571,
+        "cer": 0.44282238442822386
+      },
+      "symmetric": {
+        "trials": 14,
+        "wer": 0.6071428571428571,
+        "cer": 0.45012165450121655
+      },
+      "block_so": {
+        "trials": 14,
+        "wer": 0.8928571428571429,
+        "cer": 0.6301703163017032
+      }
+    }
+  }
+]

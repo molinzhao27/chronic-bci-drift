@@ -4,13 +4,19 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from contextlib import nullcontext
+import math
+import re
+from contextlib import closing, contextmanager, nullcontext
 from datetime import date
+from functools import lru_cache, partial
+from itertools import islice
 from pathlib import Path
+from queue import Full, Queue
+from threading import Event, Thread
 
 import numpy as np
 import torch
-from transformers import WhisperForConditionalGeneration, WhisperTokenizerFast
+from transformers import WhisperForConditionalGeneration, WhisperTokenizerFast, __version__ as transformers_version
 
 from .fettuccine_whisper import FettuccineWhisper
 from .textmetrics import cer, wer
@@ -18,13 +24,69 @@ from .textmetrics import cer, wer
 PAPER_DATES = ("2024.05.10", "2024.06.14", "2024.07.19", "2024.07.21", "2024.07.28")
 
 
-def split_arguments(parser):
+@lru_cache(maxsize=1)
+def phoneme_ctc_encoder():
+    """Reuse one G2P engine with per-word caching for cropped and spliced targets."""
+    from g2p_en import G2p
+    from .subword_ctc import PhonemeTokenizer
+
+    vocab = {symbol: i for i, symbol in enumerate(PhonemeTokenizer().id_to_piece)}
+    sil_id = vocab["SIL"]
+    g2p = G2p()
+    cmu = getattr(g2p, "cmu", None)
+
+    if isinstance(cmu, dict):
+        @lru_cache(maxsize=65536)
+        def encode_word(word: str) -> tuple[int, ...]:
+            prons = cmu.get(word)
+            if prons:
+                cleaned = [re.sub(r"[0-9]", "", p) for p in prons[0]]
+                if cleaned and all(p in vocab for p in cleaned):
+                    return tuple(vocab[p] for p in cleaned)
+            phones = [re.sub(r"[0-9]", "", p) for p in g2p(word) if re.match(r"[A-Z]+", p)]
+            return tuple(vocab[p] for p in phones if p in vocab)
+
+        @lru_cache(maxsize=16384)
+        def encode(text: str) -> list[int]:
+            out: list[int] = []
+            for word in re.findall(r"[a-z0-9']+", text.lower()):
+                ids = encode_word(word)
+                if not ids:
+                    continue
+                if out:
+                    out.append(sil_id)
+                out.extend(ids)
+            out.append(sil_id)
+            return out
+
+        return encode
+
+    @lru_cache(maxsize=16384)
+    def encode(text):
+        phones = ["SIL" if p == " " else re.sub(r"[0-9]", "", p)
+                  for p in g2p(text) if p == " " or re.match(r"[A-Z]+", p)]
+        return [vocab[p] for p in (*phones, "SIL")]
+
+    return encode
+
+
+def split_arguments(parser, *, select_days=False):
     lock = parser.add_mutually_exclusive_group()
     lock.add_argument("--val-only", dest="allow_test", action="store_false")
     lock.add_argument("--allow-test", action="store_true")
     parser.set_defaults(allow_test=False)
     parser.add_argument("--split", choices=("val", "test"), default="val",
                         help="Select a scoring split. Checkpoint selection always uses historical val.")
+    if select_days:
+        days = parser.add_mutually_exclusive_group()
+        days.add_argument("--pretrain-max-day", type=int, help="Inclusive last historical day")
+        days.add_argument("--heldout-dates", help="Comma-separated future YYYY.MM.DD dates")
+        days.add_argument("--all-days", action="store_true",
+                          help="Train on /train and validate on /val across every recorded day")
+
+
+def day_options(model, days):
+    return {"day_ids": list(days)} if getattr(model, "day_input", None) is not None else {}
 
 
 class CacheSplit:
@@ -78,15 +140,23 @@ class CacheSplit:
         return h.hexdigest()
 
 
-def manifest(train, val, pretrain_max_day=None, heldout_dates=None):
+def manifest(train, val, pretrain_max_day=None, heldout_dates=None, *, all_days: bool = False):
     if (train.dataset, train.in_channels) != (val.dataset, val.in_channels):
         raise ValueError("Train/val dataset or channel count mismatch")
-    dates = dict(sorted(train.dates.items()))
-    if any(dates.get(i) != d for i, d in val.dates.items()):
-        raise ValueError("Train/val session mapping mismatch")
+    dates = dict(train.dates)
+    for i, day in val.dates.items():
+        if all_days:
+            dates.setdefault(i, day)
+        if dates.get(i) != day:
+            raise ValueError("Train/val session mapping mismatch")
+    dates = dict(sorted(dates.items()))
     if list(dates.values()) != sorted(set(dates.values())):
         raise ValueError("Day indices must follow unique chronological dates")
-    if pretrain_max_day is not None:
+    if all_days:
+        if pretrain_max_day is not None or heldout_dates is not None:
+            raise ValueError("--all-days cannot be combined with a chronological split")
+        future = []
+    elif pretrain_max_day is not None:
         if heldout_dates or pretrain_max_day not in dates:
             raise ValueError("Expected one valid chronological cutoff")
         future = [i for i in dates if i > pretrain_max_day]
@@ -97,8 +167,10 @@ def manifest(train, val, pretrain_max_day=None, heldout_dates=None):
         if not targets or len(set(targets)) != len(targets) or set(targets) - set(dates.values()):
             raise ValueError(f"Held-out dates must be unique dates present in cache: {targets}")
         future = [i for i in dates if dates[i] in targets]
-    past = [i for i in dates if future and i < min(future)]
-    if not past or not future or not val.indices(past):
+    past = list(dates) if all_days else [i for i in dates if future and i < min(future)]
+    if all_days and (not train.indices(past) or not val.indices(past)):
+        raise ValueError("All-days training requires non-empty training and validation splits")
+    if not all_days and (not past or not future or not val.indices(past)):
         raise ValueError("Need historical training and validation trials and at least one future day")
     return dict(past=past, future=future, dates={str(i): d for i, d in dates.items()},
                 train_index_sha256=train.signature(), val_index_sha256=val.signature())
@@ -130,9 +202,22 @@ def select_budget(pool, budget, seed, day, selection_mode="prefix"):
 
 
 def verify_manifest(train, val, split):
-    expected = manifest(train, val, heldout_dates=[split["dates"][str(i)] for i in split["future"]])
+    if split["future"] == []:
+        expected = manifest(train, val, all_days=True)
+    else:
+        expected = manifest(train, val, heldout_dates=[split["dates"][str(i)] for i in split["future"]])
     if expected != split:
         raise ValueError("Cache does not match checkpoint chronological manifest")
+
+
+def verify_training_days(trained, expected):
+    """Historical runs may name different future cohorts after the same training cutoff."""
+    if trained.get("future") == [] or expected.get("future") == []:
+        matches = trained == expected
+    else:
+        matches = all(trained.get(k) == expected[k] for k in ("past", "train_index_sha256", "val_index_sha256"))
+    if not matches:
+        raise ValueError("Teacher must be trained on the same verified historical days")
 
 
 def cohort_days(split, name):
@@ -168,22 +253,292 @@ def autocast(device):
     return torch.autocast("cuda", dtype=torch.bfloat16) if device.type == "cuda" else nullcontext()
 
 
-def train_batch(model, optimizer, trials, targets, prompt, micro_batch, device):
+@contextmanager
+def prefetch_iter(producer_fn, maxsize=2):
+    """Own an epoch's iterator until the consumer leaves the with block, including on break."""
+    def batches():
+        yield from producer_fn()
+
+    if maxsize <= 0:
+        with closing(batches()) as source:
+            yield source
+        return
+
+    queue = Queue(maxsize=maxsize)
+    stopped = Event()
+    end = object()
+    error = None
+
+    def put(item):
+        while not stopped.is_set():
+            try:
+                queue.put(item, timeout=0.05)
+                return
+            except Full:
+                continue
+
+    def produce():
+        nonlocal error
+        try:
+            with closing(batches()) as source:
+                for item in source:
+                    put(item)
+                    if stopped.is_set():
+                        break
+        except BaseException as exc:
+            error = exc
+        finally:
+            put(end)
+
+    def consume():
+        nonlocal error
+        while True:
+            item = queue.get()
+            if error is not None:
+                exc, error = error, None
+                raise exc
+            if item is end:
+                return
+            yield item
+
+    worker = Thread(target=produce, name="fettuccine-prefetch")
+    try:
+        worker.start()
+        with closing(consume()) as stream:
+            yield stream
+    finally:
+        stopped.set()
+        if worker.ident is not None:
+            worker.join()
+        while not queue.empty():
+            queue.get_nowait()
+    # A clean break can coincide with a producer failure before the next get().
+    if error is not None:
+        raise error
+
+
+def pin_for_training(tensor, device):
+    """Only CUDA training benefits from page-locked host storage."""
+    return tensor.pin_memory() if device.type == "cuda" else tensor
+
+
+FINITE_CHECK_EVERY = 50
+
+
+def clean_param_name(name: str) -> str:
+    """Strip any torch.compile OptimizedModule '_orig_mod' segments from parameter keys."""
+    if "_orig_mod" not in name:
+        return name
+    return ".".join(part for part in name.split(".") if part != "_orig_mod")
+
+
+def compile_for_training(model, *, backend=None):
+    """Compile neural U-Net adapter, Whisper encoder, and hook-free SDPA decoder while keeping clean state_dict keys."""
+    dynamo_cfg = getattr(torch, "_dynamo", None)
+    if dynamo_cfg is not None and hasattr(dynamo_cfg, "config"):
+        dynamo_cfg.config.cache_size_limit = max(int(getattr(dynamo_cfg.config, "cache_size_limit", 8)), 64)
+        if hasattr(dynamo_cfg.config, "recompile_limit"):
+            dynamo_cfg.config.recompile_limit = max(int(getattr(dynamo_cfg.config, "recompile_limit", 8)), 64)
+    raw = getattr(model, "_orig_mod", model)
+    kw = dict(dynamic=True) if backend is None else dict(backend=backend, dynamic=True)
+    if hasattr(raw, "compile_hot_modules"):
+        raw.compile_hot_modules(**kw)
+        return model
+    # Offline FettuccineWhisper pads every batch to static T=1500; compile adapter & encoder with dynamic=False.
+    enc_kw = dict(dynamic=False) if backend is None else dict(backend=backend, dynamic=False)
+    if hasattr(raw, "adapter"):
+        raw.__dict__["_compiled_adapter_fn"] = torch.compile(raw.adapter.forward, **enc_kw)
+    raw.whisper.model.encoder.compile(**enc_kw)
+    from .fettuccine_whisper import (
+        _forward_fast_whisper_decoder,
+        _forward_fast_whisper_encoder,
+        can_use_fast_whisper_decoder,
+        can_use_fast_whisper_encoder,
+    )
+
+    if can_use_fast_whisper_encoder(raw.whisper):
+        raw.__dict__["_compiled_fast_encoder"] = torch.compile(
+            partial(_forward_fast_whisper_encoder, raw.whisper.model.encoder), **enc_kw
+        )
+    if can_use_fast_whisper_decoder(raw.whisper):
+        raw.__dict__["_compiled_fast_decoder"] = torch.compile(
+            partial(_forward_fast_whisper_decoder, raw.whisper.model.decoder), **kw
+        )
+    return model
+
+
+def iter_length_bucketed_batches(items, batch_size: int, mult: int, bucket_rng, key_fn):
+    """Yield slices of batch_size; when mult > 0, sort mega-buckets of batch_size*mult by key_fn and shuffle batches."""
+    if mult <= 0:
+        batch = []
+        for item in items:
+            batch.append(item)
+            if len(batch) == batch_size:
+                yield batch
+                batch = []
+        if batch:
+            yield batch
+        return
+    mega_size = batch_size * mult
+    it = iter(items)
+    while True:
+        mega = list(islice(it, mega_size))
+        if not mega:
+            return
+        mega.sort(key=key_fn)
+        batches = [mega[i : i + batch_size] for i in range(0, len(mega), batch_size)]
+        if len(batches) > 1:
+            has_tail = len(batches[-1]) < batch_size
+            full = batches[:-1] if has_tail else batches
+            if len(full) > 1:
+                order = bucket_rng.permutation(len(full)).tolist()
+                full = [full[idx] for idx in order]
+            batches = [*full, batches[-1]] if has_tail else full
+        yield from batches
+
+
+def prepare_teacher_decoder_batches(targets, micro_batch: int, prompt, pad_id: int, max_positions: int, device):
+    """Pre-collate and pin [decoder_ids, labels] pairs per micro-batch on CPU worker thread."""
+    batches = []
+    for lo in range(0, len(targets), micro_batch):
+        ys = targets[lo : lo + micro_batch]
+        width = len(prompt) + max(map(len, ys)) - 1
+        if width > max_positions:
+            raise ValueError("Transcription exceeds Whisper decoder context")
+        ids, labels = [], []
+        for y in ys:
+            pad = width - (len(prompt) + len(y) - 1)
+            ids.append(list(prompt) + list(y[:-1]) + [pad_id] * pad)
+            labels.append([-100] * (len(prompt) - 1) + list(y) + [-100] * pad)
+        batches.append(pin_for_training(torch.tensor([ids, labels], dtype=torch.long, device="cpu"), device))
+    return batches
+
+
+def prepare_teacher_ctc_batches(ctc_targets, micro_batch: int, device):
+    """Pre-flatten and pin auxiliary CTC target tensors per micro-batch on CPU worker thread."""
+    if ctc_targets is None:
+        return None
+    batches = []
+    for lo in range(0, len(ctc_targets), micro_batch):
+        ys = ctc_targets[lo : lo + micro_batch]
+        flat = pin_for_training(
+            torch.tensor([v for y in ys for v in y], dtype=torch.long, device="cpu"), device
+        )
+        batches.append((flat, [len(y) for y in ys]))
+    return batches
+
+
+def train_batch(model, optimizer, trials, targets, prompt, micro_batch, device, *, day_ids=None, ctc_targets=None,
+                decoder_batches=None, ctc_batches=None, async_metrics: bool = False):
     """One effective batch; weight unequal microbatches by their actual target-token counts."""
     model.train()
     optimizer.zero_grad(set_to_none=True)
+    raw_model = getattr(model, "_orig_mod", model)
+    has_dict = hasattr(raw_model, "__dict__")
     total = sum(map(len, targets))
-    mean = 0.
+    losses = []
+    metric_rows = []
     for lo in range(0, len(trials), micro_batch):
         ys = targets[lo:lo + micro_batch]
-        xs = [x.to(device) for x in trials[lo:lo + micro_batch]]
+        xs = [x.to(device, non_blocking=True) for x in trials[lo:lo + micro_batch]]
+        mb_idx = lo // micro_batch
+        staged = None if decoder_batches is None else decoder_batches[mb_idx]
+        staged_ctc = None if ctc_batches is None else ctc_batches[mb_idx]
+        fraction = sum(map(len, ys)) / total
+        if has_dict:
+            raw_model.__dict__.pop("_last_loss_parts", None)
         with autocast(device):
-            loss = model.loss(xs, ys, prompt) * (sum(map(len, ys)) / total)
+            if day_ids is None and ctc_targets is None and staged is None and staged_ctc is None:
+                loss = model.loss(xs, ys, prompt) * fraction
+                loss_d = loss.detach()
+                ce_part, ctc_part = loss_d, loss_d.new_zeros(())
+            else:
+                extra_kw = {}
+                if staged is not None:
+                    extra_kw["staged_decoder"] = staged
+                if staged_ctc is not None:
+                    extra_kw["staged_ctc"] = staged_ctc
+                loss = model.loss(xs, ys, prompt, ce_fraction=fraction, ctc_fraction=len(ys) / len(trials),
+                                  ctc_targets=None if ctc_targets is None else ctc_targets[lo:lo + len(ys)],
+                                  day_ids=None if day_ids is None else day_ids[lo:lo + len(ys)],
+                                  **extra_kw)
+                loss_d = loss.detach()
+                parts = raw_model.__dict__.get("_last_loss_parts") if has_dict else None
+                if parts is not None:
+                    ce_part, ctc_part = parts[0].to(dtype=loss_d.dtype), parts[1].to(dtype=loss_d.dtype)
+                else:
+                    ce_part, ctc_part = loss_d, loss_d.new_zeros(())
         loss.backward()
-        mean += loss.detach().item()
-    torch.nn.utils.clip_grad_norm_((p for p in model.parameters() if p.requires_grad), 5., error_if_nonfinite=True)
+        losses.append(loss_d)
+        if async_metrics:
+            metric_rows.append(torch.stack((loss_d, ce_part, ctc_part)))
+    grad_norm = torch.nn.utils.clip_grad_norm_(
+        (p for p in model.parameters() if p.requires_grad), 5., error_if_nonfinite=not async_metrics
+    )
+    if async_metrics:
+        optimizer.step()
+        return torch.stack(metric_rows), grad_norm.detach()
+    mean = 0.
+    for value in torch.stack(losses).tolist():
+        mean += value
     optimizer.step()
     return mean
+
+
+def check_async_losses_finite(raw_outputs) -> None:
+    """Verify finiteness of a window of async (loss_vec, grad_norm) tuples in one combined host read."""
+    tuples = [item for item in raw_outputs if isinstance(item, tuple)]
+    if not tuples:
+        return
+    combined = torch.cat([
+        torch.stack([g.float() for _, g in tuples]),
+        *(losses.reshape(-1).float() for losses, _ in tuples),
+    ])
+    if not bool(torch.isfinite(combined).all().item()):
+        raise RuntimeError("The total norm of order 2.0 for gradients or step loss is non-finite")
+
+
+def resolve_async_loss_parts(raw_outputs) -> tuple[list[float], list[float], list[float]]:
+    """Transfer an epoch's async (loss, ce_loss, ctc_loss) & grad-norm tensors in one host sync."""
+    if not raw_outputs:
+        return [], [], []
+    tensor_entries = [i for i, item in enumerate(raw_outputs) if isinstance(item, tuple)]
+    if not tensor_entries:
+        vals = [float(item) for item in raw_outputs]
+        if not all(math.isfinite(v) for v in vals):
+            raise RuntimeError("Non-finite step loss encountered")
+        return vals, list(vals), [0.0] * len(vals)
+    grad_norms = torch.stack([raw_outputs[i][1].float() for i in tensor_entries])
+    if not bool(torch.isfinite(grad_norms).all().item()):
+        raise RuntimeError("The total norm of order 2.0 for gradients from `parameters` is non-finite")
+    step_tensors = [
+        t if t.ndim == 2 and t.size(1) == 3
+        else torch.stack((t.reshape(-1), t.reshape(-1), torch.zeros_like(t.reshape(-1))), dim=-1)
+        for t in (raw_outputs[i][0] for i in tensor_entries)
+    ]
+    counts = [int(t.size(0)) for t in step_tensors]
+    flat_vals = torch.cat([t.reshape(-1) for t in step_tensors]).cpu().tolist()
+    if not all(math.isfinite(v) for v in flat_vals):
+        raise RuntimeError("Non-finite microbatch loss encountered")
+    res_total, res_ce, res_ctc = {}, {}, {}
+    pos = 0
+    for idx, count in zip(tensor_entries, counts, strict=True):
+        tot = ce = ctc = 0.0
+        for _ in range(count):
+            tot += flat_vals[pos]
+            ce += flat_vals[pos + 1]
+            ctc += flat_vals[pos + 2]
+            pos += 3
+        res_total[idx], res_ce[idx], res_ctc[idx] = tot, ce, ctc
+    totals = [res_total[i] if i in res_total else float(item) for i, item in enumerate(raw_outputs)]
+    ces = [res_ce[i] if i in res_ce else float(item) for i, item in enumerate(raw_outputs)]
+    ctcs = [res_ctc[i] if i in res_ctc else 0.0 for i, item in enumerate(raw_outputs)]
+    return totals, ces, ctcs
+
+
+def resolve_async_losses(raw_outputs) -> list[float]:
+    """Transfer an epoch's async microbatch loss & grad-norm tensors in one host sync, preserving float sum order."""
+    return resolve_async_loss_parts(raw_outputs)[0]
 
 
 def tokenize(texts, tokenizer):
@@ -191,14 +546,24 @@ def tokenize(texts, tokenizer):
 
 
 def predictions(model, tokenizer, split, indices, micro_batch, device, max_tokens):
-    rows = []
-    for start in range(0, len(indices), micro_batch):
-        batch = indices[start:start + micro_batch]
+    if not indices:
+        return []
+    offsets = getattr(split, "offsets", None)
+    if offsets is not None and len(indices) > 1:
+        order = sorted(range(len(indices)), key=lambda pos: int(offsets[indices[pos] + 1] - offsets[indices[pos]]))
+    else:
+        order = list(range(len(indices)))
+    rows = [None] * len(indices)
+    for start in range(0, len(order), micro_batch):
+        pos_batch = order[start : start + micro_batch]
+        batch = [indices[p] for p in pos_batch]
+        options = dict(day_ids=split.days[batch].tolist()) if getattr(model, "day_input", None) is not None else {}
         with autocast(device):
-            decoded = model.greedy([split.spikes(i).to(device) for i in batch], tokenizer.prefix_tokens, max_tokens)
-        for i, result in zip(batch, decoded, strict=True):
-            rows.append(dict(trial_id=i, ref=split.reference(i), hyp=tokenizer.decode(result.tokens),
-                             day=int(split.days[i])))
+            decoded = model.greedy([split.spikes(i).to(device) for i in batch], tokenizer.prefix_tokens, max_tokens,
+                                   **options)
+        for p, i, result in zip(pos_batch, batch, decoded, strict=True):
+            rows[p] = dict(trial_id=i, ref=split.reference(i), hyp=tokenizer.decode(result.tokens),
+                           day=int(split.days[i]))
     return rows
 
 
@@ -241,16 +606,82 @@ def save_checkpoint(path, data):
     tmp.replace(path)
 
 
+def learned_parameters(model):
+    raw = getattr(model, "_orig_mod", model)
+    anchor = getattr(getattr(raw, "adapter", None), "project", None)
+    anchor_w = getattr(anchor, "weight", None)
+    cached = getattr(raw, "__dict__", {}).get("_learned_parameters_cache")
+    if cached is not None and cached[0] is anchor_w:
+        return dict(cached[1])
+    out = {}
+    for raw_name, p in raw.named_parameters():
+        n = clean_param_name(raw_name)
+        if n.startswith(("adapter.", "aux_ctc.", "day_input.")) or n.endswith((".a.weight", ".b.weight")):
+            out[n] = p
+    if hasattr(raw, "__dict__"):
+        raw.__dict__["_learned_parameters_cache"] = (anchor_w, tuple(out.items()))
+    return out
+
+
 def learned_state(model):
-    return {n: p.detach().cpu().clone() for n, p in model.named_parameters()
-            if n.startswith("adapter.") or n.endswith((".a.weight", ".b.weight"))}
+    return {n: p.detach().cpu().clone() for n, p in learned_parameters(model).items()}
 
 
 def restore(model, state):
-    expected = {n for n, _ in model.named_parameters() if n.startswith("adapter.") or n.endswith((".a.weight", ".b.weight"))}
-    if expected != set(state):
+    params = learned_parameters(model)
+    clean_state = {clean_param_name(k): v for k, v in state.items()}
+    if params.keys() != clean_state.keys():
         raise ValueError("Checkpoint adapter/LoRA keys do not match the backbone")
-    model.load_state_dict(state, strict=False)
+    for k, p in params.items():
+        if p.shape != clean_state[k].shape:
+            raise ValueError(
+                f"Checkpoint tensor shape mismatch for {k!r}: expected {tuple(p.shape)}, got {tuple(clean_state[k].shape)}"
+            )
+    with torch.no_grad():
+        for k, p in params.items():
+            p.copy_(clean_state[k])
+
+
+class TeacherEMA:
+    """Shadow only the learned parameters, including LoRA once it unfreezes."""
+
+    def __init__(self, model, decay):
+        if not 0 < decay < 1:
+            raise ValueError("EMA decay must be strictly between zero and one")
+        self.decay = decay
+        self.params = learned_parameters(model)
+        self.shadow = {k: p.detach().clone() for k, p in self.params.items()}
+
+    @torch.no_grad()
+    def update(self):
+        for k, p in self.params.items():
+            if p.requires_grad:
+                self.shadow[k].lerp_(p, 1 - self.decay)
+
+    @torch.no_grad()
+    def load_state_dict(self, state):
+        clean_state = {clean_param_name(k): v for k, v in state.items()}
+        if clean_state.keys() != self.shadow.keys():
+            raise ValueError("EMA checkpoint keys differ from teacher")
+        for k, value in clean_state.items():
+            if self.shadow[k].shape != value.shape:
+                raise ValueError(
+                    f"EMA tensor shape mismatch for {k!r}: expected {tuple(self.shadow[k].shape)}, got {tuple(value.shape)}"
+                )
+        for k, value in clean_state.items():
+            self.shadow[k].copy_(value)
+
+    @contextmanager
+    def evaluating(self):
+        with torch.no_grad():
+            raw = {k: p.detach().clone() for k, p in self.params.items()}
+            try:
+                for k, p in self.params.items():
+                    p.copy_(self.shadow[k])
+                yield
+            finally:
+                for k, p in self.params.items():
+                    p.copy_(raw[k])
 
 
 def read_run_info(directory: Path):
@@ -262,10 +693,48 @@ def read_run_info(directory: Path):
     return info
 
 
+def teacher_from_metadata(backbone, info):
+    options = dict(info.get("architecture", {}))
+    options.pop("ema_decay", None)
+    if "adapter_widths" in options:
+        options["widths"] = options.pop("adapter_widths")
+    return FettuccineWhisper(backbone, in_channels=int(info.get("in_channels", 512)), **options)
+
+
+def load_teacher(path, backbone_path, split, device, in_channels=512):
+    """Load a verified offline BEST for distillation, including a different-size teacher."""
+    path = Path(path)
+    checkpoint, digest = load_checkpoint(path)
+    trained = checkpoint.get("manifest") or {}
+    verify_training_days(trained, split)
+    run = read_run_info(path.parent) if (path.parent / "run.json").exists() else {}
+    info = {**run, **{k: checkpoint[k] for k in ("in_channels", "architecture") if k in checkpoint}}
+    if info.setdefault("in_channels", in_channels) != in_channels:
+        raise ValueError("Teacher and student cache channel counts differ")
+    own_backbone = path.parent / "backbone"
+    source = own_backbone if own_backbone.is_dir() else backbone_path
+    backbone = WhisperForConditionalGeneration.from_pretrained(source, local_files_only=True)
+    teacher = teacher_from_metadata(backbone, info)
+    restore(teacher, checkpoint["model"])
+    teacher.configure("zero_shot", "off")
+    return teacher.to(device).eval().requires_grad_(False), digest
+
+
+def load_tokenizer(source):
+    """Read locally saved Whisper control tokens across Transformers 4 and 5."""
+    options = {}
+    config = Path(source) / "tokenizer_config.json"
+    if transformers_version.startswith("4.") and config.is_file():
+        extra = json.loads(config.read_text()).get("extra_special_tokens")
+        if isinstance(extra, list):
+            options.update(extra_special_tokens={}, additional_special_tokens=extra)
+    return WhisperTokenizerFast.from_pretrained(source, local_files_only=True, **options)
+
+
 def load_model(directory: Path):
     info = read_run_info(directory)
     backbone = WhisperForConditionalGeneration.from_pretrained(directory / "backbone", local_files_only=True)
-    tokenizer = WhisperTokenizerFast.from_pretrained(directory / "backbone", local_files_only=True)
-    model = FettuccineWhisper(backbone, in_channels=int(info["in_channels"]))
+    tokenizer = load_tokenizer(directory / "backbone")
+    model = teacher_from_metadata(backbone, info)
     model.dataset = info["dataset"]
     return model, tokenizer

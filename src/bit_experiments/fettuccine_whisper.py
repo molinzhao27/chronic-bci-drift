@@ -7,7 +7,11 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.optim import optimizer as _optim_mod
 from transformers import WhisperForConditionalGeneration
+from transformers.modeling_outputs import BaseModelOutput
+
+GREEDY_CUDA_SYNC_EVERY = 4
 
 
 FINETUNES = ("fettuccine_finetune", "fettuccine_seq_finetune", "prev_session_zero_shot")
@@ -22,6 +26,30 @@ AUTO_AUGMENT = tuple(
 )
 CONDITIONS = (*FINETUNES, "zero_shot", "lora_only", *INPUT_ARMS, *LATENT_ARMS)
 WIDTHS = (512, 256, 128, 64)
+
+
+DATASET_PRESETS = {
+    "t15": dict(lora_dropout=.25, weight_decay=.1, lr_min=1e-5, channel_gain_sd=.4,
+                max_channel_masks=10, max_masked_channels=16, max_time_masks=10,
+                jitter_steps=30, white_noise_sd=.5),
+    "t12": dict(lora_dropout=.15, weight_decay=.05, lr_min=1e-7, channel_gain_sd=.501,
+                max_channel_masks=11, max_masked_channels=8, max_time_masks=11,
+                jitter_steps=16, white_noise_sd=.594),
+}
+
+
+def dataset_preset(name):
+    """A fresh copy of the offline Whisper Tables 8 and 11 participant settings."""
+    return DATASET_PRESETS[name].copy()
+
+
+def word_augmentation_module():
+    try:
+        from . import word_augmentations
+    except ImportError as exc:
+        raise RuntimeError("Word augmentation and day alignment require "
+                           "bit_experiments.word_augmentations") from exc
+    return word_augmentations
 
 
 def array_electrode_groups(in_channels: int) -> torch.Tensor:
@@ -93,13 +121,13 @@ class NeuralAdapter(nn.Module):
 
 
 class LoRAProjection(nn.Module):
-    def __init__(self, base):
+    def __init__(self, base, rank=8, dropout=.25):
         super().__init__()
         self.base = base
-        self.a = nn.Linear(base.in_features, 8, bias=False)
-        self.b = nn.Linear(8, base.out_features, bias=False)
+        self.a = nn.Linear(base.in_features, rank, bias=False)
+        self.b = nn.Linear(rank, base.out_features, bias=False)
         nn.init.zeros_(self.b.weight)
-        self.dropout = nn.Dropout(0.25)
+        self.dropout = nn.Dropout(dropout)
 
     def forward(self, x):
         return self.base(x) + self.b(self.a(self.dropout(x)))  # alpha / rank = 1
@@ -180,8 +208,8 @@ class InputRecalibration(nn.Module):
         self.delta_gain.copy_(gain - 1)
         self.bias.copy_(ref_mean - gain * (alpha * mean + (1 - alpha) * ref_mean))
 
-    def rotations(self):
-        a = self.skew_raw.float()
+    def rotations(self, dtype: torch.dtype = torch.float32):
+        a = self.skew_raw.to(dtype)
         # Use 0.5*(a - a^T) so generator entries move at 1x nominal LR (matching affine delta_weight).
         q = torch.linalg.matrix_exp(0.5 * (a - a.mT))
         # Correct fp32 scaling-and-squaring roundoff on the orthogonal manifold.
@@ -209,25 +237,26 @@ class InputRecalibration(nn.Module):
         return int(dof)
 
     def forward(self, x):
+        dt = torch.float64 if x.dtype == torch.float64 else torch.float32
         with torch.autocast(x.device.type, enabled=False):
-            y = x.float()
+            y = x.to(dt)
             if hasattr(self, "delta_gain"):
-                y = (1 + self.delta_gain.float()) * y + self.bias.float()
+                y = (1 + self.delta_gain.to(dt)) * y + self.bias.to(dt)
             if hasattr(self, "order"):
                 groups = y.index_select(-1, self.order).unflatten(-1, (self.n_blocks, self.block_dim))
                 if hasattr(self, "block_delta"):
-                    groups = groups + torch.einsum("...bi,bji->...bj", groups, self.block_delta.float())
+                    groups = groups + torch.einsum("...bi,bji->...bj", groups, self.block_delta.to(dt))
                 else:
-                    groups = torch.einsum("...bi,bji->...bj", groups, self.rotations())
+                    groups = torch.einsum("...bi,bji->...bj", groups, self.rotations(dt))
                 y = groups.flatten(-2).index_select(-1, self.inverse)
                 if hasattr(self, "block_delta"):
-                    y = y + self.bias.float()
+                    y = y + self.bias.to(dt)
             elif hasattr(self, "skew_raw"):
-                y = F.linear(y, self.rotations())
+                y = F.linear(y, self.rotations(dt))
             elif hasattr(self, "delta_weight"):
-                y = y + F.linear(y, self.delta_weight.float(), self.bias.float())
+                y = y + F.linear(y, self.delta_weight.to(dt), self.bias.to(dt))
             elif hasattr(self, "u"):
-                y = y + F.linear(y @ (self.v0.float() + self.delta_v.float()), self.u.float(), self.bias.float())
+                y = y + F.linear(y @ (self.v0.to(dt) + self.delta_v.to(dt)), self.u.to(dt), self.bias.to(dt))
             return y
 
 
@@ -244,8 +273,8 @@ class LatentRecalibration(nn.Module):
                 self.delta_gain = nn.Parameter(torch.zeros(d_model))
                 self.bias = nn.Parameter(torch.zeros(d_model))
 
-    def rotation(self):
-        a = self.skew_raw.float()
+    def rotation(self, dtype: torch.dtype = torch.float32):
+        a = self.skew_raw.to(dtype)
         q = torch.linalg.matrix_exp(0.5 * (a - a.mT))
         identity = torch.eye(q.shape[-1], device=q.device, dtype=q.dtype)
         for _ in range(2):
@@ -255,11 +284,12 @@ class LatentRecalibration(nn.Module):
     def forward(self, z):
         if not self.active:
             return z
+        dt = torch.float64 if z.dtype == torch.float64 else torch.float32
         with torch.autocast(z.device.type, enabled=False):
-            y = z.float()
+            y = z.to(dt)
             if hasattr(self, "delta_gain"):
-                y = (1 + self.delta_gain.float()) * y + self.bias.float()
-            return F.linear(y, self.rotation())
+                y = (1 + self.delta_gain.to(dt)) * y + self.bias.to(dt)
+            return F.linear(y, self.rotation(dt))
 
 
 class FettuccineTable11Augment(nn.Module):
@@ -368,9 +398,164 @@ class Decode:
     complete: bool
 
 
+def _effective_attn_dtype(x: torch.Tensor) -> torch.dtype:
+    if torch.is_autocast_enabled(x.device.type):
+        return torch.get_autocast_dtype(x.device.type)
+    return x.dtype
+
+
+def can_use_fast_whisper_encoder(whisper: nn.Module) -> bool:
+    """True when WhisperEncoder uses standard hook-free bidirectional SDPA blocks with zero LayerDrop."""
+    if getattr(whisper.config, "_attn_implementation", "sdpa") != "sdpa":
+        return False
+    enc = getattr(getattr(whisper, "model", None), "encoder", None)
+    if enc is None or enc._forward_hooks or enc._forward_pre_hooks:
+        return False
+    if enc.training and float(getattr(enc, "layerdrop", 0.0)) > 0.0:
+        return False
+    return all(
+        hasattr(layer, "self_attn")
+        and hasattr(layer, "fc1")
+        and not layer._forward_hooks
+        and not layer._forward_pre_hooks
+        and not layer.self_attn._forward_hooks
+        and not layer.self_attn._forward_pre_hooks
+        for layer in enc.layers
+    )
+
+
+def _forward_fast_whisper_encoder(encoder: nn.Module, neural: torch.Tensor) -> torch.Tensor:
+    """Hook-free static-T bidirectional SDPA WhisperEncoder stack (is_causal=False, attn_mask=None)."""
+    x = F.gelu(encoder.conv1(neural.transpose(1, 2)))
+    x = F.gelu(encoder.conv2(x)).transpose(1, 2)
+    pos = encoder.embed_positions.weight[: x.size(1)].to(device=x.device, dtype=x.dtype)
+    x = F.dropout(x + pos, p=float(encoder.dropout), training=encoder.training)
+    for layer in encoder.layers:
+        residual = x
+        h = layer.self_attn_layer_norm(x)
+        a = layer.self_attn
+        bsz, seq_len, embed_dim = h.shape
+        q = (a.q_proj(h) * a.scaling).view(bsz, seq_len, a.num_heads, a.head_dim).transpose(1, 2).contiguous()
+        k = a.k_proj(h).view(bsz, seq_len, a.num_heads, a.head_dim).transpose(1, 2).contiguous()
+        v = a.v_proj(h).view(bsz, seq_len, a.num_heads, a.head_dim).transpose(1, 2).contiguous()
+        dp = float(a.dropout) if a.training else 0.0
+        ao = F.scaled_dot_product_attention(q, k, v, attn_mask=None, dropout_p=dp, is_causal=False, scale=1.0)
+        ao = a.out_proj(ao.transpose(1, 2).reshape(bsz, seq_len, embed_dim))
+        x = residual + F.dropout(ao, p=float(layer.dropout), training=layer.training)
+        residual = x
+        h = layer.activation_fn(layer.fc1(layer.final_layer_norm(x)))
+        h = F.dropout(h, p=float(layer.activation_dropout), training=layer.training)
+        h = F.dropout(layer.fc2(h), p=float(layer.dropout), training=layer.training)
+        x = residual + h
+        if x.dtype == torch.float16:
+            clamp_value = torch.finfo(x.dtype).max - 1000
+            x = torch.clamp(x, min=-clamp_value, max=clamp_value)
+    return encoder.layer_norm(x)
+
+
+def can_use_fast_whisper_decoder(whisper: nn.Module) -> bool:
+    """True when WhisperDecoder uses standard hook-free SDPA blocks with zero LayerDrop."""
+    if getattr(whisper.config, "_attn_implementation", "sdpa") != "sdpa":
+        return False
+    if whisper._forward_hooks or whisper._forward_pre_hooks:
+        return False
+    w_model = getattr(whisper, "model", None)
+    if w_model is None or w_model._forward_hooks or w_model._forward_pre_hooks:
+        return False
+    dec = getattr(w_model, "decoder", None)
+    if dec is None or dec._forward_hooks or dec._forward_pre_hooks:
+        return False
+    if dec.training and float(getattr(dec, "layerdrop", 0.0)) > 0.0:
+        return False
+    return all(
+        hasattr(layer, "self_attn")
+        and hasattr(layer, "encoder_attn")
+        and hasattr(layer, "fc1")
+        and not layer._forward_hooks
+        and not layer._forward_pre_hooks
+        and not layer.self_attn._forward_hooks
+        and not layer.self_attn._forward_pre_hooks
+        and not layer.encoder_attn._forward_hooks
+        and not layer.encoder_attn._forward_pre_hooks
+        for layer in dec.layers
+    )
+
+
+def _forward_fast_whisper_decoder(
+    decoder: nn.Module,
+    input_ids: torch.Tensor,
+    encoder_hidden_states: torch.Tensor,
+    encoder_attention_mask: torch.Tensor | None = None,
+) -> torch.Tensor:
+    """Hook-free SDPA teacher-forced WhisperDecoder stack (use_cache=False)."""
+    bsz, tgt_len = input_ids.shape
+    src_len = encoder_hidden_states.size(1)
+    inputs_embeds = decoder.embed_tokens(input_ids)
+    pos = decoder.embed_positions.weight[:tgt_len].to(device=inputs_embeds.device, dtype=inputs_embeds.dtype)
+    x = F.dropout(inputs_embeds + pos, p=float(decoder.dropout), training=decoder.training)
+    cross_mask = None
+    if encoder_attention_mask is not None:
+        target_dtype = _effective_attn_dtype(x)
+        cross_mask = encoder_attention_mask.to(device=x.device)
+        if cross_mask.dtype != target_dtype:
+            cross_mask = torch.where(
+                cross_mask < 0,
+                torch.full_like(cross_mask, torch.finfo(target_dtype).min, dtype=target_dtype),
+                torch.zeros_like(cross_mask, dtype=target_dtype),
+            )
+    for layer in decoder.layers:
+        residual = x
+        h = layer.self_attn_layer_norm(x)
+        sa = layer.self_attn
+        embed_dim = h.size(-1)
+        q = (sa.q_proj(h) * sa.scaling).view(bsz, tgt_len, sa.num_heads, sa.head_dim).transpose(1, 2).contiguous()
+        k = sa.k_proj(h).view(bsz, tgt_len, sa.num_heads, sa.head_dim).transpose(1, 2).contiguous()
+        v = sa.v_proj(h).view(bsz, tgt_len, sa.num_heads, sa.head_dim).transpose(1, 2).contiguous()
+        dp_sa = float(sa.dropout) if sa.training else 0.0
+        ao = F.scaled_dot_product_attention(q, k, v, attn_mask=None, dropout_p=dp_sa, is_causal=True, scale=1.0)
+        ao = sa.out_proj(ao.transpose(1, 2).reshape(bsz, tgt_len, embed_dim))
+        x = residual + F.dropout(ao, p=float(layer.dropout), training=layer.training)
+
+        residual = x
+        h = layer.encoder_attn_layer_norm(x)
+        ca = layer.encoder_attn
+        q = (ca.q_proj(h) * ca.scaling).view(bsz, tgt_len, ca.num_heads, ca.head_dim).transpose(1, 2).contiguous()
+        k = ca.k_proj(encoder_hidden_states).view(bsz, src_len, ca.num_heads, ca.head_dim).transpose(1, 2).contiguous()
+        v = ca.v_proj(encoder_hidden_states).view(bsz, src_len, ca.num_heads, ca.head_dim).transpose(1, 2).contiguous()
+        dp_ca = float(ca.dropout) if ca.training else 0.0
+        ao = F.scaled_dot_product_attention(q, k, v, attn_mask=cross_mask, dropout_p=dp_ca, is_causal=False, scale=1.0)
+        ao = ca.out_proj(ao.transpose(1, 2).reshape(bsz, tgt_len, embed_dim))
+        x = residual + F.dropout(ao, p=float(layer.dropout), training=layer.training)
+
+        residual = x
+        h = layer.activation_fn(layer.fc1(layer.final_layer_norm(x)))
+        h = F.dropout(h, p=float(layer.activation_dropout), training=layer.training)
+        h = F.dropout(layer.fc2(h), p=float(layer.dropout), training=layer.training)
+        x = residual + h
+    return decoder.layer_norm(x)
+
+
 class FettuccineWhisper(nn.Module):
-    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS, *, adapt_augment="auto", in_channels=512):
+    def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS, *, adapt_augment="auto",
+                 in_channels=512, lora_rank=8, lora_dropout=None, label_smoothing=0.,
+                 aux_ctc_type="char28", aux_ctc_weight=0., day_input_mode="none", day_ids=None,
+                 day_identity_dropout=0., dataset_preset="t15", augment_options=None):
         super().__init__()
+        defaults = DATASET_PRESETS[dataset_preset]
+        if lora_dropout is None:
+            lora_dropout = defaults["lora_dropout"]
+        if not widths or min(widths) < 1 or lora_rank < 1 or not 0 <= lora_dropout <= 1:
+            raise ValueError("Invalid adapter widths, LoRA rank or dropout")
+        if not 0 <= label_smoothing <= 1 or not 0 <= aux_ctc_weight < math.inf:
+            raise ValueError("Invalid label smoothing or auxiliary CTC weight")
+        if aux_ctc_type not in ("char28", "phoneme41"):
+            raise ValueError("Unknown auxiliary CTC vocabulary")
+        if day_input_mode not in ("none", "ortho", "shift_scale_ortho") or not 0 <= day_identity_dropout <= 1:
+            raise ValueError("Invalid day alignment mode or identity dropout")
+        if day_identity_dropout and day_input_mode == "none":
+            raise ValueError("Day identity dropout requires day alignment")
+        self.label_smoothing = label_smoothing
+        self.aux_ctc_weight = aux_ctc_weight
         self.in_channels = in_channels
         self.whisper = backbone.requires_grad_(False)
         encoder = self.whisper.model.encoder
@@ -382,13 +567,28 @@ class FettuccineWhisper(nn.Module):
             setattr(encoder, name, pointwise.requires_grad_(False))
         for layer in encoder.layers:
             for name in ("q_proj", "k_proj", "v_proj", "out_proj"):
-                setattr(layer.self_attn, name, LoRAProjection(getattr(layer.self_attn, name)))
+                setattr(layer.self_attn, name, LoRAProjection(getattr(layer.self_attn, name), lora_rank, lora_dropout))
         self.adapter = NeuralAdapter(backbone.config.d_model, widths, in_channels)
-        self.augment = FettuccineTable11Augment()
+        self.aux_ctc = (nn.Linear(backbone.config.d_model, 28 if aux_ctc_type == "char28" else 41)
+                        if aux_ctc_weight else None)
+        self.day_input = None
+        if day_input_mode != "none":
+            self.day_input = word_augmentation_module().DayInputAlignment(
+                in_channels, day_ids=day_ids, mode=day_input_mode, identity_dropout=day_identity_dropout)
+        aug = {k: v for k, v in defaults.items() if k not in ("lora_dropout", "weight_decay", "lr_min")}
+        self.augment = FettuccineTable11Augment(**(aug | (augment_options or {})))
         self.adapt_augment = "auto"
         self.configure("fettuccine_finetune", adapt_augment)
 
+    def _invalidate_learned_parameters_cache(self):
+        self.__dict__.pop("_learned_parameters_cache", None)
+
+    def _apply(self, fn, recurse=True):
+        self._invalidate_learned_parameters_cache()
+        return super()._apply(fn, recurse=recurse)
+
     def set_lora(self, enabled):
+        self._invalidate_learned_parameters_cache()
         for layer in self.whisper.model.encoder.layers:
             for projection in layer.self_attn.children():
                 if isinstance(projection, LoRAProjection):
@@ -396,6 +596,7 @@ class FettuccineWhisper(nn.Module):
                     projection.b.requires_grad_(enabled)
 
     def configure(self, condition, adapt_augment=None, shuffle_seed=42):
+        self._invalidate_learned_parameters_cache()
         if adapt_augment is None:
             adapt_augment = self.adapt_augment
         if adapt_augment not in ("auto", "on", "off"):
@@ -415,6 +616,10 @@ class FettuccineWhisper(nn.Module):
         self.latent_adapter = LatentRecalibration(condition, self.whisper.config.d_model).to(dev)
         finetune = condition in FINETUNES
         self.adapter.requires_grad_(finetune)
+        if self.aux_ctc is not None:
+            self.aux_ctc.requires_grad_(finetune)
+        if self.day_input is not None:
+            self.day_input.requires_grad_(finetune)
         self.set_lora(finetune or condition == "lora_only")
         self.train(self.training)
 
@@ -429,7 +634,7 @@ class FettuccineWhisper(nn.Module):
         self.augment.train(mode and augment)
         return self
 
-    def encode(self, trials):
+    def adapter_features(self, trials, day_ids=None):
         encoder = self.whisper.model.encoder
         capacity = encoder.embed_positions.num_embeddings
         # The released model zero-pads at the neural input, before GroupNorm. This
@@ -443,7 +648,13 @@ class FettuccineWhisper(nn.Module):
         # Apply input recalibration unconditionally BEFORE Table-11 augmentation/smoothing
         # so zero-masked time/channel regions stay exact 0 and edge smoothing matches across all arms.
         raw = self.pre_adapter(raw).masked_fill(pad, -100.)
-        raw = self.augment(raw).masked_fill(pad, 0)
+        if self.day_input is not None and day_ids is not None:
+            raw = self.day_input(raw, day_ids).masked_fill(pad, -100.)
+        raw = self.augment(raw).masked_fill(pad, 0).to(dtype=self.adapter.project.weight.dtype)
+        adapter_fn = self.__dict__.get("_compiled_adapter_fn") or self.adapter
+        if raw.size(1) <= capacity:
+            padded = raw if raw.size(1) == capacity else F.pad(raw, (0, 0, 0, capacity - raw.size(1)))
+            return adapter_fn(padded)
         windows = []
         for row, trial in zip(raw, trials, strict=True):
             h = row[:len(trial)].T
@@ -452,52 +663,152 @@ class FettuccineWhisper(nn.Module):
                 # overlength trials are compressed to fit the positional table.
                 h = F.adaptive_avg_pool1d(h, capacity)
             windows.append(F.pad(h, (0, capacity - h.size(-1))).T)
-        neural = self.latent_adapter(self.adapter(torch.stack(windows)))
+        return adapter_fn(torch.stack(windows))
+
+    def encode_features(self, features):
+        encoder = self.whisper.model.encoder
+        neural = self.latent_adapter(features).to(dtype=encoder.conv1.weight.dtype)
+        if can_use_fast_whisper_encoder(self.whisper) and neural.size(1) == encoder.embed_positions.weight.size(0):
+            compiled_enc = self.__dict__.get("_compiled_fast_encoder")
+            hidden = compiled_enc(neural) if compiled_enc is not None else _forward_fast_whisper_encoder(encoder, neural)
+            return BaseModelOutput(last_hidden_state=hidden)
         return encoder(input_features=neural.transpose(1, 2), return_dict=True)
 
-    def forward(self, trials, decoder_input_ids):
+    def encode(self, trials, day_ids=None):
+        return self.encode_features(self.adapter_features(trials, day_ids))
+
+    def _decoder_hidden(self, encoder_outputs, decoder_input_ids):
+        if can_use_fast_whisper_decoder(self.whisper):
+            compiled_dec = self.__dict__.get("_compiled_fast_decoder")
+            enc_hidden = encoder_outputs.last_hidden_state
+            if compiled_dec is not None:
+                return compiled_dec(decoder_input_ids, enc_hidden, None)
+            return _forward_fast_whisper_decoder(self.whisper.model.decoder, decoder_input_ids, enc_hidden, None)
+        return self.whisper.model.decoder(
+            input_ids=decoder_input_ids,
+            encoder_hidden_states=encoder_outputs.last_hidden_state,
+            use_cache=False,
+        ).last_hidden_state
+
+    def forward(self, trials, decoder_input_ids, day_ids=None):
         """Teacher-forced logits given unpadded 50 Hz neural trials and decoder inputs."""
-        return self.whisper(encoder_outputs=self.encode(trials), decoder_input_ids=decoder_input_ids,
+        context = self.encode(trials) if day_ids is None else self.encode(trials, day_ids)
+        return self.whisper(encoder_outputs=context, decoder_input_ids=decoder_input_ids,
                             use_cache=False).logits
 
-    def loss(self, trials, targets, prompt):
+    def loss(self, trials, targets, prompt, *, day_ids=None, ctc_targets=None, ce_fraction=1., ctc_fraction=1.,
+             staged_decoder=None, staged_ctc=None):
         """Targets contain lexical tokens and EOS. Teacher forcing never scores the prompt."""
         cfg = self.whisper.config
-        inputs = [list(prompt) + list(y[:-1]) for y in targets]
-        labels = [[-100] * (len(prompt) - 1) + list(y) for y in targets]
-        length = max(map(len, inputs))
-        if length > cfg.max_target_positions:
-            raise ValueError("Transcription exceeds Whisper decoder context")
-        def tensor(rows, fill):
-            return torch.tensor([row + [fill] * (length - len(row)) for row in rows], device=trials[0].device)
-        logits = self(trials, tensor(inputs, cfg.pad_token_id))
-        return F.cross_entropy(logits.float().flatten(0, 1), tensor(labels, -100).flatten())
+        dev = trials[0].device
+        if staged_decoder is not None:
+            decoder_ids, labels_t = staged_decoder.to(dev, non_blocking=True).unbind(0)
+        else:
+            inputs = [list(prompt) + list(y[:-1]) for y in targets]
+            labels = [[-100] * (len(prompt) - 1) + list(y) for y in targets]
+            length = max(map(len, inputs))
+            if length > cfg.max_target_positions:
+                raise ValueError("Transcription exceeds Whisper decoder context")
+            pad_id = cfg.pad_token_id
+            pair = torch.tensor(
+                [[row + [pad_id] * (length - len(row)) for row in inputs],
+                 [row + [-100] * (length - len(row)) for row in labels]],
+                dtype=torch.long,
+            ).to(dev)
+            decoder_ids, labels_t = pair.unbind(0)
+        features = self.adapter_features(trials, day_ids)
+        context = self.encode_features(features)
+        ce_dtype = torch.float64 if context.last_hidden_state.dtype == torch.float64 else torch.float32
+        if self.whisper._forward_hooks or self.whisper._forward_pre_hooks:
+            logits = self.whisper(encoder_outputs=context, decoder_input_ids=decoder_ids, use_cache=False).logits
+            ce = F.cross_entropy(logits.to(ce_dtype).flatten(0, 1), labels_t.flatten(),
+                                 label_smoothing=self.label_smoothing)
+        else:
+            dec_hidden = self._decoder_hidden(context, decoder_ids)
+            valid = labels_t.ne(-100)
+            valid_logits = self.whisper.proj_out(dec_hidden[valid]).to(ce_dtype)
+            valid_labels = labels_t[valid]
+            if self.label_smoothing == 0.:
+                per_tok = F.cross_entropy(valid_logits, valid_labels, reduction="none")
+                full_tok = per_tok.new_zeros(labels_t.numel())
+                full_tok[valid.reshape(-1)] = per_tok
+                ce = full_tok.sum() / valid.sum().clamp_min(1)
+            else:
+                ce = F.cross_entropy(valid_logits, valid_labels, label_smoothing=self.label_smoothing)
+        if ctc_targets is None:
+            ce_scaled = ce if ce_fraction == 1. else ce * ce_fraction
+            self.__dict__["_last_loss_parts"] = (ce_scaled.detach(), ce.detach().new_zeros(()))
+            return ce_scaled
+        # GroupNorm sees the padded windows. CTC only sees real (possibly compressed) bins.
+        frames = [min(len(x), features.size(1)) for x in trials]
+        if staged_ctc is not None:
+            flat_cpu, target_lengths = (staged_ctc if isinstance(staged_ctc, tuple)
+                                        else (staged_ctc, list(map(len, ctc_targets))))
+            flat = flat_cpu.to(features.device, non_blocking=True)
+        else:
+            flat = torch.tensor([v for y in ctc_targets for v in y], device=features.device, dtype=torch.long)
+            target_lengths = list(map(len, ctc_targets))
+        logp = self.aux_ctc(features).to(ce_dtype).log_softmax(-1).transpose(0, 1)
+        ctc = F.ctc_loss(logp, flat, frames, target_lengths, blank=0, zero_infinity=True)
+        ce_scaled = ce * ce_fraction
+        ctc_scaled = ctc * ctc_fraction
+        self.__dict__["_last_loss_parts"] = (ce_scaled.detach(), ctc_scaled.detach())
+        return ce_scaled + self.aux_ctc_weight * ctc_scaled
 
     @torch.no_grad()
-    def greedy(self, trials, prompt, max_tokens):
+    def greedy(self, trials, prompt, max_tokens, day_ids=None):
         """English no-timestamps greedy decoding. Confidence averages raw lexical-token log P."""
+        if not trials:
+            return []
         self.eval()
         cfg = self.whisper.generation_config
         eos = self.whisper.config.eos_token_id
-        context = self.encode(trials)
+        context = self.encode(trials) if day_ids is None else self.encode(trials, day_ids)
         ids = torch.tensor(prompt, device=trials[0].device).expand(len(trials), -1)
         finished = torch.zeros(len(trials), dtype=torch.bool, device=ids.device)
+        suppress_t = torch.tensor(cfg.suppress_tokens, dtype=torch.long, device=ids.device) if cfg.suppress_tokens else None
+        begin_t = (torch.tensor(cfg.begin_suppress_tokens, dtype=torch.long, device=ids.device)
+                   if cfg.begin_suppress_tokens else None)
+        use_direct_dec = (
+            not self.whisper._forward_hooks
+            and not self.whisper._forward_pre_hooks
+            and not self.whisper.model._forward_hooks
+            and not self.whisper.model._forward_pre_hooks
+        )
+        max_steps = min(max_tokens, self.whisper.config.max_target_positions - len(prompt) + 1)
+        if max_steps <= 0:
+            return [Decode([], -math.inf, False) for _ in trials]
+        sync_every = GREEDY_CUDA_SYNC_EVERY if ids.device.type == "cuda" else 1
         steps, scores, cache = [], [], None
-        for step in range(min(max_tokens, self.whisper.config.max_target_positions - len(prompt) + 1)):
-            out = self.whisper(encoder_outputs=context, decoder_input_ids=ids, past_key_values=cache, use_cache=True)
-            logits = out.logits[:, -1].float()
+        for step in range(max_steps):
+            if use_direct_dec:
+                dec_out = self.whisper.model.decoder(
+                    input_ids=ids,
+                    encoder_hidden_states=context.last_hidden_state,
+                    past_key_values=cache,
+                    use_cache=True,
+                    return_dict=True,
+                )
+                logits = self.whisper.proj_out(dec_out.last_hidden_state[:, -1:])[:, 0].float()
+                next_cache = dec_out.past_key_values
+            else:
+                out = self.whisper(encoder_outputs=context, decoder_input_ids=ids, past_key_values=cache, use_cache=True)
+                logits = out.logits[:, -1].float()
+                next_cache = out.past_key_values
             lp = logits.log_softmax(-1)
             logits[:, eos + 1:] = -torch.inf  # all English Whisper control/timestamp IDs follow EOT
-            logits[:, cfg.suppress_tokens or []] = -torch.inf
-            if step == 0:
-                logits[:, cfg.begin_suppress_tokens or []] = -torch.inf
+            if suppress_t is not None:
+                logits[:, suppress_t] = -torch.inf
+            if step == 0 and begin_t is not None:
+                logits[:, begin_t] = -torch.inf
             ids = logits.argmax(-1, keepdim=True)
             steps.append(ids[:, 0])
             scores.append(lp.gather(1, ids)[:, 0])
             finished |= ids[:, 0].eq(eos)
-            if finished.all():
-                break
-            cache = out.past_key_values
+            if (step + 1) % sync_every == 0 or step + 1 == max_steps:
+                if finished.all():
+                    break
+            cache = next_cache
         results = []
         for tokens, logps in zip(torch.stack(steps, 1).tolist(), torch.stack(scores, 1).tolist(), strict=True):
             complete = eos in tokens
@@ -506,21 +817,93 @@ class FettuccineWhisper(nn.Module):
         return results
 
 
-class AdamWTwoStage(torch.optim.AdamW):
-    """One AdamW state and one shared LR. Epochs are zero-based, cosine endpoints inclusive."""
+def _cuda_fused_adamw_supported(params: list[torch.Tensor]) -> bool:
+    if not params or not all(
+        p.device.type == "cuda" and p.is_floating_point() and not p.is_complex() for p in params
+    ):
+        return False
+    get_devs = getattr(_optim_mod, "_get_fused_kernels_supported_devices", None)
+    if callable(get_devs) and "cuda" not in get_devs():
+        return False
+    return True
 
-    def __init__(self, model, epochs, lora_start_epoch=35):
-        super().__init__(model.parameters(), lr=1e-3, weight_decay=0.1)
+
+class AdamWTwoStage(torch.optim.AdamW):
+    """Legacy shared two-stage LR, or separate warmup/cosine curves from each group's activation."""
+
+    def __init__(self, model, epochs, lora_start_epoch=35, *, lr_adapter=None, lr_lora=None,
+                 lr_min=1e-5, warmup_epochs=0, weight_decay=.1, fused: bool | None = None):
+        if lr_min < 0 or not math.isfinite(lr_min) or not 0 <= weight_decay < math.inf or warmup_epochs < 0:
+            raise ValueError("Invalid minimum LR, warmup or weight decay")
+        self.group_rates = lr_adapter is not None or lr_lora is not None or warmup_epochs > 0
+        self.schedule_floor = lr_min
+        self.adapter_peak = 1e-3 if lr_adapter is None else lr_adapter
+        self.lora_peak = 8e-4 if lr_lora is None else lr_lora
+        self.group_warmup = warmup_epochs
+        all_params = list(model.parameters())
+        if fused is None:
+            use_fused = True if _cuda_fused_adamw_supported(all_params) else None
+        else:
+            use_fused = True if fused else None
+        params = all_params
+        if self.group_rates:
+            if any(not (0 < rate < math.inf and lr_min <= rate) for rate in (self.adapter_peak, self.lora_peak)):
+                raise ValueError("Group learning rates must be positive and at least --lr-min")
+            adapter, lora = [], []
+            for name, param in model.named_parameters():
+                (lora if name.endswith((".a.weight", ".b.weight")) else adapter).append(param)
+            params = [dict(params=adapter), dict(params=lora)]
+        super().__init__(params, lr=1e-3, weight_decay=weight_decay, fused=use_fused)
         self.model = model
         self.epochs = epochs
         self.start = lora_start_epoch
         self.set_epoch(0)
 
+    def load_state_dict(self, state_dict):
+        target_fused = self.defaults.get("fused")
+        adapted = dict(state_dict)
+        adapted["param_groups"] = [
+            {**pg, "fused": target_fused} for pg in state_dict["param_groups"]
+        ]
+        super().load_state_dict(adapted)
+        for group in self.param_groups:
+            group["fused"] = target_fused
+            for p in group["params"]:
+                st = self.state.get(p)
+                if not st:
+                    continue
+                for k, val in list(st.items()):
+                    if k != "step" and torch.is_tensor(val):
+                        st[k] = val.clone()
+                if "step" in st:
+                    use_dev = bool(target_fused or group.get("capturable"))
+                    step_dev = p.device if use_dev else torch.device("cpu")
+                    if torch.is_tensor(st["step"]):
+                        step_dtype = torch.float32 if target_fused else st["step"].dtype
+                        st["step"] = st["step"].to(device=step_dev, dtype=step_dtype, copy=True)
+                    else:
+                        step_dtype = torch.float32 if target_fused else (
+                            torch.float64 if torch.get_default_dtype() == torch.float64 else torch.float32
+                        )
+                        st["step"] = torch.tensor(float(st["step"]), dtype=step_dtype, device=step_dev)
+
     def set_epoch(self, epoch):
         active = epoch >= self.start
         self.model.set_lora(active)
+        if self.group_rates:
+            for group, peak, start in zip(self.param_groups, (self.adapter_peak, self.lora_peak), (0, self.start)):
+                step = epoch - start
+                if step < 0:
+                    rate = 0.
+                elif step < self.group_warmup:
+                    rate = peak * (step + 1) / self.group_warmup
+                else:
+                    rate = cosine_lr(step - self.group_warmup, self.epochs - start - self.group_warmup,
+                                     peak, self.schedule_floor)
+                group["lr"] = rate
+            return self.param_groups[0]["lr"]
         if active:
-            step, count, high, low = epoch - self.start, self.epochs - self.start, 8e-4, 1e-5
+            step, count, high, low = epoch - self.start, self.epochs - self.start, 8e-4, self.schedule_floor
         else:
             step, count, high, low = epoch, self.start, 1e-3, 8e-4
         rate = cosine_lr(step, count, high, low)

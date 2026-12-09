@@ -1,0 +1,50 @@
+{
+  "16": {
+    "status": "scored",
+    "calibration_day": 16,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "17": {
+    "status": "scored",
+    "calibration_day": 17,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "18": {
+    "status": "scored",
+    "calibration_day": 18,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "19": {
+    "status": "scored",
+    "calibration_day": 19,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "20": {
+    "status": "scored",
+    "calibration_day": 20,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "21": {
+    "status": "scored",
+    "calibration_day": 21,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "22": {
+    "status": "scored",
+    "calibration_day": 22,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  },
+  "23": {
+    "status": "scored",
+    "calibration_day": 23,
+    "observed_train_ids": [],
+    "updated_from_train_ids": []
+  }
+}

@@ -1,0 +1,218 @@
+[
+  {
+    "k": "0",
+    "arm_a": "iter2_ortho4x128_lr1e3",
+    "arm_b": "unsup_ortho4x128_lr1e3",
+    "delta_pp": -1.6028495102404228,
+    "delta_capped_pp": -1.6918967052537925,
+    "p_raw": 0.41796875,
+    "p_capped": 0.296875
+  },
+  {
+    "k": "0",
+    "arm_a": "iter2_ortho4x128_lr1e3",
+    "arm_b": "unsup_ortho4x128_150step_lr1e3",
+    "delta_pp": 0.44523597506679335,
+    "delta_capped_pp": 0.08904719501334757,
+    "p_raw": 0.78125,
+    "p_capped": 1.0
+  },
+  {
+    "k": "0",
+    "arm_a": "iter2_ortho4x128_lr1e3",
+    "arm_b": "iter2_ortho4x128_shuffled_lr1e3",
+    "delta_pp": 0.8904719501335756,
+    "delta_capped_pp": 0.8014247551202058,
+    "p_raw": 0.4765625,
+    "p_capped": 0.51953125
+  },
+  {
+    "k": "0",
+    "arm_a": "iter2_ortho4x128_lr1e3",
+    "arm_b": "iter2_ortho4x128_shuf_lbl_lr1e3",
+    "delta_pp": -35.707925200356186,
+    "delta_capped_pp": -31.967943009795196,
+    "p_raw": 0.0078125,
+    "p_capped": 0.001953125
+  },
+  {
+    "k": "0",
+    "arm_a": "iter2_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "unsup_ortho4x128_plus_latent_so_lr1e3",
+    "delta_pp": -4.0071237756010625,
+    "delta_capped_pp": -4.18521816562778,
+    "p_raw": 0.03125,
+    "p_capped": 0.01171875
+  },
+  {
+    "k": "0",
+    "arm_a": "iter2_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "unsup_ortho4x128_plus_latent_so_150step_lr1e3",
+    "delta_pp": -2.9385574354407806,
+    "delta_capped_pp": -2.7604630454140633,
+    "p_raw": 0.05859375,
+    "p_capped": 0.0390625
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "semi_block_ortho4x128_lr1e3",
+    "delta_pp": -2.137132680320575,
+    "delta_capped_pp": -1.4247551202137165,
+    "p_raw": 0.15625,
+    "p_capped": 0.25
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "semi_block_ortho4x128_125step_lr1e3",
+    "delta_pp": -3.4728406055209327,
+    "delta_capped_pp": -2.9385574354407806,
+    "p_raw": 0.0625,
+    "p_capped": 0.125
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "sup_ortho4x128_lr1e3",
+    "delta_pp": -5.342831700801431,
+    "delta_capped_pp": -4.0071237756010625,
+    "p_raw": 0.0234375,
+    "p_capped": 0.06640625
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "sup_ortho4x128_lr3e4",
+    "delta_pp": -6.144256455921637,
+    "delta_capped_pp": -5.342831700801421,
+    "p_raw": 0.00390625,
+    "p_capped": 0.013671875
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "iter2_block_ortho4x128_shuffled_lr1e3",
+    "delta_pp": -0.5342831700801409,
+    "delta_capped_pp": 0.4452359750667878,
+    "p_raw": 0.80859375,
+    "p_capped": 0.8125
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "iter2_block_ortho4x128_shuf_lbl_lr1e3",
+    "delta_pp": -27.693677649154058,
+    "delta_capped_pp": -24.398931433659843,
+    "p_raw": 0.001953125,
+    "p_capped": 0.001953125
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "semi_block_ortho4x128_plus_latent_so_lr1e3",
+    "delta_pp": -3.650934995547639,
+    "delta_capped_pp": -3.0276046304541393,
+    "p_raw": 0.08203125,
+    "p_capped": 0.08203125
+  },
+  {
+    "k": "5",
+    "arm_a": "iter2_block_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "semi_block_ortho4x128_plus_latent_so_125step_lr1e3",
+    "delta_pp": -1.1576135351736405,
+    "delta_capped_pp": -1.2466607301869992,
+    "p_raw": 0.615234375,
+    "p_capped": 0.63671875
+  },
+  {
+    "k": "5",
+    "arm_a": "semi_block_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "semi_start_ortho4x128_plus_latent_so_lr1e3",
+    "delta_pp": -0.7123775601068583,
+    "delta_capped_pp": -0.9795191451469343,
+    "p_raw": 0.6875,
+    "p_capped": 0.56640625
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "semi_block_ortho4x128_lr1e3",
+    "delta_pp": -1.6918967052537814,
+    "delta_capped_pp": -1.2466607301869992,
+    "p_raw": 0.283203125,
+    "p_capped": 0.40234375
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "semi_block_ortho4x128_125step_lr1e3",
+    "delta_pp": -2.6714158504007157,
+    "delta_capped_pp": -1.8699910952804988,
+    "p_raw": 0.02734375,
+    "p_capped": 0.1015625
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "sup_ortho4x128_lr1e3",
+    "delta_pp": -1.8699910952804988,
+    "delta_capped_pp": -1.5138023152270697,
+    "p_raw": 0.375,
+    "p_capped": 0.498046875
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "sup_ortho4x128_lr3e4",
+    "delta_pp": -3.0276046304541393,
+    "delta_capped_pp": -2.4933214603740037,
+    "p_raw": 0.11328125,
+    "p_capped": 0.11328125
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "iter2_block_ortho4x128_shuffled_lr1e3",
+    "delta_pp": -2.2261798753339224,
+    "delta_capped_pp": -1.6028495102404283,
+    "p_raw": 0.197265625,
+    "p_capped": 0.330078125
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_lr1e3",
+    "arm_b": "iter2_block_ortho4x128_shuf_lbl_lr1e3",
+    "delta_pp": -24.755120213713266,
+    "delta_capped_pp": -22.261798753339274,
+    "p_raw": 0.001953125,
+    "p_capped": 0.001953125
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "semi_block_ortho4x128_plus_latent_so_lr1e3",
+    "delta_pp": -2.404274265360651,
+    "delta_capped_pp": -2.8495102404274277,
+    "p_raw": 0.359375,
+    "p_capped": 0.1875
+  },
+  {
+    "k": "10",
+    "arm_a": "iter2_block_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "semi_block_ortho4x128_plus_latent_so_125step_lr1e3",
+    "delta_pp": -2.6714158504007157,
+    "delta_capped_pp": -2.137132680320569,
+    "p_raw": 0.1953125,
+    "p_capped": 0.248046875
+  },
+  {
+    "k": "10",
+    "arm_a": "semi_block_ortho4x128_plus_latent_so_lr1e3",
+    "arm_b": "semi_start_ortho4x128_plus_latent_so_lr1e3",
+    "delta_pp": -3.2056990204808455,
+    "delta_capped_pp": -2.849510240427422,
+    "p_raw": 0.1171875,
+    "p_capped": 0.1484375
+  }
+]

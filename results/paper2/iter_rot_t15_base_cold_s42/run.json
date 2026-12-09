@@ -1,0 +1,67 @@
+{
+  "regime": "cold_start",
+  "suite": "iter_rot",
+  "checkpoint": "/mnt/bigd/bit-e2e/checkpoints/fettuccine-base-s42/BEST.pt",
+  "checkpoint_sha256": "2ab1a4666eed84a832061b921bc1ee0303c18b0185cfc67a00794489e35f0b8d",
+  "fw_sha256": "4e3303a5bc77beee371ae0dbbdf081ea678555ba7f2d9223c36e98861b3f9979",
+  "script_sha256": "e9d39309bc24f16387736132cda372b61eb7c4c42c9fb805189b92d1bc4ddd48",
+  "split": "val",
+  "budgets": [
+    "0",
+    "5",
+    "10"
+  ],
+  "batch_size": 16,
+  "micro_batch_size": 16,
+  "prev_lr": 0.0008,
+  "prev_epochs": 100,
+  "max_tokens": 96,
+  "semi_confidence": -0.5,
+  "loop_definition": "normalized hypothesis words > max(3 * reference words, reference words + 15)",
+  "wer_cap": "edits capped per trial at reference word count before pooling",
+  "dataset": "brandman_2024_text",
+  "in_channels": 512,
+  "adapt_augment": "on",
+  "steps": 300,
+  "common_min_trials": 50,
+  "days": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "common_days": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    42,
+    43,
+    44
+  ],
+  "dev_days": [
+    34,
+    35,
+    36,
+    37,
+    38
+  ],
+  "conf_days": [
+    39,
+    40,
+    42,
+    43,
+    44
+  ],
+  "seed": 42
+}

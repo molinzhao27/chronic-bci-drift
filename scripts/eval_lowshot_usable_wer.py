@@ -39,6 +39,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import random
 import subprocess
 import sys
@@ -225,8 +226,12 @@ def fit_epochs(
     obs_transform: tuple[np.ndarray, np.ndarray] | None = None,
     weight_decay: float = 0.1,
     min_lr: float = 1e-5,
+    l2sp_lambda: float = 0.0,
+    anchor_state: dict[str, torch.Tensor] | None = None,
+    extra_pairs: tuple[list[torch.Tensor], list[list[int]]] | None = None,
 ) -> None:
-    if not ids:
+    ex_xs, ex_ys = extra_pairs if extra_pairs is not None else ([], [])
+    if not ids and not ex_xs:
         return
     if obs_transform is not None:
         T_np, b_np = obs_transform
@@ -234,24 +239,42 @@ def fit_epochs(
         xs = [train.spikes(i).float() @ T_t.T + b_t for i in ids]
     else:
         xs = [train.spikes(i) for i in ids]
-    ys = fd.tokenize([train.reference(i) for i in ids], tokenizer)
+    ys = fd.tokenize([train.reference(i) for i in ids], tokenizer) if ids else []
     rep_xs = [train.spikes(i) for i in replay_ids] if replay_ids else []
     rep_ys = fd.tokenize([train.reference(i) for i in replay_ids], tokenizer) if replay_ids else []
-    params = [p for p in model.parameters() if p.requires_grad]
+    named_trainable = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
+    params = [p for _, p in named_trainable]
+    anchor_gpu: list[tuple[torch.nn.Parameter, torch.Tensor]] = []
+    if l2sp_lambda > 0.0 and anchor_state is not None:
+        for n, p in named_trainable:
+            if n in anchor_state:
+                anchor_gpu.append((p, anchor_state[n].to(device=device, dtype=p.dtype)))
     opt = torch.optim.AdamW(params, lr=lr, weight_decay=weight_decay)
 
     # B1 FIX: Explicitly enforce train mode (restores Table-11 augmentation + adapter/LoRA dropout!).
     model.train()
     assert model.training, "fit_epochs must run in model.train() mode"
 
+    # When both labeled (xs) and pseudo-labeled (ex_xs) trials exist, iterate over the larger pool
+    # so all pseudo-labeled trials are visited while mixing labeled trials 50/50 in every batch.
+    use_semi_mix = bool(xs and ex_xs)
+    primary_xs = ex_xs if (not xs or (use_semi_mix and len(ex_xs) >= len(xs))) else xs
+    primary_ys = ex_ys if (not xs or (use_semi_mix and len(ex_xs) >= len(xs))) else ys
+    secondary_xs = xs if (use_semi_mix and len(ex_xs) >= len(xs)) else (ex_xs if use_semi_mix else [])
+    secondary_ys = ys if (use_semi_mix and len(ex_xs) >= len(xs)) else (ex_ys if use_semi_mix else [])
+
     for epoch in range(epochs):
         opt.param_groups[0]["lr"] = cosine_lr(epoch, epochs, lr, min_lr)
         rng = np.random.default_rng([seed, day, epoch])
-        order = rng.permutation(len(ids))
-        for start in range(0, len(ids), batch_size):
+        order = rng.permutation(len(primary_xs))
+        for start in range(0, len(primary_xs), batch_size):
             batch = order[start : start + batch_size]
-            b_xs = [xs[i] for i in batch]
-            b_ys = [ys[i] for i in batch]
+            b_xs = [primary_xs[i] for i in batch]
+            b_ys = [primary_ys[i] for i in batch]
+            if secondary_xs:
+                s_idx = rng.integers(0, len(secondary_xs), size=len(batch))
+                b_xs = b_xs + [secondary_xs[i] for i in s_idx]
+                b_ys = b_ys + [secondary_ys[i] for i in s_idx]
             if rep_xs:
                 # 50/50 strictly-causal replay mix from yesterday's training trials.
                 r_idx = rng.integers(0, len(rep_xs), size=len(batch))
@@ -267,8 +290,103 @@ def fit_epochs(
                     loss = model.loss([t.to(device) for t in b_xs[lo:hi]], b_ys[lo:hi], tokenizer.prefix_tokens)
                     loss = loss * ((hi - lo) / total)
                 loss.backward()
+            if anchor_gpu:
+                reg = sum(((p - a) ** 2).sum() for p, a in anchor_gpu) * (0.5 * l2sp_lambda)
+                reg.backward()
             torch.nn.utils.clip_grad_norm_(params, 5.0, error_if_nonfinite=True)
             opt.step()
+
+
+def has_repetition_loop(tokens: list[int]) -> bool:
+    """Reject degenerate Whisper greedy loops or trivial 0/1-token decodes from pseudo-labeling."""
+    if len(tokens) < 2:
+        return True
+    # Consecutive single-token repeat >= 4 (e.g., "the the the the")
+    run = 1
+    for i in range(1, len(tokens)):
+        if tokens[i] == tokens[i - 1]:
+            run += 1
+            if run >= 4:
+                return True
+        else:
+            run = 1
+    # Any token trigram repeating >= 3 times
+    if len(tokens) >= 9:
+        counts: dict[tuple[int, int, int], int] = {}
+        for i in range(len(tokens) - 2):
+            ng = (tokens[i], tokens[i + 1], tokens[i + 2])
+            c = counts.get(ng, 0) + 1
+            if c >= 3:
+                return True
+            counts[ng] = c
+    return False
+
+
+def decode_pseudo_labels(
+    model,
+    tokenizer,
+    train,
+    ids: list[int],
+    micro_batch_size: int,
+    device: torch.device,
+    max_tokens: int,
+    confidence: float,
+    shuffle: bool = False,
+    seed: int = 42,
+    obs_transform: tuple[np.ndarray, np.ndarray] | None = None,
+) -> tuple[list[torch.Tensor], list[list[int]], int, dict]:
+    """Decode unlabeled earlier-block trials once with the current model and filter by confidence + anti-loop."""
+    diag = {"n_unlabeled_pool": len(ids), "n_pseudo_accepted": 0, "n_loop_rejected": 0, "pseudo_wer_diag": None}
+    if not ids:
+        return [], [], 0, diag
+    T_t = torch.from_numpy(obs_transform[0]).float() if obs_transform is not None else None
+    b_t = torch.from_numpy(obs_transform[1]).float() if obs_transform is not None else None
+
+    def _get_x(idx_i: int) -> torch.Tensor:
+        x = train.spikes(idx_i)
+        if T_t is not None:
+            return x.float() @ T_t.T + b_t
+        return x
+
+    model.eval()
+    acc_ids: list[int] = []
+    acc_toks: list[list[int]] = []
+    n_loop_rej = 0
+    diag_rows: list[dict] = []
+    with torch.no_grad():
+        for lo in range(0, len(ids), micro_batch_size):
+            chunk = ids[lo : lo + micro_batch_size]
+            batch_x = [_get_x(i).to(device) for i in chunk]
+            with fd.autocast(device):
+                res_list = model.greedy(batch_x, tokenizer.prefix_tokens, max_tokens)
+            for idx_i, res in zip(chunk, res_list, strict=True):
+                if not res.complete or not res.tokens:
+                    continue
+                if has_repetition_loop(res.tokens):
+                    n_loop_rej += 1
+                    continue
+                if res.mean_logprob >= confidence:
+                    acc_ids.append(idx_i)
+                    acc_toks.append(list(res.tokens) + [tokenizer.eos_token_id])
+                    hyp = tokenizer.decode(res.tokens, skip_special_tokens=True)
+                    diag_rows.append({"ref": train.reference(idx_i), "hyp": hyp})
+    diag["n_loop_rejected"] = int(n_loop_rej)
+    if diag_rows:
+        diag["pseudo_wer_diag"] = float(fd.metrics(diag_rows)["wer"])
+    if not acc_ids:
+        return [], [], 0, diag
+    if shuffle:
+        if len(acc_ids) < 2:
+            return [], [], 0, diag
+        # Strict derangement (cyclic shift after deterministic permutation) preserving trial & label marginals.
+        perm = np.random.default_rng(seed).permutation(len(acc_ids)).tolist()
+        shifted = perm[1:] + perm[:1]
+        p_xs = [_get_x(acc_ids[i]) for i in perm]
+        p_ys = [acc_toks[j] for j in shifted]
+        diag["n_pseudo_accepted"] = len(p_xs)
+        return p_xs, p_ys, len(p_xs), diag
+    diag["n_pseudo_accepted"] = len(acc_ids)
+    return [_get_x(i) for i in acc_ids], acc_toks, len(acc_ids), diag
 
 
 def subset_metrics(per_day_rows: dict[int, list[dict]], subset_days: list[int]) -> dict:
@@ -299,8 +417,13 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=96)
     ap.add_argument("--n-shuffles", type=int, default=5)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--k0-only", action="store_true", help="Stop right after scoring k=0 prev_session_zero_shot")
+    ap.add_argument("--arms", nargs="+", default=None, help="Optional subset of arm names to execute (incl. L2-SP / e25 / semi-sup)")
+    ap.add_argument("--semi-confidence", type=float, default=-0.5, help="Mean token logprob threshold for semi-supervised pseudo-labels")
+    ap.add_argument("--prev-states-cache", type=Path, default=None, help="Optional .pt cache file for strictly-causal prev_states/moments")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
+    selected_arms = set(args.arms) if args.arms is not None else None
 
     seed_everything(args.seed)
     if torch.cuda.is_available():
@@ -365,36 +488,65 @@ def main():
                 [np.concatenate([perm_elec[i : i + 64], perm_elec[i : i + 64] + half]) for i in range(0, half, 64)]
             )
 
-        # Build strictly-causal sequential prev_session models + reference covariance moments
-        prev_states: dict[int, dict] = {days[0]: base_state}
-        prev_trial_ids: dict[int, list[int]] = {days[0]: sorted(train.indices([past_days[-1]]))}
-        ref_moments: dict[int, tuple[np.ndarray, np.ndarray, int]] = {}
-        ref_moments[days[0]] = compute_moments(train, sorted(train.indices(past_days[-3:])))
+        # Build (or load) strictly-causal sequential prev_session models + reference covariance moments
+        ckpt_sha = file_sha256(args.checkpoint)
+        cache_meta = {
+            "checkpoint_sha256": ckpt_sha,
+            "seed": int(args.seed),
+            "prev_lr": float(args.prev_lr),
+            "prev_epochs": int(args.prev_epochs),
+            "batch_size": int(args.batch_size),
+            "micro_batch_size": int(args.micro_batch_size),
+            "days": list(days),
+        }
+        loaded_cache = False
+        if args.prev_states_cache is not None and args.prev_states_cache.exists():
+            blob = torch.load(args.prev_states_cache, map_location="cpu", weights_only=False)
+            if blob.get("meta") == cache_meta:
+                prev_states = blob["prev_states"]
+                prev_trial_ids = blob["prev_trial_ids"]
+                ref_moments = blob["ref_moments"]
+                loaded_cache = True
+                print(f"[prev] loaded cached prev_states from {args.prev_states_cache}", flush=True)
+        if not loaded_cache:
+            prev_states: dict[int, dict] = {days[0]: base_state}
+            prev_trial_ids: dict[int, list[int]] = {days[0]: sorted(train.indices([past_days[-1]]))}
+            ref_moments: dict[int, tuple[np.ndarray, np.ndarray, int]] = {}
+            ref_moments[days[0]] = compute_moments(train, sorted(train.indices(past_days[-3:])))
 
-        for i, day in enumerate(days):
-            if i + 1 < len(days):
-                all_train_day = sorted(train.indices([day]), key=lambda idx: (train.blocks[idx], train.trials[idx]))
-                seed_everything(stable_seed(args.seed, "prev_state", day))
-                fd.restore(model, prev_states[day])
-                model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
-                fit_epochs(
-                    model, tokenizer, train, all_train_day, args.prev_lr, args.prev_epochs,
-                    args.batch_size, args.micro_batch_size, args.seed, day, device,
+            for i, day in enumerate(days):
+                if i + 1 < len(days):
+                    all_train_day = sorted(train.indices([day]), key=lambda idx: (train.blocks[idx], train.trials[idx]))
+                    seed_everything(stable_seed(args.seed, "prev_state", day))
+                    fd.restore(model, prev_states[day])
+                    model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                    fit_epochs(
+                        model, tokenizer, train, all_train_day, args.prev_lr, args.prev_epochs,
+                        args.batch_size, args.micro_batch_size, args.seed, day, device,
+                    )
+                    prev_states[days[i + 1]] = snapshot_state(model)
+                    prev_trial_ids[days[i + 1]] = all_train_day
+                    ref_moments[days[i + 1]] = compute_moments(train, all_train_day)
+                    print(
+                        f"[prev] cached prev_session from day {day} ({len(all_train_day)} trials, lr={args.prev_lr}) "
+                        f"for day {days[i+1]}",
+                        flush=True,
+                    )
+            if args.prev_states_cache is not None:
+                args.prev_states_cache.parent.mkdir(parents=True, exist_ok=True)
+                tmp_p = args.prev_states_cache.with_suffix(".pt.tmp")
+                torch.save(
+                    {"meta": cache_meta, "prev_states": prev_states, "prev_trial_ids": prev_trial_ids, "ref_moments": ref_moments},
+                    tmp_p,
                 )
-                prev_states[days[i + 1]] = snapshot_state(model)
-                prev_trial_ids[days[i + 1]] = all_train_day
-                ref_moments[days[i + 1]] = compute_moments(train, all_train_day)
-                print(
-                    f"[prev] cached prev_session from day {day} ({len(all_train_day)} trials, lr={args.prev_lr}) "
-                    f"for day {days[i+1]}",
-                    flush=True,
-                )
+                tmp_p.replace(args.prev_states_cache)
+                print(f"[prev] saved prev_states cache to {args.prev_states_cache}", flush=True)
 
         # B6: Write run.json immediately with provenance, git SHA, checkpoint hash, day audit
         run_meta = {
             "git_sha": git_sha(),
             "checkpoint": str(args.checkpoint),
-            "checkpoint_sha256": file_sha256(args.checkpoint),
+            "checkpoint_sha256": ckpt_sha,
             "dataset": train.dataset,
             "in_channels": int(model.in_channels),
             "settings": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
@@ -475,8 +627,37 @@ def main():
             + " ".join(f"d{d}:{w*100:.1f}%" for d, w in z_day_wer.items()),
             flush=True,
         )
+        if args.k0_only:
+            print("USABLE_WER_BENCHMARK_DONE", flush=True)
+            return
 
-        def run_arm(arm_name: str, k: str, fn) -> None:
+        # Lazy cache of strictly-causal unlabeled pseudo-labels per (day, k_str, shuffle) for 1-stage semi-sup.
+        pseudo_cache: dict[tuple[int, str, bool], tuple[list[torch.Tensor], list[list[int]], int, dict]] = {}
+
+        def get_pseudo(day: int, k: str, obs: list[int], shuffle: bool) -> tuple[list[torch.Tensor], list[list[int]], int, dict]:
+            key = (day, k, shuffle)
+            if key not in pseudo_cache:
+                earlier, _ = pools[day]
+                obs_set = set(obs)
+                rem = [i for i in earlier if i not in obs_set]
+                fd.restore(model, prev_states[day])
+                model.configure("zero_shot", "auto", shuffle_seed=args.seed)
+                pseudo_cache[key] = decode_pseudo_labels(
+                    model, tokenizer, train, rem, args.micro_batch_size, device,
+                    args.max_tokens, args.semi_confidence, shuffle=shuffle,
+                    seed=stable_seed(args.seed, "semi_shuf", day, k),
+                )
+            return pseudo_cache[key]
+
+        seen_arms: set[str] = set()
+
+        def run_arm(arm_name: str, k: str, fn, opt_in: bool = False) -> None:
+            seen_arms.add(arm_name)
+            if selected_arms is not None:
+                if arm_name not in selected_arms:
+                    return
+            elif opt_in:
+                return
             by_day: dict[int, list[dict]] = {}
             mins_common: list[float] = []
             pday, pcounts = {}, {}
@@ -485,20 +666,29 @@ def main():
                 earlier, scoring = pools[day]
                 if not scoring:
                     continue
-                obs = fd.select_budget(earlier, k, args.seed, day, "prefix")
-                if obs is None:
-                    continue
+                if k == "0":
+                    obs = []
+                else:
+                    obs = fd.select_budget(earlier, k, args.seed, day, "prefix")
+                    if obs is None:
+                        continue
                 if day in common_days:
-                    mins_common.append(float(np.diff(train.offsets)[obs].sum() / 3000.0))
+                    mins_common.append(float(np.diff(train.offsets)[obs].sum() / 3000.0) if obs else 0.0)
                 seed_everything(stable_seed(args.seed, arm_name, k, day))
                 fd.restore(model, prev_states[day])
-                p_cnt = fn(day, obs)
+                ret = fn(day, obs)
+                if isinstance(ret, tuple):
+                    p_cnt, extra_meta = ret
+                else:
+                    p_cnt, extra_meta = ret, None
                 if n_params is None:
                     n_params = int(p_cnt)
                 dr = fd.predictions(model, tokenizer, val, scoring, args.micro_batch_size, device, args.max_tokens)
                 by_day[day] = dr
                 append_predictions(arm_name, k, day, dr)
                 dm = fd.metrics(dr)
+                if extra_meta:
+                    dm.update(extra_meta)
                 pday[str(day)] = dm["wer"]
                 pcounts[str(day)] = dm
 
@@ -621,6 +811,223 @@ def main():
                         ).to(device)
                     return n_p
                 run_arm(name, k, _ft)
+
+            # 4) OPT-IN CLOSURE & BREAKTHROUGH ARMS (enabled only when explicitly passed via --arms)
+            # 4a) Rank-4 array rotation at 3e-4 (fair LR control vs 1e-3)
+            def _lrso_3e4(day, obs):
+                model.configure("ortho4x128", "auto", shuffle_seed=args.seed)
+                model.pre_adapter = LowRankBlockSO(groups_phys, rank=4, with_shift_scale=True).to(device)
+                n_p = trainable_param_count(model)
+                fit_epochs(
+                    model, tokenizer, train, obs, 3e-4, args.epochs, args.batch_size,
+                    args.micro_batch_size, args.seed, day, device, weight_decay=0.01,
+                )
+                return n_p
+            run_arm("lr_so_r4_lr3e4_frozen", k, _lrso_3e4, opt_in=True)
+
+            # 4b) L2-SP zero-storage weight-anchored FT (shrink toward prev_states[day], wd=0) & 25-epoch controls
+            def _anchor_l2(mdl, anchor_st) -> float:
+                with torch.no_grad():
+                    sq = sum(
+                        float(((p.detach().float() - anchor_st[n].to(device=p.device, dtype=torch.float32)) ** 2).sum().item())
+                        for n, p in mdl.named_parameters()
+                        if p.requires_grad and n in anchor_st
+                    )
+                return float(math.sqrt(sq))
+
+            for name, lr, ep, use_replay, lam in (
+                ("ft_l2sp_lr1e4_lam1e2", 1e-4, args.epochs, False, 1e-2),
+                ("ft_l2sp_lr1e4_lam1e1", 1e-4, args.epochs, False, 1e-1),
+                ("ft_l2sp_lr1e4_lam1e0", 1e-4, args.epochs, False, 1.0),
+                ("ft_l2sp_lr3e4_lam1e1", 3e-4, args.epochs, False, 1e-1),
+                ("ft_l2sp_lr1e4_e25", 1e-4, 25, False, 1e-1),
+                ("ft_replay_lr1e4_e25", 1e-4, 25, True, 0.0),
+                ("ft_lr1e4_e25", 1e-4, 25, False, 0.0),
+            ):
+                def _ext_ft(day, obs, lr=lr, ep=ep, use_replay=use_replay, lam=lam):
+                    model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                    n_p = trainable_param_count(model)
+                    rep = prev_trial_ids[day] if use_replay else None
+                    wd = 0.0 if lam > 0.0 else 0.1
+                    anchor = prev_states[day] if lam > 0.0 else None
+                    fit_epochs(
+                        model, tokenizer, train, obs, lr, ep, args.batch_size,
+                        args.micro_batch_size, args.seed, day, device,
+                        replay_ids=rep, weight_decay=wd, l2sp_lambda=lam, anchor_state=anchor,
+                    )
+                    return n_p, {"l2sp_dist": _anchor_l2(model, prev_states[day])}
+                run_arm(name, k, _ext_ft, opt_in=True)
+
+            # 4c) Adapter-only L2-SP control (freeze encoder LoRA + Whisper decoder; adapt 3M NeuralAdapter only)
+            def _adapter_only(day, obs):
+                model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                model.set_lora(False)
+                n_p = trainable_param_count(model)
+                fit_epochs(
+                    model, tokenizer, train, obs, 1e-4, 25, args.batch_size,
+                    args.micro_batch_size, args.seed, day, device,
+                    weight_decay=0.0, l2sp_lambda=1e-1, anchor_state=prev_states[day],
+                )
+                return n_p
+            run_arm("adapter_only_l2sp_lr1e4_e25", k, _adapter_only, opt_in=True)
+
+            # 4d) Strictly-causal 1-Stage Semi-Supervised Warm-Start (k labeled + filtered unlabeled earlier trials)
+            for name, mode_cfg, lr, ep, lam, shuf in (
+                ("semi_sup_ft_lr1e4_e25", "fettuccine_finetune", 1e-4, 25, 0.0, False),
+                ("semi_sup_ft_shuf_lr1e4_e25", "fettuccine_finetune", 1e-4, 25, 0.0, True),
+                ("semi_sup_l2sp_lr1e4_e25", "fettuccine_finetune", 1e-4, 25, 1e-1, False),
+                ("semi_sup_l2sp_shuf_lr1e4_e25", "fettuccine_finetune", 1e-4, 25, 1e-1, True),
+                ("semi_sup_ortho_lr3e4_e25", "ortho4x128", 3e-4, 25, 0.0, False),
+                ("semi_sup_ortho_shuf_lr3e4_e25", "ortho4x128", 3e-4, 25, 0.0, True),
+            ):
+                def _semi(day, obs, mode_cfg=mode_cfg, lr=lr, ep=ep, lam=lam, shuf=shuf):
+                    p_xs, p_ys, _n_acc, diag = get_pseudo(day, k, obs, shuffle=shuf)
+                    fd.restore(model, prev_states[day])
+                    model.configure(mode_cfg, "auto", shuffle_seed=args.seed)
+                    n_p = trainable_param_count(model)
+                    wd = 0.0 if (lam > 0.0 or mode_cfg == "ortho4x128") else 0.1
+                    anchor = prev_states[day] if lam > 0.0 else None
+                    fit_epochs(
+                        model, tokenizer, train, obs, lr, ep, args.batch_size,
+                        args.micro_batch_size, args.seed, day, device,
+                        weight_decay=wd, l2sp_lambda=lam, anchor_state=anchor,
+                        extra_pairs=(p_xs, p_ys),
+                    )
+                    return n_p, diag
+                run_arm(name, k, _semi, opt_in=True)
+
+            # 4e) Strictly-causal 2-Stage Semi-Supervised Bootstrapping:
+            # Stage 1 seeds day d via (optional W2 on unlabeled earlier trials + k labeled warmup),
+            # Stage 2 decodes remaining unlabeled earlier trials with the Stage-1 model (confidence + anti-loop),
+            # Stage 3 retrains cleanly from prev_states[day] on (k labeled + filtered pseudo-labels).
+            for name, lr, ep, lam, conf_thr, use_w2, shuf in (
+                ("semi_2stage_l2sp_lr1e4_e25", 1e-4, 25, 1e-1, args.semi_confidence, False, False),
+                ("semi_2stage_l2sp_shuf_lr1e4_e25", 1e-4, 25, 1e-1, args.semi_confidence, False, True),
+                ("semi_2stage_ft_lr1e4_e25", 1e-4, 25, 0.0, args.semi_confidence, False, False),
+                ("semi_2stage_l2sp_c07_lr1e4_e25", 1e-4, 25, 1e-1, -0.7, False, False),
+                ("w2_plus_semi_2stage_l2sp_lr1e4", 1e-4, 25, 1e-1, args.semi_confidence, True, False),
+                ("w2_plus_semi_2stage_l2sp_shuf", 1e-4, 25, 1e-1, args.semi_confidence, True, True),
+            ):
+                def _semi_2stage(
+                    day, obs, lr=lr, ep=ep, lam=lam, conf_thr=conf_thr, use_w2=use_w2, shuf=shuf,
+                ):
+                    earlier, _ = pools[day]
+                    obs_set = set(obs)
+                    rem = [i for i in earlier if i not in obs_set]
+                    obs_tf = None
+                    if use_w2 and earlier:
+                        mu_r, cov_r, _ = ref_moments[day]
+                        mu_c, cov_c, _ = compute_moments(train, earlier)
+                        T, b = fit_block_w2_map(mu_r, cov_r, mu_c, cov_c, groups_phys, cur_weight=0.5, ridge=0.05)
+                        obs_tf = (T, b)
+                    wd = 0.0 if lam > 0.0 else 0.1
+                    anchor = prev_states[day] if lam > 0.0 else None
+                    # Stage 1: seed on k labeled trials (if k > 0)
+                    if obs:
+                        model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                        fit_epochs(
+                            model, tokenizer, train, obs, lr, ep, args.batch_size,
+                            args.micro_batch_size, args.seed, day, device,
+                            obs_transform=obs_tf, weight_decay=wd, l2sp_lambda=lam, anchor_state=anchor,
+                        )
+                    else:
+                        model.configure("zero_shot", "auto", shuffle_seed=args.seed)
+                    # Stage 2: pseudo-label remaining unlabeled earlier-block trials with Stage-1 model
+                    p_xs, p_ys, _n_acc, diag = decode_pseudo_labels(
+                        model, tokenizer, train, rem, args.micro_batch_size, device,
+                        args.max_tokens, conf_thr, shuffle=shuf,
+                        seed=stable_seed(args.seed, "semi2_shuf", day, k),
+                        obs_transform=obs_tf,
+                    )
+                    # Stage 3: train cleanly from prev_states[day] on (k labeled + filtered pseudo-labels)
+                    fd.restore(model, prev_states[day])
+                    model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                    n_p = trainable_param_count(model)
+                    fit_epochs(
+                        model, tokenizer, train, obs, lr, ep, args.batch_size,
+                        args.micro_batch_size, args.seed, day, device,
+                        obs_transform=obs_tf, weight_decay=wd, l2sp_lambda=lam, anchor_state=anchor,
+                        extra_pairs=(p_xs, p_ys),
+                    )
+                    if obs_tf is not None:
+                        model.pre_adapter = LowRankBlockSO(
+                            groups_phys, rank=0, with_shift_scale=False, base_T=obs_tf[0], base_b=obs_tf[1],
+                        ).to(device)
+                    return n_p, diag
+                run_arm(name, k, _semi_2stage, opt_in=True)
+
+            # 4f) Strictly-causal 2-Round Iterative EM Self-Training (Round 1 tight -0.4 -> Round 2 -0.5)
+            for name, use_w2, shuf in (
+                ("semi_2round_l2sp_lr1e4", False, False),
+                ("w2_plus_semi_2round_l2sp_lr1e4", True, False),
+                ("semi_2round_l2sp_shuf_lr1e4", False, True),
+            ):
+                def _semi_2round(day, obs, use_w2=use_w2, shuf=shuf):
+                    earlier, _ = pools[day]
+                    obs_set = set(obs)
+                    rem = [i for i in earlier if i not in obs_set]
+                    obs_tf = None
+                    if use_w2 and earlier:
+                        mu_r, cov_r, _ = ref_moments[day]
+                        mu_c, cov_c, _ = compute_moments(train, earlier)
+                        T, b = fit_block_w2_map(mu_r, cov_r, mu_c, cov_c, groups_phys, cur_weight=0.5, ridge=0.05)
+                        obs_tf = (T, b)
+                    # Round 1: optional k-labeled seed, then tight pseudo-labels (-0.4), then 15 ep L2-SP
+                    if obs:
+                        model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                        fit_epochs(
+                            model, tokenizer, train, obs, 1e-4, 15, args.batch_size,
+                            args.micro_batch_size, args.seed, day, device,
+                            obs_transform=obs_tf, weight_decay=0.0, l2sp_lambda=1e-1, anchor_state=prev_states[day],
+                        )
+                    else:
+                        model.configure("zero_shot", "auto", shuffle_seed=args.seed)
+                    p1_xs, p1_ys, _, d1 = decode_pseudo_labels(
+                        model, tokenizer, train, rem, args.micro_batch_size, device,
+                        args.max_tokens, -0.4, shuffle=shuf,
+                        seed=stable_seed(args.seed, "semi2r1_shuf", day, k),
+                        obs_transform=obs_tf,
+                    )
+                    fd.restore(model, prev_states[day])
+                    model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                    fit_epochs(
+                        model, tokenizer, train, obs, 1e-4, 15, args.batch_size,
+                        args.micro_batch_size, args.seed, day, device,
+                        obs_transform=obs_tf, weight_decay=0.0, l2sp_lambda=1e-1, anchor_state=prev_states[day],
+                        extra_pairs=(p1_xs, p1_ys),
+                    )
+                    # Round 2: re-decode rem with Round-1 adapted model at -0.5, retrain 25 ep L2-SP from anchor
+                    p2_xs, p2_ys, _, d2 = decode_pseudo_labels(
+                        model, tokenizer, train, rem, args.micro_batch_size, device,
+                        args.max_tokens, -0.5, shuffle=shuf,
+                        seed=stable_seed(args.seed, "semi2r2_shuf", day, k),
+                        obs_transform=obs_tf,
+                    )
+                    fd.restore(model, prev_states[day])
+                    model.configure("fettuccine_finetune", "auto", shuffle_seed=args.seed)
+                    n_p = trainable_param_count(model)
+                    fit_epochs(
+                        model, tokenizer, train, obs, 1e-4, 25, args.batch_size,
+                        args.micro_batch_size, args.seed, day, device,
+                        obs_transform=obs_tf, weight_decay=0.0, l2sp_lambda=1e-1, anchor_state=prev_states[day],
+                        extra_pairs=(p2_xs, p2_ys),
+                    )
+                    if obs_tf is not None:
+                        model.pre_adapter = LowRankBlockSO(
+                            groups_phys, rank=0, with_shift_scale=False, base_T=obs_tf[0], base_b=obs_tf[1],
+                        ).to(device)
+                    diag = {
+                        "r1_accepted": d1["n_pseudo_accepted"],
+                        "r1_pseudo_wer": d1["pseudo_wer_diag"],
+                        **d2,
+                    }
+                    return n_p, diag
+                run_arm(name, k, _semi_2round, opt_in=True)
+
+            if selected_arms is not None:
+                unknown = sorted(selected_arms - seen_arms)
+                if unknown:
+                    raise ValueError(f"Unknown --arms requested: {unknown}")
 
         print("USABLE_WER_BENCHMARK_DONE", flush=True)
 

@@ -1,0 +1,145 @@
+{
+  "34": {
+    "status": "scored",
+    "calibration_day": 34,
+    "observed_train_ids": [
+      6719,
+      6720,
+      6721,
+      6722,
+      6723
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "35": {
+    "status": "scored",
+    "calibration_day": 35,
+    "observed_train_ids": [
+      6829,
+      6830,
+      6831,
+      6832,
+      6833
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "36": {
+    "status": "scored",
+    "calibration_day": 36,
+    "observed_train_ids": [
+      6919,
+      6920,
+      6921,
+      6922,
+      6923
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "37": {
+    "status": "scored",
+    "calibration_day": 37,
+    "observed_train_ids": [
+      7088,
+      7089,
+      7090,
+      7091,
+      7092
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "38": {
+    "status": "scored",
+    "calibration_day": 38,
+    "observed_train_ids": [
+      7248,
+      7249,
+      7250,
+      7251,
+      7252
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "39": {
+    "status": "scored",
+    "calibration_day": 39,
+    "observed_train_ids": [
+      7409,
+      7410,
+      7411,
+      7412,
+      7413
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "40": {
+    "status": "scored",
+    "calibration_day": 40,
+    "observed_train_ids": [
+      7515,
+      7516,
+      7517,
+      7518,
+      7519
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "41": {
+    "status": "scored",
+    "calibration_day": 41,
+    "observed_train_ids": [
+      7678,
+      7679,
+      7680,
+      7681,
+      7682
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "42": {
+    "status": "scored",
+    "calibration_day": 42,
+    "observed_train_ids": [
+      7737,
+      7738,
+      7739,
+      7740,
+      7741
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "43": {
+    "status": "scored",
+    "calibration_day": 43,
+    "observed_train_ids": [
+      7838,
+      7839,
+      7840,
+      7841,
+      7842
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  },
+  "44": {
+    "status": "scored",
+    "calibration_day": 44,
+    "observed_train_ids": [
+      8003,
+      8004,
+      8005,
+      8006,
+      8007
+    ],
+    "accepted_train_ids": null,
+    "neural_and_pseudo_ids": []
+  }
+}

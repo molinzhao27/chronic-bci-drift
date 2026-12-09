@@ -1,0 +1,6142 @@
+[
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day16.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day17.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day18.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day19.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day20.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day21.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day22.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k0/s42/day23.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "0",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.0,
+      "cross_array_energy_fraction": 0.0,
+      "block_diagonal_energy_fraction": 1.0,
+      "delta_u_fro": 0.0,
+      "delta_cross_array_energy_fraction": 0.0,
+      "delta_block_diagonal_energy_fraction": 1.0,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 0.0,
+      "orthogonality_fro": 0.0
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day16.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.15477567712066165,
+      "cross_array_energy_fraction": 0.0006045924887525846,
+      "block_diagonal_energy_fraction": 0.9993954075112474,
+      "delta_u_fro": 0.5528562178461006,
+      "delta_cross_array_energy_fraction": 0.5063820655336505,
+      "delta_block_diagonal_energy_fraction": 0.4936179344663495,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.760058995611266e-14,
+      "orthogonality_fro": 5.660076698092532e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.4065656565656566,
+        "edits": 161,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.41414141414141414,
+        "edits": 164,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4166666666666667,
+        "edits": 165,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.41414141414141414,
+        "edits": 164,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day17.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.14259869693735644,
+      "cross_array_energy_fraction": 0.0005570261599115486,
+      "block_diagonal_energy_fraction": 0.9994429738400884,
+      "delta_u_fro": 0.5287895946777152,
+      "delta_cross_array_energy_fraction": 0.5099760204053126,
+      "delta_block_diagonal_energy_fraction": 0.49002397959468735,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.732486023117155e-14,
+      "orthogonality_fro": 5.4404328317791584e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37687366167023556,
+        "edits": 176,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.35974304068522484,
+        "edits": 168,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3640256959314775,
+        "edits": 170,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day18.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.17020548091751114,
+      "cross_array_energy_fraction": 0.0006648651598340279,
+      "block_diagonal_energy_fraction": 0.999335134840166,
+      "delta_u_fro": 0.5820282982764037,
+      "delta_cross_array_energy_fraction": 0.5024413106348798,
+      "delta_block_diagonal_energy_fraction": 0.49755868936512015,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.847907685945104e-14,
+      "orthogonality_fro": 5.6649063041250334e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.3701492537313433,
+        "edits": 124,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.3522388059701492,
+        "edits": 118,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.34626865671641793,
+        "edits": 116,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.33432835820895523,
+        "edits": 112,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day19.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.13586228202042364,
+      "cross_array_energy_fraction": 0.0005307120391422799,
+      "block_diagonal_energy_fraction": 0.9994692879608578,
+      "delta_u_fro": 0.5208818357537036,
+      "delta_cross_array_energy_fraction": 0.5007494478662433,
+      "delta_block_diagonal_energy_fraction": 0.4992505521337567,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.796181893082601e-14,
+      "orthogonality_fro": 5.696117801138539e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.36342592592592593,
+        "edits": 157,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.38425925925925924,
+        "edits": 166,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3611111111111111,
+        "edits": 156,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day20.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.1426739611244367,
+      "cross_array_energy_fraction": 0.0005573201606423309,
+      "block_diagonal_energy_fraction": 0.9994426798393576,
+      "delta_u_fro": 0.5334763706498709,
+      "delta_cross_array_energy_fraction": 0.5013192059416389,
+      "delta_block_diagonal_energy_fraction": 0.4986807940583611,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.625267742480314e-14,
+      "orthogonality_fro": 5.4539428956829974e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4053156146179402,
+        "edits": 122,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.40863787375415284,
+        "edits": 123,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4019933554817276,
+        "edits": 121,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.39867109634551495,
+        "edits": 120,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day21.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.1456275527998529,
+      "cross_array_energy_fraction": 0.0005688576281244255,
+      "block_diagonal_energy_fraction": 0.9994311423718756,
+      "delta_u_fro": 0.5365806874645747,
+      "delta_cross_array_energy_fraction": 0.5057937707505038,
+      "delta_block_diagonal_energy_fraction": 0.4942062292494962,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.725041126686921e-14,
+      "orthogonality_fro": 5.737103645412872e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.3956442831215971,
+        "edits": 218,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.3956442831215971,
+        "edits": 218,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day22.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.14462967900232412,
+      "cross_array_energy_fraction": 0.0005649596836028284,
+      "block_diagonal_energy_fraction": 0.9994350403163972,
+      "delta_u_fro": 0.5374672137720761,
+      "delta_cross_array_energy_fraction": 0.500672189518548,
+      "delta_block_diagonal_energy_fraction": 0.49932781048145203,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.957151459684593e-14,
+      "orthogonality_fro": 5.5806473283728165e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5157545605306799,
+        "edits": 311,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.5008291873963516,
+        "edits": 302,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.494195688225539,
+        "edits": 298,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k5/s42/day23.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "5",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.1264026948550458,
+      "cross_array_energy_fraction": 0.0004937605267775227,
+      "block_diagonal_energy_fraction": 0.9995062394732225,
+      "delta_u_fro": 0.5074848794622929,
+      "delta_cross_array_energy_fraction": 0.49080628917628594,
+      "delta_block_diagonal_energy_fraction": 0.5091937108237141,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.80388964796764e-14,
+      "orthogonality_fro": 5.690814159033189e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.48655256723716384,
+        "edits": 199,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.4718826405867971,
+        "edits": 193,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.511002444987775,
+        "edits": 209,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.49877750611246946,
+        "edits": 204,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day16.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.15225545063671742,
+      "cross_array_energy_fraction": 0.0005947478540496773,
+      "block_diagonal_energy_fraction": 0.9994052521459503,
+      "delta_u_fro": 0.5481226098403462,
+      "delta_cross_array_energy_fraction": 0.5067776055213811,
+      "delta_block_diagonal_energy_fraction": 0.49322239447861893,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.756459948434308e-14,
+      "orthogonality_fro": 5.631671776440631e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.39141414141414144,
+        "edits": 155,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.4065656565656566,
+        "edits": 161,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.3939393939393939,
+        "edits": 156,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4015151515151515,
+        "edits": 159,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day17.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.16113748804303568,
+      "cross_array_energy_fraction": 0.0006294433126681082,
+      "block_diagonal_energy_fraction": 0.9993705566873319,
+      "delta_u_fro": 0.568338961083328,
+      "delta_cross_array_energy_fraction": 0.4988635019424438,
+      "delta_block_diagonal_energy_fraction": 0.5011364980575562,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.954678457414756e-14,
+      "orthogonality_fro": 5.5147257280214455e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37259100642398285,
+        "edits": 174,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3618843683083512,
+        "edits": 169,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3747323340471092,
+        "edits": 175,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day18.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.16007555815133606,
+      "cross_array_energy_fraction": 0.0006252951490286566,
+      "block_diagonal_energy_fraction": 0.9993747048509714,
+      "delta_u_fro": 0.5685682688064598,
+      "delta_cross_array_energy_fraction": 0.4951762285637924,
+      "delta_block_diagonal_energy_fraction": 0.5048237714362076,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.82415472414013e-14,
+      "orthogonality_fro": 5.810390680218192e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.3492537313432836,
+        "edits": 117,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.33134328358208953,
+        "edits": 111,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.3373134328358209,
+        "edits": 113,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.3373134328358209,
+        "edits": 113,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day19.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.1753668980861433,
+      "cross_array_energy_fraction": 0.000685026945648997,
+      "block_diagonal_energy_fraction": 0.999314973054351,
+      "delta_u_fro": 0.5914367372502911,
+      "delta_cross_array_energy_fraction": 0.5013384633005944,
+      "delta_block_diagonal_energy_fraction": 0.4986615366994056,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.12463197258619e-14,
+      "orthogonality_fro": 5.880464419727519e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37037037037037035,
+        "edits": 160,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3773148148148148,
+        "edits": 163,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.37037037037037035,
+        "edits": 160,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3680555555555556,
+        "edits": 159,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day20.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.1430207564931681,
+      "cross_array_energy_fraction": 0.0005586748300514378,
+      "block_diagonal_energy_fraction": 0.9994413251699485,
+      "delta_u_fro": 0.5389078019424518,
+      "delta_cross_array_energy_fraction": 0.49245905655495903,
+      "delta_block_diagonal_energy_fraction": 0.507540943445041,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.836344327736761e-14,
+      "orthogonality_fro": 5.708963447309627e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.4019933554817276,
+        "edits": 121,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.4053156146179402,
+        "edits": 122,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.38870431893687707,
+        "edits": 117,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.40863787375415284,
+        "edits": 123,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day21.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.1576540030796058,
+      "cross_array_energy_fraction": 0.0006158359495297102,
+      "block_diagonal_energy_fraction": 0.9993841640504703,
+      "delta_u_fro": 0.5621250834109064,
+      "delta_cross_array_energy_fraction": 0.49892937310808866,
+      "delta_block_diagonal_energy_fraction": 0.5010706268919114,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.79702745101605e-14,
+      "orthogonality_fro": 5.668566756449181e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.4029038112522686,
+        "edits": 222,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.4029038112522686,
+        "edits": 222,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.397459165154265,
+        "edits": 219,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.39201451905626133,
+        "edits": 216,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day22.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.14867784503283032,
+      "cross_array_energy_fraction": 0.0005807728321594933,
+      "block_diagonal_energy_fraction": 0.9994192271678405,
+      "delta_u_fro": 0.5420438258047106,
+      "delta_cross_array_energy_fraction": 0.5060313855362475,
+      "delta_block_diagonal_energy_fraction": 0.4939686144637525,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.781929004774474e-14,
+      "orthogonality_fro": 5.6563463232655934e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.4925373134328358,
+        "edits": 297,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.4975124378109453,
+        "edits": 300,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.49585406301824214,
+        "edits": 299,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5074626865671642,
+        "edits": 306,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k10/s42/day23.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "10",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.15382634838718223,
+      "cross_array_energy_fraction": 0.0006008841733874306,
+      "block_diagonal_energy_fraction": 0.9993991158266126,
+      "delta_u_fro": 0.5543894791987389,
+      "delta_cross_array_energy_fraction": 0.500496184180699,
+      "delta_block_diagonal_energy_fraction": 0.49950381581930103,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.259311080193019e-14,
+      "orthogonality_fro": 6.010167867385578e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.4841075794621027,
+        "edits": 198,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.48655256723716384,
+        "edits": 199,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4938875305623472,
+        "edits": 202,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day16.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.22903676828978936,
+      "cross_array_energy_fraction": 0.0008946748761319897,
+      "block_diagonal_energy_fraction": 0.999105325123868,
+      "delta_u_fro": 0.6739589885574397,
+      "delta_cross_array_energy_fraction": 0.5042411301018952,
+      "delta_block_diagonal_energy_fraction": 0.4957588698981048,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.990622977607972e-14,
+      "orthogonality_fro": 5.831438405456624e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.4015151515151515,
+        "edits": 159,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.40404040404040403,
+        "edits": 160,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.39646464646464646,
+        "edits": 157,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4090909090909091,
+        "edits": 162,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day17.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.22510832369291234,
+      "cross_array_energy_fraction": 0.0008793293894254388,
+      "block_diagonal_energy_fraction": 0.9991206706105745,
+      "delta_u_fro": 0.6689363736650485,
+      "delta_cross_array_energy_fraction": 0.5030624839741134,
+      "delta_block_diagonal_energy_fraction": 0.49693751602588665,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.974076845865359e-14,
+      "orthogonality_fro": 5.519115948484327e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.3576017130620985,
+        "edits": 167,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3576017130620985,
+        "edits": 167,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.36616702355460384,
+        "edits": 171,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3683083511777302,
+        "edits": 172,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day18.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.2325901607797129,
+      "cross_array_energy_fraction": 0.0009085553155457535,
+      "block_diagonal_energy_fraction": 0.9990914446844542,
+      "delta_u_fro": 0.6828174604174458,
+      "delta_cross_array_energy_fraction": 0.49886392908273514,
+      "delta_block_diagonal_energy_fraction": 0.5011360709172649,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.780104880834271e-14,
+      "orthogonality_fro": 5.578599933315573e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.33432835820895523,
+        "edits": 112,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.32238805970149254,
+        "edits": 108,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.3283582089552239,
+        "edits": 110,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day19.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.23728936440489806,
+      "cross_array_energy_fraction": 0.0009269115797066331,
+      "block_diagonal_energy_fraction": 0.9990730884202934,
+      "delta_u_fro": 0.6874462497948549,
+      "delta_cross_array_energy_fraction": 0.502112205913081,
+      "delta_block_diagonal_energy_fraction": 0.49788779408691897,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.685780633010121e-14,
+      "orthogonality_fro": 5.45669682855978e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.375,
+        "edits": 162,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.35648148148148145,
+        "edits": 154,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3819444444444444,
+        "edits": 165,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.36574074074074076,
+        "edits": 158,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day20.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.2260746779488438,
+      "cross_array_energy_fraction": 0.0008831042107376714,
+      "block_diagonal_energy_fraction": 0.9991168957892623,
+      "delta_u_fro": 0.675961615907165,
+      "delta_cross_array_energy_fraction": 0.494775116679597,
+      "delta_block_diagonal_energy_fraction": 0.5052248833204029,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.92400254029828e-14,
+      "orthogonality_fro": 5.78939522697887e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.3853820598006645,
+        "edits": 116,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.3953488372093023,
+        "edits": 119,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4019933554817276,
+        "edits": 121,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.40863787375415284,
+        "edits": 123,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day21.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.2395697119652927,
+      "cross_array_energy_fraction": 0.0009358191873644242,
+      "block_diagonal_energy_fraction": 0.9990641808126356,
+      "delta_u_fro": 0.6939965750305269,
+      "delta_cross_array_energy_fraction": 0.49741314310126894,
+      "delta_block_diagonal_energy_fraction": 0.5025868568987311,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.211266670593983e-14,
+      "orthogonality_fro": 5.884315574600099e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.3992740471869328,
+        "edits": 220,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.40653357531760437,
+        "edits": 224,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.3992740471869328,
+        "edits": 220,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.3992740471869328,
+        "edits": 220,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day22.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.22892629683985838,
+      "cross_array_energy_fraction": 0.0008942433470306968,
+      "block_diagonal_energy_fraction": 0.9991057566529693,
+      "delta_u_fro": 0.6690227953486653,
+      "delta_cross_array_energy_fraction": 0.5114625646014452,
+      "delta_block_diagonal_energy_fraction": 0.48853743539855476,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.942960397629292e-14,
+      "orthogonality_fro": 5.736722657062971e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5058043117744611,
+        "edits": 305,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.5041459369817579,
+        "edits": 304,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5074626865671642,
+        "edits": 306,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k20/s42/day23.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "20",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.23897118324228356,
+      "cross_array_energy_fraction": 0.0009334811845401701,
+      "block_diagonal_energy_fraction": 0.9990665188154598,
+      "delta_u_fro": 0.6872325936619702,
+      "delta_cross_array_energy_fraction": 0.5059854591459663,
+      "delta_block_diagonal_energy_fraction": 0.49401454085403373,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.906728091999895e-14,
+      "orthogonality_fro": 5.865092109855349e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.49144254278728605,
+        "edits": 201,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.48166259168704156,
+        "edits": 197,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4938875305623472,
+        "edits": 202,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4718826405867971,
+        "edits": 193,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day16.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.42673599002579754,
+      "cross_array_energy_fraction": 0.0016669374610382716,
+      "block_diagonal_energy_fraction": 0.9983330625389617,
+      "delta_u_fro": 0.9185574727742387,
+      "delta_cross_array_energy_fraction": 0.505762473636881,
+      "delta_block_diagonal_energy_fraction": 0.494237526363119,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.043556532622364e-14,
+      "orthogonality_fro": 5.860444384840463e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.3787878787878788,
+        "edits": 150,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.40404040404040403,
+        "edits": 160,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.40404040404040403,
+        "edits": 160,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4065656565656566,
+        "edits": 161,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day17.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.41634720271960823,
+      "cross_array_energy_fraction": 0.0016263562606234692,
+      "block_diagonal_energy_fraction": 0.9983736437393765,
+      "delta_u_fro": 0.9112193341611802,
+      "delta_cross_array_energy_fraction": 0.5014294058679301,
+      "delta_block_diagonal_energy_fraction": 0.49857059413206994,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.999944517087987e-14,
+      "orthogonality_fro": 5.835413407267695e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.3618843683083512,
+        "edits": 169,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.36616702355460384,
+        "edits": 171,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3490364025695932,
+        "edits": 163,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3640256959314775,
+        "edits": 170,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day18.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.45778081683025895,
+      "cross_array_energy_fraction": 0.001788206315743199,
+      "block_diagonal_energy_fraction": 0.9982117936842568,
+      "delta_u_fro": 0.9489190448095919,
+      "delta_cross_array_energy_fraction": 0.5083926506073361,
+      "delta_block_diagonal_energy_fraction": 0.49160734939266393,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.12527541188509e-14,
+      "orthogonality_fro": 5.850063633291956e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.33432835820895523,
+        "edits": 112,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.3373134328358209,
+        "edits": 113,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.33432835820895523,
+        "edits": 112,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.32238805970149254,
+        "edits": 108,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day19.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4534755678895188,
+      "cross_array_energy_fraction": 0.0017713889370684329,
+      "block_diagonal_energy_fraction": 0.9982286110629316,
+      "delta_u_fro": 0.9476452547484017,
+      "delta_cross_array_energy_fraction": 0.5049661992064605,
+      "delta_block_diagonal_energy_fraction": 0.49503380079353954,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.060031638511395e-14,
+      "orthogonality_fro": 5.824160035975733e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.36574074074074076,
+        "edits": 158,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.375,
+        "edits": 162,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3611111111111111,
+        "edits": 156,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3680555555555556,
+        "edits": 159,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day20.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.44909348143908134,
+      "cross_array_energy_fraction": 0.0017542714118714115,
+      "block_diagonal_energy_fraction": 0.9982457285881285,
+      "delta_u_fro": 0.9508447749078591,
+      "delta_cross_array_energy_fraction": 0.4967266977032631,
+      "delta_block_diagonal_energy_fraction": 0.5032733022967368,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.201049616939714e-14,
+      "orthogonality_fro": 5.940300775292927e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.36212624584717606,
+        "edits": 109,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.4119601328903654,
+        "edits": 124,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.3853820598006645,
+        "edits": 116,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.3920265780730897,
+        "edits": 118,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day21.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4260468598880529,
+      "cross_array_energy_fraction": 0.0016642455464377067,
+      "block_diagonal_energy_fraction": 0.9983357544535623,
+      "delta_u_fro": 0.9285609242446448,
+      "delta_cross_array_energy_fraction": 0.49412469733838227,
+      "delta_block_diagonal_energy_fraction": 0.5058753026616177,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.891513338104322e-14,
+      "orthogonality_fro": 5.694583096285003e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.38475499092558985,
+        "edits": 212,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.3938294010889292,
+        "edits": 217,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.37568058076225047,
+        "edits": 207,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.38294010889292196,
+        "edits": 211,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day22.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.44251643010043884,
+      "cross_array_energy_fraction": 0.0017285798050798392,
+      "block_diagonal_energy_fraction": 0.9982714201949202,
+      "delta_u_fro": 0.9306318780040727,
+      "delta_cross_array_energy_fraction": 0.5109442904418035,
+      "delta_block_diagonal_energy_fraction": 0.48905570955819655,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.055237709874863e-14,
+      "orthogonality_fro": 5.875953970992273e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.49585406301824214,
+        "edits": 299,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5091210613598673,
+        "edits": 307,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.494195688225539,
+        "edits": 298,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5024875621890548,
+        "edits": 303,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/k50/s42/day23.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "50",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.4109801656585133,
+      "cross_array_energy_fraction": 0.001605391272103567,
+      "block_diagonal_energy_fraction": 0.9983946087278964,
+      "delta_u_fro": 0.9040092622846878,
+      "delta_cross_array_energy_fraction": 0.5028924348919848,
+      "delta_block_diagonal_energy_fraction": 0.49710756510801524,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.996898166574452e-14,
+      "orthogonality_fro": 5.594999421504718e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.4743276283618582,
+        "edits": 194,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.5012224938875306,
+        "edits": 205,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4792176039119804,
+        "edits": 196,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.49877750611246946,
+        "edits": 204,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day16.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.010541050718031,
+      "cross_array_energy_fraction": 0.00785367597936731,
+      "block_diagonal_energy_fraction": 0.9921463240206327,
+      "delta_u_fro": 2.0393548698717243,
+      "delta_cross_array_energy_fraction": 0.48342303013925,
+      "delta_block_diagonal_energy_fraction": 0.5165769698607501,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.097724809324821e-14,
+      "orthogonality_fro": 5.795524312594724e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.3813131313131313,
+        "edits": 151,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.39141414141414144,
+        "edits": 155,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.3838383838383838,
+        "edits": 152,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.37626262626262624,
+        "edits": 149,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day17.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.2789083159708374,
+      "cross_array_energy_fraction": 0.004995735609261084,
+      "block_diagonal_energy_fraction": 0.995004264390739,
+      "delta_u_fro": 1.597108404494909,
+      "delta_cross_array_energy_fraction": 0.5013841736124228,
+      "delta_block_diagonal_energy_fraction": 0.4986158263875772,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.397720144886929e-14,
+      "orthogonality_fro": 6.143636031144851e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.3404710920770878,
+        "edits": 159,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3511777301927195,
+        "edits": 164,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3683083511777302,
+        "edits": 172,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day18.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.0921879617994312,
+      "cross_array_energy_fraction": 0.00817260922577903,
+      "block_diagonal_energy_fraction": 0.991827390774221,
+      "delta_u_fro": 2.0643796832717425,
+      "delta_cross_array_energy_fraction": 0.49093223180000706,
+      "delta_block_diagonal_energy_fraction": 0.5090677681999929,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.457208362919513e-14,
+      "orthogonality_fro": 6.112119644419771e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.33134328358208953,
+        "edits": 111,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.32238805970149254,
+        "edits": 108,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.33134328358208953,
+        "edits": 111,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.3283582089552239,
+        "edits": 110,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day19.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.7809949180836147,
+      "cross_array_energy_fraction": 0.00695701139876412,
+      "block_diagonal_energy_fraction": 0.9930429886012359,
+      "delta_u_fro": 1.9009893294843274,
+      "delta_cross_array_energy_fraction": 0.49283701899486565,
+      "delta_block_diagonal_energy_fraction": 0.5071629810051344,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.166950051082423e-14,
+      "orthogonality_fro": 5.88156071833115e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.3333333333333333,
+        "edits": 144,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.37037037037037035,
+        "edits": 160,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.37037037037037035,
+        "edits": 160,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3680555555555556,
+        "edits": 159,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day20.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 1.7865191943648686,
+      "cross_array_energy_fraction": 0.006978590602987768,
+      "block_diagonal_energy_fraction": 0.9930214093970122,
+      "delta_u_fro": 1.9004131587075455,
+      "delta_cross_array_energy_fraction": 0.49466550790862385,
+      "delta_block_diagonal_energy_fraction": 0.5053344920913762,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.094020750572266e-14,
+      "orthogonality_fro": 5.79218528496072e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.34551495016611294,
+        "edits": 104,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.3853820598006645,
+        "edits": 116,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.3787375415282392,
+        "edits": 114,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.3853820598006645,
+        "edits": 116,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day21.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.2971846755768652,
+      "cross_array_energy_fraction": 0.00897337763897213,
+      "block_diagonal_energy_fraction": 0.9910266223610279,
+      "delta_u_fro": 2.192596746858575,
+      "delta_cross_array_energy_fraction": 0.4778354646022789,
+      "delta_block_diagonal_energy_fraction": 0.5221645353977211,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.26031253013864e-14,
+      "orthogonality_fro": 5.894410312860976e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.3502722323049002,
+        "edits": 193,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.3684210526315789,
+        "edits": 203,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.37568058076225047,
+        "edits": 207,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.38475499092558985,
+        "edits": 212,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day22.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.7044608118287017,
+      "cross_array_energy_fraction": 0.010564300046205864,
+      "block_diagonal_energy_fraction": 0.9894356999537941,
+      "delta_u_fro": 2.3560043089361864,
+      "delta_cross_array_energy_fraction": 0.4872238419138246,
+      "delta_block_diagonal_energy_fraction": 0.5127761580861754,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.573674287910405e-14,
+      "orthogonality_fro": 6.294250274802223e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.41625207296849087,
+        "edits": 251,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.4461028192371476,
+        "edits": 269,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.48258706467661694,
+        "edits": 291,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.48258706467661694,
+        "edits": 291,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine/kall/s42/day23.pt",
+    "method": "affine",
+    "seed": 42,
+    "k": "all",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 2.76838257964483,
+      "cross_array_energy_fraction": 0.010813994451737616,
+      "block_diagonal_energy_fraction": 0.9891860055482624,
+      "delta_u_fro": 2.390962031661634,
+      "delta_cross_array_energy_fraction": 0.48426239829943796,
+      "delta_block_diagonal_energy_fraction": 0.515737601700562,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.92087338422832e-14,
+      "orthogonality_fro": 5.794017553633766e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.4034229828850856,
+        "edits": 165,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.4083129584352078,
+        "edits": 167,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4278728606356968,
+        "edits": 175,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4449877750611247,
+        "edits": 182,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day16.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05081926726291404,
+      "cross_array_energy_fraction": 0.00019851276274575797,
+      "block_diagonal_energy_fraction": 0.9998014872372543,
+      "delta_u_fro": 0.3190121350617132,
+      "delta_cross_array_energy_fraction": 0.4993602761130742,
+      "delta_block_diagonal_energy_fraction": 0.5006397238869258,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.056058239141622e-14,
+      "orthogonality_fro": 5.820239333749071e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.3939393939393939,
+        "edits": 156,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.39646464646464646,
+        "edits": 157,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4166666666666667,
+        "edits": 165,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.39646464646464646,
+        "edits": 157,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day17.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.02835907406832302,
+      "cross_array_energy_fraction": 0.0001107776330793868,
+      "block_diagonal_energy_fraction": 0.9998892223669206,
+      "delta_u_fro": 0.23534411671212885,
+      "delta_cross_array_energy_fraction": 0.5120181485949363,
+      "delta_block_diagonal_energy_fraction": 0.48798185140506367,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.94639607917759e-14,
+      "orthogonality_fro": 5.581445638071516e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37687366167023556,
+        "edits": 176,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day18.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05227492666906032,
+      "cross_array_energy_fraction": 0.00020419893230101682,
+      "block_diagonal_energy_fraction": 0.9997958010676989,
+      "delta_u_fro": 0.325043790900986,
+      "delta_cross_array_energy_fraction": 0.4947772055810787,
+      "delta_block_diagonal_energy_fraction": 0.5052227944189214,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.9377120876586e-14,
+      "orthogonality_fro": 5.910230245462391e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.3582089552238806,
+        "edits": 120,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.33432835820895523,
+        "edits": 112,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.3194029850746269,
+        "edits": 107,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day19.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.04156693155838089,
+      "cross_array_energy_fraction": 0.00016237082639992536,
+      "block_diagonal_energy_fraction": 0.9998376291736001,
+      "delta_u_fro": 0.28947250145939873,
+      "delta_cross_array_energy_fraction": 0.49605900547516496,
+      "delta_block_diagonal_energy_fraction": 0.503940994524835,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.967457377043061e-14,
+      "orthogonality_fro": 5.709044241344646e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37037037037037035,
+        "edits": 160,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.375,
+        "edits": 162,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3587962962962963,
+        "edits": 155,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3726851851851852,
+        "edits": 161,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day20.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.041097128542318645,
+      "cross_array_energy_fraction": 0.0001605356583684322,
+      "block_diagonal_energy_fraction": 0.9998394643416316,
+      "delta_u_fro": 0.28552114678766155,
+      "delta_cross_array_energy_fraction": 0.5041211522090954,
+      "delta_block_diagonal_energy_fraction": 0.49587884779090463,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.122885789685047e-14,
+      "orthogonality_fro": 5.78006566824114e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.3853820598006645,
+        "edits": 116,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.4019933554817276,
+        "edits": 121,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.39867109634551495,
+        "edits": 120,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.4152823920265781,
+        "edits": 125,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day21.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.055483579365872865,
+      "cross_array_energy_fraction": 0.0002167327318979409,
+      "block_diagonal_energy_fraction": 0.9997832672681021,
+      "delta_u_fro": 0.3345706386570196,
+      "delta_cross_array_energy_fraction": 0.4956656463945652,
+      "delta_block_diagonal_energy_fraction": 0.5043343536054348,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.733398895726123e-14,
+      "orthogonality_fro": 5.5806281443372334e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.38475499092558985,
+        "edits": 212,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.38475499092558985,
+        "edits": 212,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.39019963702359345,
+        "edits": 215,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.38838475499092556,
+        "edits": 214,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day22.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.06758068688028464,
+      "cross_array_energy_fraction": 0.00026398705812611187,
+      "block_diagonal_energy_fraction": 0.9997360129418739,
+      "delta_u_fro": 0.3623159120265829,
+      "delta_cross_array_energy_fraction": 0.5148109625805469,
+      "delta_block_diagonal_energy_fraction": 0.4851890374194531,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.134643057122546e-14,
+      "orthogonality_fro": 5.785600261287805e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5174129353233831,
+        "edits": 312,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5190713101160862,
+        "edits": 313,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.494195688225539,
+        "edits": 298,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5140961857379768,
+        "edits": 310,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset/k0/s42/day23.pt",
+    "method": "affine_unsup_reset",
+    "seed": 42,
+    "k": "0",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.06894060440683451,
+      "cross_array_energy_fraction": 0.0002692992359641973,
+      "block_diagonal_energy_fraction": 0.9997307007640358,
+      "delta_u_fro": 0.37202828560119194,
+      "delta_cross_array_energy_fraction": 0.49810759617683953,
+      "delta_block_diagonal_energy_fraction": 0.5018924038231605,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.94419829975622e-14,
+      "orthogonality_fro": 5.5712270163304606e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.48655256723716384,
+        "edits": 199,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.4841075794621027,
+        "edits": 198,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.5036674816625917,
+        "edits": 206,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.508557457212714,
+        "edits": 208,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day16.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05450238095148788,
+      "cross_array_energy_fraction": 0.00021289992559174947,
+      "block_diagonal_energy_fraction": 0.9997871000744083,
+      "delta_u_fro": 0.32854132284198284,
+      "delta_cross_array_energy_fraction": 0.5049349963042877,
+      "delta_block_diagonal_energy_fraction": 0.49506500369571227,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.948995145288313e-14,
+      "orthogonality_fro": 5.805759000834215e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.41414141414141414,
+        "edits": 164,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.42424242424242425,
+        "edits": 168,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4116161616161616,
+        "edits": 163,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day17.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.028087201394517827,
+      "cross_array_energy_fraction": 0.00010971563044733526,
+      "block_diagonal_energy_fraction": 0.9998902843695526,
+      "delta_u_fro": 0.23671297870972843,
+      "delta_cross_array_energy_fraction": 0.5012614746032902,
+      "delta_block_diagonal_energy_fraction": 0.4987385253967098,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.767427446523914e-14,
+      "orthogonality_fro": 5.6530778187424477e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37687366167023556,
+        "edits": 176,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3618843683083512,
+        "edits": 169,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.37687366167023556,
+        "edits": 176,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3618843683083512,
+        "edits": 169,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day18.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05211872819412795,
+      "cross_array_energy_fraction": 0.00020358878200831232,
+      "block_diagonal_energy_fraction": 0.9997964112179917,
+      "delta_u_fro": 0.32580163401623236,
+      "delta_cross_array_energy_fraction": 0.4910065585912917,
+      "delta_block_diagonal_energy_fraction": 0.5089934414087083,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.013645104535784e-14,
+      "orthogonality_fro": 5.684856677951525e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.3492537313432836,
+        "edits": 117,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.36716417910447763,
+        "edits": 123,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.35522388059701493,
+        "edits": 119,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day19.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.040601312357620475,
+      "cross_array_energy_fraction": 0.000158598876396955,
+      "block_diagonal_energy_fraction": 0.9998414011236031,
+      "delta_u_fro": 0.28127144833627316,
+      "delta_cross_array_energy_fraction": 0.513202510920871,
+      "delta_block_diagonal_energy_fraction": 0.486797489079129,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.726931925010553e-14,
+      "orthogonality_fro": 5.5429494397419655e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.40046296296296297,
+        "edits": 173,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3912037037037037,
+        "edits": 169,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3773148148148148,
+        "edits": 163,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day20.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.04255619390810058,
+      "cross_array_energy_fraction": 0.0001662351324535179,
+      "block_diagonal_energy_fraction": 0.9998337648675465,
+      "delta_u_fro": 0.2918098932154792,
+      "delta_cross_array_energy_fraction": 0.49976145317455284,
+      "delta_block_diagonal_energy_fraction": 0.5002385468254471,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.081350950154295e-14,
+      "orthogonality_fro": 5.753368739606278e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.39867109634551495,
+        "edits": 120,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.39867109634551495,
+        "edits": 120,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4119601328903654,
+        "edits": 124,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.38870431893687707,
+        "edits": 117,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day21.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05949460670401382,
+      "cross_array_energy_fraction": 0.00023240080743755398,
+      "block_diagonal_energy_fraction": 0.9997675991925624,
+      "delta_u_fro": 0.34116195308999375,
+      "delta_cross_array_energy_fraction": 0.5111594732329856,
+      "delta_block_diagonal_energy_fraction": 0.4888405267670144,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.781548854066687e-14,
+      "orthogonality_fro": 5.632734699073068e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.4319419237749546,
+        "edits": 238,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.40834845735027225,
+        "edits": 225,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.3992740471869328,
+        "edits": 220,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.41197822141560797,
+        "edits": 227,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day22.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.06710642940182297,
+      "cross_array_energy_fraction": 0.00026213448985087104,
+      "block_diagonal_energy_fraction": 0.9997378655101491,
+      "delta_u_fro": 0.36338265629240946,
+      "delta_cross_array_energy_fraction": 0.5082012641308357,
+      "delta_block_diagonal_energy_fraction": 0.49179873586916434,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.92238645100793e-14,
+      "orthogonality_fro": 5.600826027146489e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5290215588723052,
+        "edits": 319,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.5024875621890548,
+        "edits": 303,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5157545605306799,
+        "edits": 311,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_reset_shuffled/k0/s42/day23.pt",
+    "method": "affine_unsup_reset_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.06516344428088491,
+      "cross_array_energy_fraction": 0.0002545447042222067,
+      "block_diagonal_energy_fraction": 0.9997454552957777,
+      "delta_u_fro": 0.3588614542329323,
+      "delta_cross_array_energy_fraction": 0.5059998707407352,
+      "delta_block_diagonal_energy_fraction": 0.49400012925926484,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.776983499424864e-14,
+      "orthogonality_fro": 5.5220335444381056e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.5330073349633252,
+        "edits": 218,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.5281173594132029,
+        "edits": 216,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.511002444987775,
+        "edits": 209,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.5061124694376528,
+        "edits": 207,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day16.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05081926726291404,
+      "cross_array_energy_fraction": 0.00019851276274575797,
+      "block_diagonal_energy_fraction": 0.9998014872372543,
+      "delta_u_fro": 0.3190121350617132,
+      "delta_cross_array_energy_fraction": 0.4993602761130742,
+      "delta_block_diagonal_energy_fraction": 0.5006397238869258,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.056058239141622e-14,
+      "orthogonality_fro": 5.820239333749071e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.3939393939393939,
+        "edits": 156,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.39646464646464646,
+        "edits": 157,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.4166666666666667,
+        "edits": 165,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.39646464646464646,
+        "edits": 157,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day17.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.07468910337173656,
+      "cross_array_energy_fraction": 0.00029175431004584596,
+      "block_diagonal_energy_fraction": 0.9997082456899542,
+      "delta_u_fro": 0.38523068657705556,
+      "delta_cross_array_energy_fraction": 0.5032867494390304,
+      "delta_block_diagonal_energy_fraction": 0.4967132505609696,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.935044923145139e-14,
+      "orthogonality_fro": 5.6265402669046746e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.3576017130620985,
+        "edits": 167,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.3618843683083512,
+        "edits": 169,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3533190578158458,
+        "edits": 165,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3618843683083512,
+        "edits": 169,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day18.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.11746739484056208,
+      "cross_array_energy_fraction": 0.00045885701109594563,
+      "block_diagonal_energy_fraction": 0.9995411429889041,
+      "delta_u_fro": 0.4829452399377616,
+      "delta_cross_array_energy_fraction": 0.5036415564909964,
+      "delta_block_diagonal_energy_fraction": 0.4963584435090036,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.927567572518211e-14,
+      "orthogonality_fro": 5.620866153204713e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.3880597014925373,
+        "edits": 130,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.3492537313432836,
+        "edits": 117,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.3522388059701492,
+        "edits": 118,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.3492537313432836,
+        "edits": 117,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day19.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.14995462648531793,
+      "cross_array_energy_fraction": 0.0005857602597082732,
+      "block_diagonal_energy_fraction": 0.9994142397402918,
+      "delta_u_fro": 0.5458369606418965,
+      "delta_cross_array_energy_fraction": 0.50330818064476,
+      "delta_block_diagonal_energy_fraction": 0.49669181935524,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.044730900941244e-14,
+      "orthogonality_fro": 5.665336813578004e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.38657407407407407,
+        "edits": 167,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.3773148148148148,
+        "edits": 163,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3773148148148148,
+        "edits": 163,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day20.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.18719125996088973,
+      "cross_array_energy_fraction": 0.0007312158592222254,
+      "block_diagonal_energy_fraction": 0.9992687841407778,
+      "delta_u_fro": 0.6075294730202289,
+      "delta_cross_array_energy_fraction": 0.507166856048205,
+      "delta_block_diagonal_energy_fraction": 0.492833143951795,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.095339917957501e-14,
+      "orthogonality_fro": 5.724077566530156e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.39867109634551495,
+        "edits": 120,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.38870431893687707,
+        "edits": 117,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.39867109634551495,
+        "edits": 120,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.4019933554817276,
+        "edits": 121,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day21.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.24141240334227249,
+      "cross_array_energy_fraction": 0.0009430172005557521,
+      "block_diagonal_energy_fraction": 0.9990569827994442,
+      "delta_u_fro": 0.6919478804710668,
+      "delta_cross_array_energy_fraction": 0.5042115767359804,
+      "delta_block_diagonal_energy_fraction": 0.4957884232640196,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.987623473996059e-14,
+      "orthogonality_fro": 5.5421729198665686e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.3938294010889292,
+        "edits": 217,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.3793103448275862,
+        "edits": 209,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.3647912885662432,
+        "edits": 201,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.3720508166969147,
+        "edits": 205,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day22.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.3075359889872337,
+      "cross_array_energy_fraction": 0.0012013124569813817,
+      "block_diagonal_energy_fraction": 0.9987986875430186,
+      "delta_u_fro": 0.7837792966653229,
+      "delta_cross_array_energy_fraction": 0.5006202016170925,
+      "delta_block_diagonal_energy_fraction": 0.49937979838290747,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.960606391017927e-14,
+      "orthogonality_fro": 5.65456640260723e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.5024875621890548,
+        "edits": 303,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5091210613598673,
+        "edits": 307,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.49917081260364843,
+        "edits": 301,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5058043117744611,
+        "edits": 305,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry/k0/s42/day23.pt",
+    "method": "affine_unsup_carry",
+    "seed": 42,
+    "k": "0",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.38351935821755645,
+      "cross_array_energy_fraction": 0.0014981224930373303,
+      "block_diagonal_energy_fraction": 0.9985018775069626,
+      "delta_u_fro": 0.8765255755723288,
+      "delta_cross_array_energy_fraction": 0.4991810666586796,
+      "delta_block_diagonal_energy_fraction": 0.5008189333413204,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.894011405252628e-14,
+      "orthogonality_fro": 5.6610630304480725e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.5158924205378973,
+        "edits": 211,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.5012224938875306,
+        "edits": 205,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.5012224938875306,
+        "edits": 205,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.46454767726161367,
+        "edits": 190,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day16.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 16,
+    "split": "val",
+    "trial_ids": [
+      6,
+      47,
+      57,
+      66,
+      71,
+      85,
+      86,
+      101,
+      111,
+      126,
+      128,
+      171,
+      283,
+      311,
+      340,
+      375,
+      377,
+      381
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.05450238095148788,
+      "cross_array_energy_fraction": 0.00021289992559174947,
+      "block_diagonal_energy_fraction": 0.9997871000744083,
+      "delta_u_fro": 0.32854132284198284,
+      "delta_cross_array_energy_fraction": 0.5049349963042877,
+      "delta_block_diagonal_energy_fraction": 0.49506500369571227,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.948995145288313e-14,
+      "orthogonality_fro": 5.805759000834215e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.41414141414141414,
+        "edits": 164,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.42424242424242425,
+        "edits": 168,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.41919191919191917,
+        "edits": 166,
+        "phonemes": 396,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.4116161616161616,
+        "edits": 163,
+        "phonemes": 396,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day17.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 17,
+    "split": "val",
+    "trial_ids": [
+      14,
+      34,
+      53,
+      58,
+      130,
+      144,
+      145,
+      189,
+      206,
+      245,
+      256,
+      286,
+      316,
+      379,
+      408,
+      414,
+      418
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.07910710557202272,
+      "cross_array_energy_fraction": 0.00030901213114071374,
+      "block_diagonal_energy_fraction": 0.9996909878688592,
+      "delta_u_fro": 0.39754805529861126,
+      "delta_cross_array_energy_fraction": 0.5005370478545794,
+      "delta_block_diagonal_energy_fraction": 0.4994629521454206,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.870900360393096e-14,
+      "orthogonality_fro": 5.530849872344357e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.3554603854389722,
+        "edits": 166,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.37044967880085655,
+        "edits": 173,
+        "phonemes": 467,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.3683083511777302,
+        "edits": 172,
+        "phonemes": 467,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day18.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 18,
+    "split": "val",
+    "trial_ids": [
+      20,
+      28,
+      61,
+      64,
+      84,
+      98,
+      99,
+      151,
+      155,
+      165,
+      190,
+      240,
+      288,
+      371,
+      428
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.12789763528868897,
+      "cross_array_energy_fraction": 0.0004996001378464413,
+      "block_diagonal_energy_fraction": 0.9995003998621536,
+      "delta_u_fro": 0.5063125284102716,
+      "delta_cross_array_energy_fraction": 0.4989133983160348,
+      "delta_block_diagonal_energy_fraction": 0.5010866016839652,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.858702202770066e-14,
+      "orthogonality_fro": 5.647848056704469e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.34328358208955223,
+        "edits": 115,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "affine": {
+        "per": 0.3940298507462687,
+        "edits": 132,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_u": {
+        "per": 0.3522388059701492,
+        "edits": 118,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "polar_p": {
+        "per": 0.34626865671641793,
+        "edits": 116,
+        "phonemes": 335,
+        "trials": 15
+      },
+      "block_so": {
+        "per": 0.3492537313432836,
+        "edits": 117,
+        "phonemes": 335,
+        "trials": 15
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day19.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 19,
+    "split": "val",
+    "trial_ids": [
+      5,
+      11,
+      25,
+      78,
+      79,
+      107,
+      127,
+      135,
+      177,
+      186,
+      208,
+      222,
+      239,
+      320,
+      364,
+      417,
+      429
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.17119638808675747,
+      "cross_array_energy_fraction": 0.0006687358909638964,
+      "block_diagonal_energy_fraction": 0.999331264109036,
+      "delta_u_fro": 0.584577152603006,
+      "delta_cross_array_energy_fraction": 0.5009690807963143,
+      "delta_block_diagonal_energy_fraction": 0.4990309192036857,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.031438729799799e-14,
+      "orthogonality_fro": 5.804552786378663e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.37962962962962965,
+        "edits": 164,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "affine": {
+        "per": 0.41203703703703703,
+        "edits": 178,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_u": {
+        "per": 0.39351851851851855,
+        "edits": 170,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "polar_p": {
+        "per": 0.40046296296296297,
+        "edits": 173,
+        "phonemes": 432,
+        "trials": 17
+      },
+      "block_so": {
+        "per": 0.38657407407407407,
+        "edits": 167,
+        "phonemes": 432,
+        "trials": 17
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day20.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 20,
+    "split": "val",
+    "trial_ids": [
+      19,
+      134,
+      163,
+      181,
+      184,
+      187,
+      202,
+      270,
+      309,
+      318,
+      403,
+      407,
+      435
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.2166510163928364,
+      "cross_array_energy_fraction": 0.0008462930327845174,
+      "block_diagonal_energy_fraction": 0.9991537069672155,
+      "delta_u_fro": 0.6560742519865174,
+      "delta_cross_array_energy_fraction": 0.5033322327045947,
+      "delta_block_diagonal_energy_fraction": 0.4966677672954053,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.041162968696984e-14,
+      "orthogonality_fro": 5.696442496197375e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4219269102990033,
+        "edits": 127,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "affine": {
+        "per": 0.5049833887043189,
+        "edits": 152,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_u": {
+        "per": 0.38870431893687707,
+        "edits": 117,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "polar_p": {
+        "per": 0.4119601328903654,
+        "edits": 124,
+        "phonemes": 301,
+        "trials": 13
+      },
+      "block_so": {
+        "per": 0.38870431893687707,
+        "edits": 117,
+        "phonemes": 301,
+        "trials": 13
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day21.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 21,
+    "split": "val",
+    "trial_ids": [
+      2,
+      22,
+      31,
+      69,
+      96,
+      109,
+      118,
+      150,
+      153,
+      180,
+      192,
+      230,
+      263,
+      267,
+      277,
+      334,
+      345,
+      402,
+      421,
+      425
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.2826887249881164,
+      "cross_array_energy_fraction": 0.0011042528319848298,
+      "block_diagonal_energy_fraction": 0.9988957471680152,
+      "delta_u_fro": 0.746686045692341,
+      "delta_cross_array_energy_fraction": 0.5070285525971427,
+      "delta_block_diagonal_energy_fraction": 0.49297144740285725,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.893427072771248e-14,
+      "orthogonality_fro": 5.657928163452789e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4010889292196007,
+        "edits": 221,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "affine": {
+        "per": 0.5372050816696915,
+        "edits": 296,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_u": {
+        "per": 0.44646098003629764,
+        "edits": 246,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "polar_p": {
+        "per": 0.43738656987295826,
+        "edits": 241,
+        "phonemes": 551,
+        "trials": 20
+      },
+      "block_so": {
+        "per": 0.41742286751361163,
+        "edits": 230,
+        "phonemes": 551,
+        "trials": 20
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day22.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 22,
+    "split": "val",
+    "trial_ids": [
+      8,
+      26,
+      38,
+      52,
+      60,
+      63,
+      70,
+      123,
+      170,
+      179,
+      182,
+      193,
+      200,
+      214,
+      220,
+      252,
+      265,
+      275,
+      287,
+      312,
+      344,
+      358,
+      359,
+      374
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.3755544471108548,
+      "cross_array_energy_fraction": 0.001467009559026777,
+      "block_diagonal_energy_fraction": 0.9985329904409732,
+      "delta_u_fro": 0.8578711645837779,
+      "delta_cross_array_energy_fraction": 0.5103037603023398,
+      "delta_block_diagonal_energy_fraction": 0.4896962396976602,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 6.9796272213848e-14,
+      "orthogonality_fro": 5.744262927734052e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.5107794361525705,
+        "edits": 308,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "affine": {
+        "per": 0.6235489220563848,
+        "edits": 376,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_u": {
+        "per": 0.5522388059701493,
+        "edits": 333,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "polar_p": {
+        "per": 0.5472636815920398,
+        "edits": 330,
+        "phonemes": 603,
+        "trials": 24
+      },
+      "block_so": {
+        "per": 0.5140961857379768,
+        "edits": 310,
+        "phonemes": 603,
+        "trials": 24
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  },
+  {
+    "file": "/content/BIT-Experiments/results/ctc_recal_t12_gru/affine_unsup_carry_shuffled/k0/s42/day23.pt",
+    "method": "affine_unsup_carry_shuffled",
+    "seed": 42,
+    "k": "0",
+    "day": 23,
+    "split": "val",
+    "trial_ids": [
+      12,
+      54,
+      68,
+      75,
+      88,
+      90,
+      92,
+      129,
+      156,
+      253,
+      308,
+      313,
+      369,
+      378,
+      388,
+      404,
+      432,
+      439
+    ],
+    "geometry": {
+      "rank": 256,
+      "positive_definite": true,
+      "det_u": 1.0,
+      "cross_array_energy": 0.44734142199991644,
+      "cross_array_energy_fraction": 0.001747427429687174,
+      "block_diagonal_energy_fraction": 0.9982525725703129,
+      "delta_u_fro": 0.9371553596514695,
+      "delta_cross_array_energy_fraction": 0.5093495506641541,
+      "delta_block_diagonal_energy_fraction": 0.4906504493358459,
+      "chance_block_diagonal_fraction": 0.5,
+      "reconstruction_fro": 7.020744925590135e-14,
+      "orthogonality_fro": 5.898095710760719e-14
+    },
+    "scores": {
+      "zero_shot": {
+        "per": 0.4889975550122249,
+        "edits": 200,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "affine": {
+        "per": 0.6625916870415648,
+        "edits": 271,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_u": {
+        "per": 0.6014669926650367,
+        "edits": 246,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "polar_p": {
+        "per": 0.5843520782396088,
+        "edits": 239,
+        "phonemes": 409,
+        "trials": 18
+      },
+      "block_so": {
+        "per": 0.5330073349633252,
+        "edits": 218,
+        "phonemes": 409,
+        "trials": 18
+      }
+    },
+    "backbone": "gru_phoneme_ctc",
+    "dataset": "willett_2023_text",
+    "init_scope": "past_only_from_scratch"
+  }
+]

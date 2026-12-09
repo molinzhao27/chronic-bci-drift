@@ -1,0 +1,157 @@
+{
+  "git_sha": "unknown",
+  "checkpoint": "/content/BIT-Experiments/checkpoints/fettuccine-base-s42/BEST.pt",
+  "checkpoint_sha256": "2ab1a4666eed84a832061b921bc1ee0303c18b0185cfc67a00794489e35f0b8d",
+  "dataset": "brandman_2024_text",
+  "in_channels": 512,
+  "settings": {
+    "cache": "/content/BIT-Experiments/data/processed/t15_b2t25_cache.h5",
+    "checkpoint": "/content/BIT-Experiments/checkpoints/fettuccine-base-s42/BEST.pt",
+    "out": "/content/BIT-Experiments/results/usable_wer_t15_base_all11_s43_k5",
+    "cohort": "all_future",
+    "budgets": [
+      "5"
+    ],
+    "epochs": 100,
+    "prev_epochs": 100,
+    "prev_lr": 0.0008,
+    "batch_size": 16,
+    "micro_batch_size": 16,
+    "max_tokens": 96,
+    "n_shuffles": 5,
+    "seed": 43,
+    "device": "cuda"
+  },
+  "days": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "common_budget_days": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "dev_days": [
+    34,
+    35,
+    36,
+    37,
+    38
+  ],
+  "confirmatory_days": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "day_audit": {
+    "34": {
+      "date": "2024.05.10",
+      "available_earlier": 110,
+      "scoring_trials": 10,
+      "in_common_budget_days": true
+    },
+    "35": {
+      "date": "2024.06.14",
+      "available_earlier": 90,
+      "scoring_trials": 13,
+      "in_common_budget_days": true
+    },
+    "36": {
+      "date": "2024.07.19",
+      "available_earlier": 169,
+      "scoring_trials": 21,
+      "in_common_budget_days": true
+    },
+    "37": {
+      "date": "2024.07.21",
+      "available_earlier": 160,
+      "scoring_trials": 26,
+      "in_common_budget_days": true
+    },
+    "38": {
+      "date": "2024.07.28",
+      "available_earlier": 161,
+      "scoring_trials": 24,
+      "in_common_budget_days": true
+    },
+    "39": {
+      "date": "2025.01.10",
+      "available_earlier": 106,
+      "scoring_trials": 10,
+      "in_common_budget_days": true
+    },
+    "40": {
+      "date": "2025.01.12",
+      "available_earlier": 163,
+      "scoring_trials": 25,
+      "in_common_budget_days": true
+    },
+    "41": {
+      "date": "2025.03.14",
+      "available_earlier": 10,
+      "scoring_trials": 11,
+      "in_common_budget_days": true
+    },
+    "42": {
+      "date": "2025.03.16",
+      "available_earlier": 101,
+      "scoring_trials": 11,
+      "in_common_budget_days": true
+    },
+    "43": {
+      "date": "2025.03.30",
+      "available_earlier": 116,
+      "scoring_trials": 13,
+      "in_common_budget_days": true
+    },
+    "44": {
+      "date": "2025.04.13",
+      "available_earlier": 69,
+      "scoring_trials": 14,
+      "in_common_budget_days": true
+    }
+  },
+  "arm_param_counts": {
+    "prev_session_zero_shot": 0,
+    "w2_mean_only_0label": 0,
+    "w2_diag_a05_0label": 0,
+    "w2_phys_a05_0label": 0,
+    "w2_full_a05_0label": 0,
+    "w2_shuf_a05_0label_p0": 0,
+    "w2_shuf_a05_0label_p1": 0,
+    "w2_shuf_a05_0label_p2": 0,
+    "w2_shuf_a05_0label_p3": 0,
+    "w2_shuf_a05_0label_p4": 0,
+    "ortho4x128_frozen": 65536,
+    "lr_so_r4_frozen": 5120,
+    "w2_plus_lr_so_r4_frozen": 5120,
+    "ft_lr8e4_fett_default": 6387136,
+    "ft_lr3e4": 6387136,
+    "ft_lr1e4": 6387136,
+    "ft_lr3e5_lowlr": 6387136,
+    "ft_replay_lr3e4": 6387136,
+    "ft_replay_lr1e4": 6387136,
+    "w2_phys_plus_ft_lr1e4": 6387136,
+    "w2_phys_plus_ft_replay1e4": 6387136
+  }
+}

@@ -35,3 +35,28 @@ results/mechinterp/phase2/*/*.pt
 results/pos_check/token_predictions.npz
 results/**/_*_work/
 uv.lock
+
+# Local LaTeX editor artifacts (Texpile)
+.texpile/
+writeup/**/output/
+
+# Large model weights, Core ML bundles, binary corpora, archives, and bulky traces
+*.pt
+*.bin
+*.npz
+*.npy
+*.tar.gz
+*.safetensors
+*.mlmodel
+*.mlpackage/
+mobile/iphone_causal_bci/Resources/Spikes/
+mobile/iphone_causal_bci/.inputs/
+mobile/iphone_causal_bci/Verification/build/
+results/paper1/**/bundles/
+results/paper1/**/corpora/
+results/paper1/**/tokenizer_meta.json
+results/paper1/**/trials.jsonl
+results/paper1/**/onset_trace_*.jsonl
+results/paper1/**/per_word_attribution.csv
+results/paper1/**/chunk_*.jsonl
+

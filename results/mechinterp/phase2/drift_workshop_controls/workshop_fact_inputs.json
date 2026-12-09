@@ -1,0 +1,32 @@
+{
+  "w3_anatomy": {
+    "source": "scripts/drift_workshop_controls.py#run_w3 (steps argument to optimize_clean_adapter)",
+    "steps": 100
+  },
+  "w1_multiplier": {
+    "0": {
+      "files": [
+        "w1_so_r0_vs_rolling_affine_s42_updates.csv",
+        "w1_so_r0_vs_rolling_affine_s43_updates.csv",
+        "w1_so_r0_vs_rolling_affine_s44_updates.csv"
+      ],
+      "n": 1125,
+      "median": 0.521360238743488,
+      "min": 0.07949950579104835,
+      "max": 1.8650784900235207,
+      "gt2": 0
+    },
+    "8": {
+      "files": [
+        "w1_so_r8_vs_rolling_affine_s42_updates.csv",
+        "w1_so_r8_vs_rolling_affine_s43_updates.csv",
+        "w1_so_r8_vs_rolling_affine_s44_updates.csv"
+      ],
+      "n": 1125,
+      "median": 0.5756328179363556,
+      "min": 0.0674463880669299,
+      "max": 3.3841113433292103,
+      "gt2": 113
+    }
+  }
+}

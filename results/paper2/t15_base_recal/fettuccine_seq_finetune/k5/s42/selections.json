@@ -1,0 +1,200 @@
+{
+  "34": {
+    "status": "scored",
+    "calibration_day": 34,
+    "observed_train_ids": [
+      6719,
+      6720,
+      6721,
+      6722,
+      6723
+    ],
+    "updated_from_train_ids": [
+      6719,
+      6720,
+      6721,
+      6722,
+      6723
+    ]
+  },
+  "35": {
+    "status": "scored",
+    "calibration_day": 35,
+    "observed_train_ids": [
+      6829,
+      6830,
+      6831,
+      6832,
+      6833
+    ],
+    "updated_from_train_ids": [
+      6829,
+      6830,
+      6831,
+      6832,
+      6833
+    ]
+  },
+  "36": {
+    "status": "scored",
+    "calibration_day": 36,
+    "observed_train_ids": [
+      6919,
+      6920,
+      6921,
+      6922,
+      6923
+    ],
+    "updated_from_train_ids": [
+      6919,
+      6920,
+      6921,
+      6922,
+      6923
+    ]
+  },
+  "37": {
+    "status": "scored",
+    "calibration_day": 37,
+    "observed_train_ids": [
+      7088,
+      7089,
+      7090,
+      7091,
+      7092
+    ],
+    "updated_from_train_ids": [
+      7088,
+      7089,
+      7090,
+      7091,
+      7092
+    ]
+  },
+  "38": {
+    "status": "scored",
+    "calibration_day": 38,
+    "observed_train_ids": [
+      7248,
+      7249,
+      7250,
+      7251,
+      7252
+    ],
+    "updated_from_train_ids": [
+      7248,
+      7249,
+      7250,
+      7251,
+      7252
+    ]
+  },
+  "39": {
+    "status": "scored",
+    "calibration_day": 39,
+    "observed_train_ids": [
+      7409,
+      7410,
+      7411,
+      7412,
+      7413
+    ],
+    "updated_from_train_ids": [
+      7409,
+      7410,
+      7411,
+      7412,
+      7413
+    ]
+  },
+  "40": {
+    "status": "scored",
+    "calibration_day": 40,
+    "observed_train_ids": [
+      7515,
+      7516,
+      7517,
+      7518,
+      7519
+    ],
+    "updated_from_train_ids": [
+      7515,
+      7516,
+      7517,
+      7518,
+      7519
+    ]
+  },
+  "41": {
+    "status": "scored",
+    "calibration_day": 41,
+    "observed_train_ids": [
+      7678,
+      7679,
+      7680,
+      7681,
+      7682
+    ],
+    "updated_from_train_ids": [
+      7678,
+      7679,
+      7680,
+      7681,
+      7682
+    ]
+  },
+  "42": {
+    "status": "scored",
+    "calibration_day": 42,
+    "observed_train_ids": [
+      7737,
+      7738,
+      7739,
+      7740,
+      7741
+    ],
+    "updated_from_train_ids": [
+      7737,
+      7738,
+      7739,
+      7740,
+      7741
+    ]
+  },
+  "43": {
+    "status": "scored",
+    "calibration_day": 43,
+    "observed_train_ids": [
+      7838,
+      7839,
+      7840,
+      7841,
+      7842
+    ],
+    "updated_from_train_ids": [
+      7838,
+      7839,
+      7840,
+      7841,
+      7842
+    ]
+  },
+  "44": {
+    "status": "scored",
+    "calibration_day": 44,
+    "observed_train_ids": [
+      8003,
+      8004,
+      8005,
+      8006,
+      8007
+    ],
+    "updated_from_train_ids": [
+      8003,
+      8004,
+      8005,
+      8006,
+      8007
+    ]
+  }
+}
