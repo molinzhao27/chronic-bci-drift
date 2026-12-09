@@ -202,6 +202,13 @@ def _splice(spikes, text, intervals, donor, rng, max_bins):
     return torch.cat(pieces), " ".join(phrases), mapped
 
 
+def parse_warp_range(raw):
+    values = tuple(map(float, raw.split(",")))
+    if len(values) != 2 or not 0 < values[0] <= values[1] < math.inf:
+        raise ValueError("Expected --word-warp-range lo,hi with 0 < lo <= hi")
+    return values
+
+
 def augment_words(
     spikes: Tensor, text: str, word_intervals: Intervals | None, *, rng: np.random.Generator,
     word_warp_prob: float = 0.9, word_warp_range: tuple[float, float] = (0.80, 1.25),

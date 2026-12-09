@@ -140,6 +140,169 @@ class CacheSplit:
         return h.hexdigest()
 
 
+def _feature_hash(frames):
+    """Canonical little-endian float32 in native T15 channel order, before augmentation."""
+    data = np.array(frames, dtype="<f4", order="C", copy=True)
+    if not np.isfinite(data).all():
+        raise ValueError("Nonfinite feature in leakage audit")
+    data[data == 0] = 0  # canonicalize negative zero
+    digest = hashlib.sha256(np.asarray(data.shape, dtype="<i8").tobytes())
+    digest.update(memoryview(data).cast("B"))
+    return digest.digest()
+
+
+def _trial_hashes(group, channels):
+    spikes, offsets = group["spikes"], group["offsets"][:]
+    if (spikes.ndim != 2 or spikes.shape[1] != channels or offsets.ndim != 1
+            or offsets.dtype.kind not in "iu" or len(offsets) != len(group["day_idx"]) + 1
+            or offsets[0] != 0 or offsets[-1] != len(spikes) or np.any(offsets[1:] <= offsets[:-1])):
+        raise ValueError(f"Incomplete trial coverage in {group.name}")
+    for lo, hi in zip(offsets[:-1], offsets[1:]):
+        yield _feature_hash(spikes[lo:hi])
+
+
+class WairagkarTrials:
+    """Read native converter trial groups, or a packed /train cache retaining source IDs."""
+
+    def __init__(self, files, channels):
+        self.rows = []
+        self.ids = []
+        self.dates = []
+        self.blocks = []
+        self.lengths = []
+        for file in files:
+            if "train" in file:
+                split = CacheSplit(file, "train")
+                group = split.group
+                if split.dataset != "brandman_2024_text" or split.in_channels != channels:
+                    raise ValueError("Extra training needs matching T15 features")
+                if split.offsets[0] != 0 or split.offsets[-1] != len(group["spikes"]):
+                    raise ValueError("Incomplete Wairagkar feature offsets")
+                sessions = group["w_session"].asstr()[:]
+                indices = group["w_index"][:]
+                for i, (session, index, day, block, length) in enumerate(zip(
+                        sessions, indices, split.days, split.blocks, np.diff(split.offsets), strict=True)):
+                    self.rows.append((split, i))
+                    self.ids.append(self.source_id(session, index))
+                    self.dates.append(split.dates[day])
+                    self.blocks.append(block)
+                    self.lengths.append(length)
+            else:
+                if file.attrs.get("source") not in ("wairagkar2025", b"wairagkar2025"):
+                    raise ValueError("Expected a Wairagkar converter export")
+                for key, group in file.items():
+                    dataset = group["input_features"]
+                    source = self.source_id(group.attrs["session"], group.attrs["w_index"])
+                    _, index = source
+                    if (dataset.ndim != 2 or dataset.shape[1] != channels or not len(dataset)
+                            or key != f"trial_{index:04d}" or group.attrs["n_time_steps"] != len(dataset)):
+                        raise ValueError("Invalid Wairagkar trial geometry or source ID")
+                    self.rows.append((group, None))
+                    self.ids.append(source)
+                    self.dates.append(None)
+                    self.blocks.append(-1)
+                    self.lengths.append(len(dataset))
+        if len(set(self.ids)) != len(self.ids):
+            raise ValueError("Duplicate Wairagkar source trial IDs")
+
+    @staticmethod
+    def source_id(session, trial):
+        # Native HDF5 attributes can be fixed-length bytes or variable-length UTF-8.
+        if isinstance(session, bytes):
+            session = session.decode("ascii")
+        match = re.fullmatch(r"t15_day([0-9]+)", str(session).strip(), flags=re.IGNORECASE)
+        if not match or isinstance(trial, (bool, np.bool_)) or not isinstance(trial, (int, np.integer)) or trial < 0:
+            raise ValueError("Invalid Wairagkar source trial identity")
+        return f"t15_day{int(match[1]):03d}", int(trial)
+
+    def spikes(self, i):
+        group, index = self.rows[i]
+        features = torch.from_numpy(group["input_features"][:]) if index is None else group.spikes(index)
+        return features.float()
+
+    def reference(self, i):
+        group, index = self.rows[i]
+        if index is not None:
+            return group.reference(index)
+        label = group.attrs["sentence_label"]
+        return label.decode("utf-8") if isinstance(label, bytes) else str(label)
+
+
+class ExtraTrainSplit:
+    """Append disjoint train rows while preserving official alignment/validation indices."""
+
+    def __init__(self, official, train, extra_files, *, latest_date=None):
+        if train.dataset != "brandman_2024_text" or train.group.name != "/train":
+            raise ValueError("Extra training needs an official T15 train cache")
+        extra = WairagkarTrials(extra_files, train.in_channels)
+        self.base, self.extra = train, extra
+        self.group, self.dataset, self.in_channels = train.group, train.dataset, train.in_channels
+        # Source IDs catch re-zscored / truncated copies whose feature digests differ.
+        table = Path(__file__).resolve().parents[2] / "results/mechinterp/phase0/wairagkar_overlap_trials.csv"
+        known, session_dates = set(), {}
+        with table.open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                session = row["w_session"]
+                known.add((session, int(row["w_index"])))
+                day = row["b2t_session"].removeprefix("t15.")
+                if session_dates.setdefault(session, day) != day:
+                    raise ValueError("Inconsistent recording dates in Wairagkar overlap table")
+        if len(known) != 5617:
+            raise ValueError("Incomplete Wairagkar overlap table")
+        # Hash feature tensors only. Held-out labels are never opened or decoded.
+        heldout = set()
+        counts = {}
+        for name in ("val", "test"):
+            hashes = list(_trial_hashes(official[name], self.in_channels))
+            counts[name] = len(hashes)
+            if not hashes:
+                raise ValueError(f"Missing official {name} fingerprints")
+            heldout.update(hashes)
+        seen = set(_trial_hashes(train.group, self.in_channels))
+        reserved = set(train.dates) | set(official["val/day_idx"][:]) | set(official["test/day_idx"][:])
+        first_day = max(100, 1 + max(reserved))
+        mapping = {s: first_day + j for j, s in enumerate(sorted({s for s, _ in extra.ids}))}
+        accepted, days = [], []
+        rejected = dict(heldout=0, known_overlap=0, duplicate=0, unverified_chronology=0)
+        digest = hashlib.sha256()
+        for i, source in enumerate(extra.ids):
+            h = _feature_hash(extra.spikes(i).numpy())
+            date = extra.dates[i] or session_dates.get(source[0])
+            if source[0] in session_dates and session_dates[source[0]] != date:
+                raise ValueError("Wairagkar date conflicts with official source session")
+            if h in heldout:
+                rejected["heldout"] += 1
+            elif source in known:
+                rejected["known_overlap"] += 1
+            elif h in seen:
+                rejected["duplicate"] += 1
+            elif latest_date and (date is None or date > latest_date):
+                rejected["unverified_chronology"] += 1
+            else:
+                seen.add(h)
+                accepted.append(i)
+                days.append(mapping[source[0]])
+                digest.update(h)
+                digest.update(json.dumps([source, days[-1], date, extra.reference(i)]).encode())
+        self.rows = np.asarray(accepted, dtype=np.int64)
+        self.days = np.concatenate((train.days, np.asarray(days, dtype=np.int64)))
+        self.blocks = np.concatenate((train.blocks, np.asarray(extra.blocks, dtype=np.int64)[self.rows]))
+        lengths = np.asarray(extra.lengths, dtype=np.int64)[self.rows]
+        self.offsets = np.r_[train.offsets, train.offsets[-1] + lengths.cumsum()]
+        self.extra_days = sorted(set(days))
+        self.audit = dict(official_trials=counts, known_overlap_ids=len(known), candidates=len(extra.ids),
+                          admitted=len(accepted), excluded=rejected, day_ids=self.extra_days,
+                          admitted_sha256=digest.hexdigest())
+
+    def spikes(self, i):
+        return self.base.spikes(i) if i < len(self.base.days) else self.extra.spikes(self.rows[i - len(self.base.days)])
+
+    def reference(self, i):
+        if i < len(self.base.days):
+            return self.base.reference(i)
+        return self.extra.reference(self.rows[i - len(self.base.days)])
+
+
 def manifest(train, val, pretrain_max_day=None, heldout_dates=None, *, all_days: bool = False):
     if (train.dataset, train.in_channels) != (val.dataset, val.in_channels):
         raise ValueError("Train/val dataset or channel count mismatch")
