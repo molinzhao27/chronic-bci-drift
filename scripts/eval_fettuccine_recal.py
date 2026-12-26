@@ -19,7 +19,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bit_experiments import fettuccine_data as fd
-from bit_experiments.fettuccine_whisper import CONDITIONS, SEQUENTIAL_INPUT_ARMS, cosine_lr
+from bit_experiments.fettuccine_whisper import CONDITIONS, INPUT_ARMS, LATENT_ARMS, SEQUENTIAL_INPUT_ARMS, cosine_lr
 from bit_experiments.textmetrics import char_errors, word_errors
 
 
@@ -29,6 +29,8 @@ def parser():
     p.add_argument("--checkpoint", type=Path, required=True, help="BEST.pt beside the saved backbone/")
     p.add_argument("--out", type=Path, required=True)
     fd.split_arguments(p)
+    p.add_argument("--save-android-adapters-dir", type=Path, default=argparse.SUPPRESS,
+                   help="Save validation-only daily input/latent states under METHOD/kK/sSEED/dayN.pt")
     p.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
     p.add_argument("--regimes", nargs="+", choices=("supervised", "unsup_reset", "unsup_carry", "unsup"),
                    default=["supervised", "unsup_reset", "unsup_carry"])
@@ -174,6 +176,28 @@ def method_name(condition, regime, shuffle=False):
     return f"{condition}_{regime}" + ("_shuffled" if shuffle else "")
 
 
+def save_android_adapter(path, model, *, day, split, val_index_sha256, checkpoint_sha256):
+    """Save only the fitted daily maps. Finetuning changes the backbone and needs a full export."""
+    if split != "val" or type(day) is not int or day < 0:
+        raise ValueError("Android daily adapters require a validation day and --val-only")
+    if model.condition not in (*INPUT_ARMS, *LATENT_ARMS):
+        raise ValueError("Expected a daily input or latent adapter")
+    for digest in (val_index_sha256, checkpoint_sha256):
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("Missing Android validation or checkpoint SHA-256")
+
+    def state(module):
+        return {k: v.detach().cpu().clone() for k, v in module.state_dict().items()}
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        raise FileExistsError(f"Daily adapter already exists at {path}")
+    fd.save_checkpoint(path, dict(
+        split=split, val_index_sha256=val_index_sha256, checkpoint_sha256=checkpoint_sha256,
+        day_id=day, condition=model.condition, pre_adapter=state(model.pre_adapter),
+        latent_adapter=state(model.latent_adapter)))
+
+
 def score_sessions(model, state, tokenizer, train, evaluation, pools, condition, regime, budget, seed, args,
                    *, target_moments=None, curves=None, shuffle=False):
     device = next(model.parameters()).device
@@ -236,6 +260,12 @@ def score_sessions(model, state, tokenizer, train, evaluation, pools, condition,
                 base_epoch=args.checkpoint_epoch, train_index_sha256=train.signature(),
                 base_sha256=args.base_sha256, scoring_ids=scoring,
                 delta_weight=model.pre_adapter.delta_weight.detach().cpu(), bias=model.pre_adapter.bias.detach().cpu()))
+        if getattr(args, "save_android_adapters_dir", None) is not None and not getattr(args, "lr_pilot", False):
+            if condition in (*INPUT_ARMS, *LATENT_ARMS):
+                adapter = args.save_android_adapters_dir / method / f"k{budget}" / f"s{seed}" / f"day{day}.pt"
+                save_android_adapter(adapter, model, day=int(day), split=args.split,
+                                     val_index_sha256=args.android_val_index_sha256,
+                                     checkpoint_sha256=args.base_sha256)
         selections[day] = selection | dict(updated_from_train_ids=used)
         day_rows = fd.predictions(model, tokenizer, evaluation, scoring, args.micro_batch_size, device, args.max_tokens)
         rows.extend(day_rows)
@@ -344,6 +374,12 @@ def pair_on_scored_days(candidate, baseline, days, common, n_boot, stats, labels
 
 
 def run(args):
+    android = getattr(args, "save_android_adapters_dir", None)
+    if android is not None:
+        if args.split != "val" or args.allow_test:
+            raise ValueError("--save-android-adapters-dir requires --val-only and --split val")
+        if android.resolve() == args.out.resolve():
+            raise ValueError("Use a separate directory to preserve the original affine checkpoints")
     if args.split == "test" and not args.allow_test:
         raise ValueError("--split test requires --allow-test")
     if min(args.adapt_epochs, args.batch_size, args.micro_batch_size, args.max_tokens, args.n_boot) < 1:
@@ -413,6 +449,8 @@ def run(args):
                     if online and condition in SUPERVISED_ONLY:
                         continue
                     opts = copy(args)
+                    if android is not None:
+                        opts.android_val_index_sha256 = split["val_index_sha256"]
                     opts.lr = rates.get(condition, args.lr)
                     control = online and condition != "zero_shot" and args.unsup_shuffle_control
                     for shuffle in ((False, True) if control else (False,)):
@@ -425,6 +463,9 @@ def run(args):
                                 cache_key = ("prev_session_zero_shot", seed)
                             elif condition == "zero_shot" or (not online and budget == "0" and condition != "affine"):
                                 cache_key = ("zero_shot_eval",)
+                            if android is not None and condition not in ("zero_shot", "prev_session_zero_shot"):
+                                # A reused zero-shot score has no fitted state to save.
+                                cache_key = None
                             if cache_key is not None and cache_key in reusable:
                                 src_dir, c_rows, c_sessions = reusable[cache_key]
                                 directory = args.out / method / f"k{budget}" / f"s{seed}"
