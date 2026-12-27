@@ -1,6 +1,7 @@
 """Whisper with a temporal neural U-Net and encoder self-attention LoRA (FETTUCCINE D/F/H)."""
 from __future__ import annotations
 
+import inspect
 import math
 from dataclasses import dataclass
 
@@ -424,10 +425,29 @@ def can_use_fast_whisper_encoder(whisper: nn.Module) -> bool:
     )
 
 
+def whisper_sinusoids(length: int, channels: int, max_timescale: float = 10000.0) -> torch.Tensor:
+    """Analytic sinusoidal positional embeddings matching HF WhisperEncoder.embed_positions."""
+    if length < 0:
+        raise ValueError(f"length must be non-negative, got {length}")
+    if channels <= 0 or channels % 2 != 0:
+        raise ValueError(f"channels must be a positive even integer, got {channels}")
+    half = channels // 2
+    if half == 1:
+        inv_timescales = torch.ones(1, dtype=torch.float32)
+    else:
+        log_timescale_increment = math.log(max_timescale) / (half - 1)
+        inv_timescales = torch.exp(-log_timescale_increment * torch.arange(half, dtype=torch.float32))
+    scaled_time = torch.arange(length, dtype=torch.float32).view(-1, 1) * inv_timescales.view(1, -1)
+    return torch.cat([scaled_time.sin(), scaled_time.cos()], dim=1)
+
+
 def _forward_fast_whisper_encoder(encoder: nn.Module, neural: torch.Tensor) -> torch.Tensor:
     """Hook-free static-T bidirectional SDPA WhisperEncoder stack (is_causal=False, attn_mask=None)."""
-    x = F.gelu(encoder.conv1(neural.transpose(1, 2)))
-    x = F.gelu(encoder.conv2(x)).transpose(1, 2)
+    if getattr(encoder, "_fettuccine_single_gelu", False):
+        x = F.gelu(encoder.conv2(encoder.conv1(neural.transpose(1, 2)))).transpose(1, 2)
+    else:
+        x = F.gelu(encoder.conv1(neural.transpose(1, 2)))
+        x = F.gelu(encoder.conv2(x)).transpose(1, 2)
     pos = encoder.embed_positions.weight[: x.size(1)].to(device=x.device, dtype=x.dtype)
     x = F.dropout(x + pos, p=float(encoder.dropout), training=encoder.training)
     for layer in encoder.layers:
@@ -539,7 +559,8 @@ class FettuccineWhisper(nn.Module):
     def __init__(self, backbone: WhisperForConditionalGeneration, widths=WIDTHS, *, adapt_augment="auto",
                  in_channels=512, lora_rank=8, lora_dropout=None, label_smoothing=0.,
                  aux_ctc_type="char28", aux_ctc_weight=0., day_input_mode="none", day_ids=None,
-                 day_identity_dropout=0., dataset_preset="t15", augment_options=None):
+                 day_identity_dropout=0., dataset_preset="t15", augment_options=None,
+                 extend_encoder_positions: int = 0, single_gelu: bool = False):
         super().__init__()
         defaults = DATASET_PRESETS[dataset_preset]
         if lora_dropout is None:
@@ -554,13 +575,24 @@ class FettuccineWhisper(nn.Module):
             raise ValueError("Invalid day alignment mode or identity dropout")
         if day_identity_dropout and day_input_mode == "none":
             raise ValueError("Day identity dropout requires day alignment")
+        if (isinstance(extend_encoder_positions, bool)
+                or not isinstance(extend_encoder_positions, int)
+                or extend_encoder_positions < 0):
+            raise ValueError("extend_encoder_positions must be a non-negative integer")
         self.label_smoothing = label_smoothing
         self.aux_ctc_weight = aux_ctc_weight
         self.in_channels = in_channels
+        self.extend_encoder_positions = extend_encoder_positions
+        self.single_gelu = bool(single_gelu)
         self.whisper = backbone.requires_grad_(False)
         encoder = self.whisper.model.encoder
+        if self.extend_encoder_positions > 0:
+            self._extend_encoder_positions(self.extend_encoder_positions)
+        if self.single_gelu:
+            encoder._fettuccine_single_gelu = True
         # The authors' exported Whisper encoder replaces both mel convolutions with
-        # frozen, bias-free identity pointwise convolutions, retaining both GELUs.
+        # frozen, bias-free identity pointwise convolutions, retaining both GELUs
+        # (or a single GELU when single_gelu=True).
         for name in ("conv1", "conv2"):
             pointwise = nn.Conv1d(backbone.config.d_model, backbone.config.d_model, 1, bias=False)
             nn.init.dirac_(pointwise.weight)
@@ -579,6 +611,33 @@ class FettuccineWhisper(nn.Module):
         self.augment = FettuccineTable11Augment(**(aug | (augment_options or {})))
         self.adapt_augment = "auto"
         self.configure("fettuccine_finetune", adapt_augment)
+
+    def _extend_encoder_positions(self, target_len: int) -> None:
+        encoder = self.whisper.model.encoder
+        old_emb = encoder.embed_positions
+        orig_len, d_model = old_emb.weight.shape
+        if target_len <= orig_len:
+            old_emb.requires_grad_(False)
+            return
+        new_emb = nn.Embedding(
+            target_len,
+            d_model,
+            device=old_emb.weight.device,
+            dtype=old_emb.weight.dtype,
+        )
+        with torch.no_grad():
+            new_emb.weight[:orig_len].copy_(old_emb.weight)
+            ext = whisper_sinusoids(target_len, d_model)[orig_len:].to(
+                device=old_emb.weight.device,
+                dtype=old_emb.weight.dtype,
+            )
+            new_emb.weight[orig_len:].copy_(ext)
+        new_emb.requires_grad_(False)
+        encoder.embed_positions = new_emb
+        self.whisper.config.max_source_positions = max(int(self.whisper.config.max_source_positions), target_len)
+        encoder.config.max_source_positions = max(int(encoder.config.max_source_positions), target_len)
+        if hasattr(encoder, "max_source_positions"):
+            encoder.max_source_positions = max(int(encoder.max_source_positions), target_len)
 
     def _invalidate_learned_parameters_cache(self):
         self.__dict__.pop("_learned_parameters_cache", None)
@@ -665,6 +724,22 @@ class FettuccineWhisper(nn.Module):
             windows.append(F.pad(h, (0, capacity - h.size(-1))).T)
         return adapter_fn(torch.stack(windows))
 
+    def _encode_single_gelu_fallback(self, neural: torch.Tensor) -> BaseModelOutput:
+        encoder = self.whisper.model.encoder
+        x = F.gelu(encoder.conv2(encoder.conv1(neural.transpose(1, 2)))).transpose(1, 2)
+        pos = encoder.embed_positions.weight[: x.size(1)].to(device=x.device, dtype=x.dtype)
+        x = F.dropout(x + pos, p=float(encoder.dropout), training=encoder.training)
+        has_head_mask = bool(encoder.layers) and (
+            "layer_head_mask" in inspect.signature(encoder.layers[0].forward).parameters
+        )
+        for layer in encoder.layers:
+            if has_head_mask:
+                out = layer(x, attention_mask=None, layer_head_mask=None)
+            else:
+                out = layer(x, attention_mask=None)
+            x = out[0] if isinstance(out, tuple) else out
+        return BaseModelOutput(last_hidden_state=encoder.layer_norm(x))
+
     def encode_features(self, features):
         encoder = self.whisper.model.encoder
         neural = self.latent_adapter(features).to(dtype=encoder.conv1.weight.dtype)
@@ -672,6 +747,8 @@ class FettuccineWhisper(nn.Module):
             compiled_enc = self.__dict__.get("_compiled_fast_encoder")
             hidden = compiled_enc(neural) if compiled_enc is not None else _forward_fast_whisper_encoder(encoder, neural)
             return BaseModelOutput(last_hidden_state=hidden)
+        if self.single_gelu:
+            return self._encode_single_gelu_fallback(neural)
         return encoder(input_features=neural.transpose(1, 2), return_dict=True)
 
     def encode(self, trials, day_ids=None):

@@ -140,6 +140,51 @@ class CacheSplit:
         return h.hexdigest()
 
 
+def verified_t15_val_trials(val, wave):
+    """Use explicit native IDs or bind Wave-4 IDs to the complete official validation index."""
+    if val.dataset != "brandman_2024_text" or val.group.name != "/val":
+        raise ValueError("Expected T15 validation trials")
+    # Native exports store physical IDs on the H5 rows themselves. Never
+    # consult CacheSplit.trials, which also synthesizes indices for v1 caches.
+    if "trial_num" in val.group:
+        native = val.group["trial_num"][:]
+        if (native.shape != val.days.shape or not np.issubdtype(native.dtype, np.integer)
+                or np.any(native < 0) or len(set(zip(val.days, val.blocks, native, strict=True))) != len(native)):
+            raise ValueError("Invalid or duplicate native physical trial numbers")
+        if len(native) != 713:
+            return native
+    root = Path(__file__).resolve().parents[2]
+    try:
+        if isinstance(wave, (str, Path)):
+            wave = json.loads(Path(wave).read_text())
+        cohort = wave["cohort"]
+        rows = wave["ledger"]["trials"]
+        signature = val.signature()  # SHA-256 over days, blocks and every frame offset.
+        recorded = json.loads((root / "configs/paper1_recorded_val_order.json").read_text())[signature]
+        if (wave.get("val_only") is not True or cohort["participant"] != "T15" or cohort["split"] != "val"
+                or signature != cohort["val_index_sha256"] or val.in_channels != 512
+                or not len(rows) == len(val.days) == len(recorded) == 713):
+            raise ValueError("Wave-4 validation cohort differs from the official T15 cache")
+        physical = []
+        seen = set()
+        for i, row in enumerate(rows):
+            day, block, trial = row["day"], row["block"], row["physical_trial"]
+            key = day, block, trial
+            if (any(type(v) is not int for v in (*key, row["id"], row["bins"])) or trial < 0
+                    or row["id"] != i or day != val.days[i] or block != val.blocks[i]
+                    or row["bins"] != val.offsets[i + 1] - val.offsets[i]
+                    or recorded[str(i)] != [block, trial] or key in seen):
+                raise ValueError(f"Invalid Wave-4 physical trial identity at validation index {i}")
+            physical.append(trial)
+            seen.add(key)
+        for name in ("trial_num", "trial"):
+            if name in val.group and not np.array_equal(val.group[name][:], physical):
+                raise ValueError("Native physical trial numbers disagree with Wave-4")
+        return np.asarray(physical, dtype=np.int64)
+    except (KeyError, TypeError, OSError) as exc:
+        raise ValueError("Missing verified Wave-4 physical trial metadata") from exc
+
+
 def _feature_hash(frames):
     """Canonical little-endian float32 in native T15 channel order, before augmentation."""
     data = np.array(frames, dtype="<f4", order="C", copy=True)
@@ -413,7 +458,15 @@ def channel_moments(train, ids):
 
 
 def autocast(device):
-    return torch.autocast("cuda", dtype=torch.bfloat16) if device.type == "cuda" else nullcontext()
+    if device.type != "cuda":
+        return nullcontext()
+    # The capability query uses the current device, even on heterogeneous hosts.
+    with torch.cuda.device(device) if device.index is not None else nullcontext():
+        try:
+            native = torch.cuda.is_bf16_supported(including_emulation=False)
+        except TypeError:  # Older PyTorch lacks the emulation switch.
+            native = torch.cuda.is_bf16_supported() and torch.cuda.get_device_capability()[0] >= 8
+    return torch.autocast("cuda", dtype=torch.bfloat16) if native else nullcontext()
 
 
 @contextmanager
@@ -894,10 +947,22 @@ def load_tokenizer(source):
     return WhisperTokenizerFast.from_pretrained(source, local_files_only=True, **options)
 
 
+def configure_whisper_tokenizer(tokenizer, backbone):
+    """Ensure multilingual Whisper backbones use English no-timestamps prefix tokens."""
+    cfg = getattr(backbone, "config", backbone)
+    gen_cfg = getattr(backbone, "generation_config", None)
+    if (getattr(cfg, "is_multilingual", False)
+            or getattr(gen_cfg, "is_multilingual", False)
+            or getattr(cfg, "eos_token_id", None) == 50257):
+        tokenizer.set_prefix_tokens(language="en", task="transcribe", predict_timestamps=False)
+    return tokenizer
+
+
 def load_model(directory: Path):
     info = read_run_info(directory)
     backbone = WhisperForConditionalGeneration.from_pretrained(directory / "backbone", local_files_only=True)
     tokenizer = load_tokenizer(directory / "backbone")
+    configure_whisper_tokenizer(tokenizer, backbone)
     model = teacher_from_metadata(backbone, info)
     model.dataset = info["dataset"]
     return model, tokenizer

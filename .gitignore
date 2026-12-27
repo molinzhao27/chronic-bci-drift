@@ -60,4 +60,6 @@ results/paper1/**/trials.jsonl
 results/paper1/**/onset_trace_*.jsonl
 results/paper1/**/per_word_attribution.csv
 results/paper1/**/chunk_*.jsonl
+results/paper1/**/lm_caches/
+results/paper1/**/lm_backfill/
 
