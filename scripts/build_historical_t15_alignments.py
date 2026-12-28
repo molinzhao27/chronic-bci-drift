@@ -4,6 +4,8 @@
 The default uses historical days. Pass --all-days for the full train/val calendar.
 The JSON sidecar records the day manifest, both index hashes, the CTC checkpoint
 SHA-256 and the alignment NPZ SHA-256.
+With --train-ids-manifest, fit on inner_train, select on cal_select, and
+align /train only unless --include-val is explicitly requested.
 """
 from __future__ import annotations
 
@@ -134,6 +136,11 @@ def verify_ctc_checkpoint(
         )
     if "manifest" in run and run["manifest"] != ckpt_manifest:
         raise ValueError("Checkpoint manifest disagrees with its training run")
+    if "block_split_sha256" in split:
+        if (backbone != "gru_phoneme_ctc" or ckpt_manifest != split or run.get("manifest") != split
+                or run.get("n_train") != split["n_inner_train"] or run.get("n_val") != split["n_cal_select"]
+                or any(prov.get(k) != v for k, v in block_provenance(split).items())):
+            raise ValueError("CTC checkpoint does not match Wave 7 training and selection provenance")
     max_past = max(ckpt_past)
     if all_days and (split["future"] != [] or ckpt_past != sorted(map(int, split["dates"]))):
         raise ValueError("All-days CTC checkpoint must cover every train/val day")
@@ -141,6 +148,22 @@ def verify_ctc_checkpoint(
             and (pretrain_max_day is None or pretrain_max_day <= 33)):
         raise ValueError(f"Refusing T15 CTC checkpoint with max(past)={max_past} > 33")
     return backbone, run
+
+
+def block_provenance(split):
+    return dict(train_ids_sha256=split["train_ids_sha256"], split_sha256=split["block_split_sha256"],
+                selection_split="cal_select")
+
+
+def verify_block_alignments(meta, split):
+    expected = block_provenance(split)
+    provenance = meta.get("ctc_provenance")
+    if (meta.get("manifest") != split or meta.get("backbone") != "gru_phoneme_ctc"
+            or meta.get("aligner_ckpt_sha256") != meta.get("ctc_checkpoint_sha256")
+            or not isinstance(provenance, dict) or provenance.get("scope") != "past_only_from_scratch"
+            or provenance.get("init") not in (None, "none")
+            or any(meta.get(k) != v or provenance.get(k) != v for k, v in expected.items())):
+        raise ValueError("Wave 7 requires scratch GRU alignments from the same block split and cal_select")
 
 
 def load_and_verify_alignments(
@@ -172,6 +195,8 @@ def load_and_verify_alignments(
     meta_manifest = meta.get("manifest")
     if not isinstance(meta_manifest, dict):
         raise ValueError("Alignment cache metadata missing manifest dict")
+    if "block_split_sha256" in expected_manifest:
+        verify_block_alignments(meta, expected_manifest)
     for key in ("train_index_sha256", "val_index_sha256", "dates"):
         if meta_manifest.get(key) != expected_manifest.get(key):
             raise ValueError(f"Alignment cache manifest mismatch on {key!r}")
@@ -201,7 +226,13 @@ def load_and_verify_alignments(
     past_set = set(expected_manifest["past"])
     out: dict[str, dict[int, list[tuple[int, int]] | None]] = {}
     with np.load(npz_path, allow_pickle=False) as z:
-        for split_name in ("train", "val"):
+        names = ("train", "val")
+        if "block_split_sha256" in expected_manifest:
+            if not (split_objs and "val" in split_objs):
+                names = ("train",)
+            elif meta.get("aligned_val_index_sha256") != split_objs["val"].signature():
+                raise ValueError("Wave 7 alignment validation index mismatch")
+        for split_name in names:
             if f"{split_name}/trial_ids" not in z.files:
                 raise ValueError(f"Alignment cache missing required split '{split_name}'")
             trial_ids = z[f"{split_name}/trial_ids"].tolist()
@@ -212,6 +243,9 @@ def load_and_verify_alignments(
             iv_valid = z[f"{split_name}/word_intervals_valid"]
             sentences = z[f"{split_name}/sentences"].tolist()
 
+            if (len(iv_offs) != len(trial_ids) + 1 or iv_offs[0] != 0 or iv_offs[-1] != len(flat_iv)
+                    or np.any(np.diff(iv_offs) < 0) or len(iv_valid) != len(trial_ids)):
+                raise ValueError(f"Invalid alignment offsets for '{split_name}'")
             if any(int(d) not in past_set for d in days):
                 raise ValueError(f"Alignment cache split '{split_name}' contains future days outside manifest['past']")
 
@@ -259,6 +293,7 @@ def train_scratch_gru_ctc(
     lr: float,
     seed: int,
     device: torch.device,
+    block_split: dict | None = None,
 ) -> Path:
     """Train a strictly historical scratch `gru_phoneme_ctc` on `split['past']` only."""
     if min(epochs, eval_every, batch_size) < 1 or seed < 0 or not 0 < lr < math.inf:
@@ -267,7 +302,13 @@ def train_scratch_gru_ctc(
     torch.manual_seed(seed)
     if device.type == "cuda":
         torch.set_float32_matmul_precision("high")
-    train_ids, val_ids = train.indices(split["past"]), val.indices(split["past"])
+    provenance = dict(scope="past_only_from_scratch", init=None)
+    if block_split is None:
+        train_ids, val_ids = train.indices(split["past"]), val.indices(split["past"])
+    else:
+        train_ids, val_ids = block_split["inner_train_ids"], block_split["cal_select_ids"]
+        val = train
+        provenance.update(block_provenance(split))
     targets = ctc.PhonemeTargets()
     info = dict(
         backbone="gru_phoneme_ctc",
@@ -281,7 +322,7 @@ def train_scratch_gru_ctc(
         batch_size=batch_size,
         eval_every=eval_every,
         vocab=targets.tokenizer.to_dict(),
-        provenance=dict(scope="past_only_from_scratch", init=None),
+        provenance=provenance,
         versions=dict(torch=str(torch.__version__)),
     )
     model = ctc.CTCRecal("gru_phoneme_ctc", train.dataset, init=None).to(device)
@@ -358,6 +399,7 @@ def extract_split_alignments(
     frame_bins: int,
     margin: int,
     batch_size: int,
+    score: bool = True,
 ) -> dict:
     """Run CTC forced alignment + word_frames strictly on `indices` (past days only)."""
     model.eval()
@@ -385,20 +427,19 @@ def extract_split_alignments(
         batch_ph = phoneme_seqs[lo : lo + batch_size]
         spikes = [split_obj.spikes(i) for i in batch_ids]
         logp, frames = model(spikes)
-        greedy = ctc.greedy_confidence(logp, frames)
+        greedy = ctc.greedy_confidence(logp, frames) if score else None
         logp_cpu = logp.cpu().numpy()
         frames_cpu = frames.cpu().tolist()
 
-        for b, (tid, ph, n_fr, (g_toks, _)) in enumerate(
-            zip(batch_ids, batch_ph, frames_cpu, greedy, strict=True)
-        ):
+        for b, (tid, ph, n_fr) in enumerate(zip(batch_ids, batch_ph, frames_cpu, strict=True)):
             tid_i = int(tid)
             day_i = int(split_obj.days[tid_i])
             n_bins = int(split_obj.offsets[tid_i + 1] - split_obj.offsets[tid_i])
             ref = split_obj.reference(tid_i)
             ref_words = normalize(ref).split()
 
-            hyp_rows.append(dict(day=day_i, trial_id=tid_i, hyp=targets.tokenizer.decode(g_toks)))
+            if greedy is not None:
+                hyp_rows.append(dict(day=day_i, trial_id=tid_i, hyp=targets.tokenizer.decode(greedy[b][0])))
 
             lp_np = logp_cpu[b, :n_fr]
             lab, tok, ok = phoneme_frames.align(lp_np, ph, margin=margin)
@@ -580,6 +621,9 @@ def parser() -> argparse.ArgumentParser:
         help="Train a scratch gru_phoneme_ctc strictly on split['past'] if --ctc-checkpoint is omitted/missing",
     )
     p.add_argument("--train-out", type=Path, default=None, help="Directory to store scratch GRU CTC if trained")
+    p.add_argument("--train-ids-manifest", type=Path,
+                   help="Frozen Wave 7 /train split. Train a scratch GRU unless --ctc-checkpoint is supplied")
+    p.add_argument("--include-val", action="store_true", help="Also force-align /val after Wave 7 selection")
     p.add_argument("--train-epochs", type=int, default=150)
     p.add_argument("--train-eval-every", type=int, default=10)
     p.add_argument("--train-batch-size", type=int, default=16)
@@ -607,14 +651,22 @@ def run(args: argparse.Namespace) -> dict:
 
     with h5py.File(args.cache, "r") as cache:
         train = fd.CacheSplit(cache, "train", allow_test=False)
-        val = fd.CacheSplit(cache, "val", allow_test=False)
-        split = build_manifest(
-            train,
-            val,
-            pretrain_max_day=args.pretrain_max_day,
-            heldout_dates=args.heldout_dates.split(",") if args.heldout_dates is not None else None,
-            all_days=args.all_days,
-        )
+        block_split = None
+        if args.train_ids_manifest is not None:
+            import build_wave7_block_split as wave7
+
+            if args.pretrain_max_day is not None or args.heldout_dates is not None:
+                raise ValueError("--train-ids-manifest requires all days")
+            block_split = wave7.load_manifest(args.train_ids_manifest, train)
+            split = wave7.training_manifest(train, block_split)
+            val = train
+        else:
+            val = fd.CacheSplit(cache, "val", allow_test=False)
+            split = build_manifest(
+                train, val, pretrain_max_day=args.pretrain_max_day,
+                heldout_dates=args.heldout_dates.split(",") if args.heldout_dates is not None else None,
+                all_days=args.all_days,
+            )
         if device.type == "cuda":
             train.preload()
             val.preload()
@@ -624,7 +676,7 @@ def run(args: argparse.Namespace) -> dict:
             ckpt_path = ckpt_path / "BEST.pt"
 
         if ckpt_path is None or not ckpt_path.exists():
-            if not args.train_if_missing:
+            if not args.train_if_missing and not (block_split is not None and ckpt_path is None):
                 raise FileNotFoundError(
                     f"CTC checkpoint missing ({ckpt_path}); supply a scratch historical --ctc-checkpoint "
                     "or pass --train-if-missing"
@@ -641,6 +693,7 @@ def run(args: argparse.Namespace) -> dict:
                 lr=args.train_lr,
                 seed=args.seed,
                 device=device,
+                block_split=block_split,
             )
 
         ckpt, ckpt_sha = fd.load_checkpoint(ckpt_path)
@@ -651,7 +704,7 @@ def run(args: argparse.Namespace) -> dict:
             dataset=train.dataset,
             in_channels=train.in_channels,
             pretrain_max_day=args.pretrain_max_day,
-            all_days=args.all_days,
+            all_days=args.all_days or block_split is not None,
         )
         frame_bins = FRAME_BINS_BY_BACKBONE[backbone]
         frame_ms = frame_bins * BIN_MS
@@ -663,20 +716,22 @@ def run(args: argparse.Namespace) -> dict:
 
         targets = ctc.PhonemeTargets()
         train_ids = train.indices(split["past"])
-        val_ids = val.indices(split["past"])
+        if block_split is not None and args.include_val:
+            val = fd.CacheSplit(cache, "val", allow_test=False)
+            if fd.manifest(train, val, all_days=True)["dates"] != split["dates"]:
+                raise ValueError("Validation calendar differs from the Wave 7 training calendar")
+        val_ids = val.indices(split["past"]) if val is not train else []
         print(
             f"[align] backbone={backbone} frame_ms={frame_ms} past_days={min(split['past'])}..{max(split['past'])} "
             f"train={len(train_ids)} val={len(val_ids)}",
             flush=True,
         )
-        extracted = {
-            "train": extract_split_alignments(
-                model, train, train_ids, targets, frame_bins=frame_bins, margin=args.margin, batch_size=args.batch_size
-            ),
-            "val": extract_split_alignments(
-                model, val, val_ids, targets, frame_bins=frame_bins, margin=args.margin, batch_size=args.batch_size
-            ),
-        }
+        # Forced alignment needs every training row. Do not score confirmation
+        # trials or optional official validation rows as part of this operation.
+        options = dict(frame_bins=frame_bins, margin=args.margin, batch_size=args.batch_size, score=block_split is None)
+        extracted = {"train": extract_split_alignments(model, train, train_ids, targets, **options)}
+        if val is not train:
+            extracted["val"] = extract_split_alignments(model, val, val_ids, targets, **options)
 
     arrays: dict[str, np.ndarray] = {}
     for s_name, data in extracted.items():
@@ -723,6 +778,10 @@ def run(args: argparse.Namespace) -> dict:
         day25_validation=day25_report,
         wall_s=float(time.perf_counter() - t0),
     )
+    if block_split is not None:
+        meta.update(**block_provenance(split), aligner_ckpt_sha256=ckpt_sha)
+        if val is not train:
+            meta["aligned_val_index_sha256"] = val.signature()
     fd.write_json(out_json, meta)
     print(f"[align] Wrote {out_npz} (sha256={npz_sha[:12]}) and {out_json}", flush=True)
     print(f"[align] stats={json.dumps(meta['stats'])}", flush=True)
