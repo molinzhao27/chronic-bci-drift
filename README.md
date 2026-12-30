@@ -10,28 +10,19 @@ Longitudinal analysis of chronic intracortical neural drift across **45 recordin
 
 All decoding evaluations strictly respect chronological history (`T15`: days 0–33 train → 11 future days 34–44; `T12`: days 0–15 train → 8 future days 16–23) and keep `BIT-test` locked (`--val-only`).
 
-### 1. Multi-Timescale Drift Curve (Decoder-Free Geometry)
-- On T15 top-16 PCA subspace angles, drift jumps to **3.47 rad** at 1–15 days yet remains at **4.76 rad** at 1–2 years (well below the **5.70 rad** random-subspace ceiling).
-- Matching a single-speed Brownian walk (`M0`) to 1–15 d drift saturates at the `5.70` ceiling within ~100 days; matching it to 1–2 yr drift starts at `1.56 rad` (under half the real early shift). See [`docs/DRIFT_NULLS.md`](docs/DRIFT_NULLS.md) for the pre-registered null-model and covariance-spectrum tests.
+### 1. Multi-Timescale Drift Geometry & Polar Decomposition
 
-### 2. Low-Shot Chronic Recalibration (T15 Future Days 34–44, Pooled WER)
+![Chronic drift curve shape vs. Brownian null and Polar decomposition](figures/drift_and_polar.png)
 
-| Method (Frozen decoder except fine-tuning) | `k = 0` | `k = 5` | `k = 20` | `k = 50` |
-| :--- | :---: | :---: | :---: | :---: |
-| **T15 Whisper-Base** (`6.57%` historical val WER) | | | | |
-| Zero-shot (no recalibration) | 70.6% | — | — | — |
-| Full FETTUCCINE fine-tuning | 70.6% | 96.0% | 54.9% | 33.2% |
-| Shuffled block-orthogonal control (`ortho4x128_shuffled`) | 70.6% | 68.6% | 60.6% | 48.4% |
-| **Physical-array orthogonal, carry-forward (`ortho4x128_seq`)** | 70.6% | **60.4%** | **50.8%** | 35.9% |
-| **Shift/scale + physical orthogonal (`shift_scale_ortho4x128_seq`)** | 70.6% | 62.6% | 52.4% | **34.6%** |
-| Unsupervised carry-forward (`ortho4x128_unsup_carry`, 0 labels) | **66.9%** | — | — | — |
-| **T15 Whisper-Small** (`7.14%` historical val WER) | | | | |
-| Full FETTUCCINE fine-tuning | 66.0% | 86.5% | 51.9% | 32.1% |
-| Shuffled block-orthogonal control (`ortho4x128_shuffled`) | 66.0% | 62.9% | 56.6% | 42.6% |
-| **Physical-array orthogonal, carry-forward (`ortho4x128_seq`)** | 66.0% | **55.6%** | **44.3%** | **28.5%** |
-| Unsupervised carry-forward (`ortho4x128_unsup_carry`, 0 labels) | **62.0%** | — | — | — |
+- On T15 top-16 PCA subspace angles, drift jumps to **3.47 rad** at 1–15 days yet stays at **4.76 rad** at 1–2 years (well below the **5.70 rad** random-subspace ceiling)—a curve shape no single-speed Brownian walk (`M0`) reproduces ([`docs/DRIFT_NULLS.md`](docs/DRIFT_NULLS.md)).
+- Decomposing learned affine recalibrations ($A_d = U_d P_d$) isolates the rotational factor $U_d$ (`det = +1` on 56/56 sessions), consistently outperforming the symmetric stretch factor $P_d$ across T15 and T12.
 
-*At very low daily budgets (`k = 5`–`10` sentences), full fine-tuning severely overfits (`96.0%` / `86.5%`), whereas physical-array rotations beat zero-shot, shuffled-array controls, and full fine-tuning while updating ~1% of weights. Polar decomposition ($A_d = U_d P_d$) further isolates the rotational component $U_d$ against symmetric stretch $P_d$.*
+### 2. Low-Shot Chronic Recalibration (T15 Future Days 34–44)
+
+![Low-shot chronic recalibration on T15 Whisper-Base and Whisper-Small](figures/lowshot_recalibration.png)
+
+- At low daily budgets (`k = 5`–`10` sentences), full fine-tuning severely overfits (`96.0%` Base / `86.5%` Small), whereas physical-array rotations (`ortho4x128_seq`, ~1% of parameters) improve immediately over zero-shot and outperform shuffled-array controls across budgets.
+- Even with **zero labels** (`k = 0`), unsupervised carry-forward rotation lowers WER from `70.6% → 66.9%` (Base) and `66.0% → 62.0%` (Small).
 
 ### 3. Physical Utah-Array Structure
 - **T15 (`512` ch):** 4 contiguous 64-electrode arrays (`0..63`, `64..127`, `128..191`, `192..255` → `4×128`).
