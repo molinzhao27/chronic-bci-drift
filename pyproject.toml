@@ -1,7 +1,7 @@
 [project]
-name = "bit-experiments"
+name = "chronic-bci-drift"
 version = "0.1.0"
-description = "Experiments on BIT (Brain-to-Text): SSL pretraining, phoneme-free alignment, and LLM swaps"
+description = "Multi-timescale chronic neural drift geometry and low-shot physical-array orthogonal recalibration in speech BCIs"
 requires-python = ">=3.10"
 dependencies = [
     "numpy",
